@@ -5,10 +5,8 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,13 +28,15 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.vishingshield.ai.R
+import com.vishingshield.ai.ui.theme.HeadlineColor
 import com.vishingshield.ai.ui.theme.VishingShieldTheme
 import kotlin.math.abs
-import androidx.compose.foundation.background
+import androidx.compose.ui.text.font.FontWeight
+
 private const val ReferenceWidth = 258f
 
 @Composable
-fun WelcomeScreen(onWelcomeClick: () -> Unit) {
+fun WelcomeScreen() {
 
     val colors = MaterialTheme.colorScheme
     val typography = MaterialTheme.typography
@@ -75,31 +75,14 @@ fun WelcomeScreen(onWelcomeClick: () -> Unit) {
 
             Text(
                 text = "Detect, Block, Stay Safe.",
-                style = typography.bodyMedium,
-                color = colors.onBackground.copy(alpha = 0.7f),
+                style = typography.bodyMedium.copy(
+                    fontSize = 12.sp,
+                    lineHeight = 16.sp,
+                    fontWeight = FontWeight.Medium
+                ),
+                color = HeadlineColor,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.offset(y = 2.dp * k)
-            )
-        }
-
-        // Welcome button
-        Button(
-            onClick = onWelcomeClick,
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .offset(y = h * 0.565f)
-                .fillMaxWidth(0.87f)
-                .height(38.dp * k),
-            shape = RoundedCornerShape(11.dp * k),
-            contentPadding = PaddingValues(0.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = colors.primary,
-                contentColor = colors.onPrimary
-            )
-        ) {
-            Text(
-                text = "Welcome",
-                style = typography.labelLarge
             )
         }
 
@@ -109,7 +92,7 @@ fun WelcomeScreen(onWelcomeClick: () -> Unit) {
             contentDescription = null,
             modifier = Modifier
                 .align(Alignment.TopCenter)
-                .offset(y = h * 0.74f)
+                .offset(y = h * 0.70f)
                 .fillMaxWidth()
                 .alpha(0.20f),
             contentScale = ContentScale.FillWidth
@@ -118,9 +101,12 @@ fun WelcomeScreen(onWelcomeClick: () -> Unit) {
         // Footer
         Text(
             text = "AI - powered protection\nagainst scam calls.",
-            style = typography.bodyMedium,
-            lineHeight = 12.sp,
-            color = colors.onBackground.copy(alpha = 0.7f),
+            style = typography.bodyMedium.copy(
+                fontSize = 12.sp,
+                lineHeight = 16.sp,
+                fontWeight = FontWeight.Medium
+            ),
+            color = HeadlineColor,
             textAlign = TextAlign.Center,
             modifier = Modifier
                 .align(Alignment.TopCenter)
@@ -132,6 +118,7 @@ fun WelcomeScreen(onWelcomeClick: () -> Unit) {
 @Composable
 private fun VishingLogo(size: androidx.compose.ui.unit.Dp) {
     val context = LocalContext.current
+
     val logo = remember {
         loadTrimmedLogo(context)
     }
@@ -229,6 +216,6 @@ private fun trimLogoBitmap(src: Bitmap): Bitmap {
 @Composable
 private fun WelcomeScreenPreview() {
     VishingShieldTheme {
-        WelcomeScreen(onWelcomeClick = {})
+        WelcomeScreen()
     }
 }
