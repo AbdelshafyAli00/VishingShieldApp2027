@@ -212,7 +212,7 @@ private fun trimLogoBitmap(src: Bitmap): Bitmap {
     )
 }
 
-@Preview(showBackground = true, widthDp = 393, heightDp = 852)
+@Preview(showBackground = true, widthDp = 412, heightDp = 917)
 @Composable
 private fun WelcomeScreenPreview() {
     VishingShieldTheme {
