@@ -36,8 +36,8 @@ private val LightColorScheme = lightColorScheme(
 @Composable
 fun VishingShieldApp2027Theme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
+    // مقفولة عشان ألوان التطبيق تفضل ثابتة (ألوان براندنا) ومتتغيرش حسب خلفية موبايل المستخدم
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val colorScheme = when {
