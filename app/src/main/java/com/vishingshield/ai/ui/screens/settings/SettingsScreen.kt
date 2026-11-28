@@ -49,6 +49,12 @@ import com.vishingshield.ai.ui.components.SettingsItem
 import com.vishingshield.ai.ui.theme.AppColors
 import com.vishingshield.ai.ui.theme.Dimens
 import com.vishingshield.ai.ui.theme.TextSizes
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 
 /*
  ============================================================
@@ -64,8 +70,10 @@ fun SettingsScreen(
     onOfflineModeChange: (Boolean) -> Unit = {},
     onLogOut: () -> Unit = {}
 ) {
+    // النافذة بتفضل مفتوحة حتى لو الشاشة اتلفت
+    var showLogOutDialog by rememberSaveable { mutableStateOf(false) }
+
     ScreenContainer(title = stringResource(R.string.nav_settings)) {
-        // الصفحة بتتسحب لو الشاشة صغيرة أو الصفوف زادت
         Column(
             modifier = Modifier
                 .weight(1f)
@@ -141,8 +149,18 @@ fun SettingsScreen(
                 )
             )
 
-            LogOutButton(onClick = onLogOut)
+            LogOutButton(onClick = { showLogOutDialog = true })
         }
+    }
+
+    if (showLogOutDialog) {
+        LogOutDialog(
+            onConfirm = {
+                showLogOutDialog = false
+                onLogOut()
+            },
+            onDismiss = { showLogOutDialog = false }
+        )
     }
 }
 
@@ -226,6 +244,47 @@ private fun LogOutButton(onClick: () -> Unit) {
             fontWeight = FontWeight.Medium
         )
     }
+}
+
+// نافذة تأكيد تسجيل الخروج
+@Composable
+private fun LogOutDialog(
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = AppColors.Card,
+        title = {
+            Text(
+                text = stringResource(R.string.settings_log_out_title),
+                color = AppColors.TextPrimary,
+                fontWeight = FontWeight.SemiBold
+            )
+        },
+        text = {
+            Text(
+                text = stringResource(R.string.settings_log_out_message),
+                color = AppColors.TextSecondary
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = onConfirm) {
+                Text(
+                    text = stringResource(R.string.settings_log_out),
+                    color = AppColors.DangerText
+                )
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(
+                    text = stringResource(R.string.action_cancel),
+                    color = AppColors.Teal
+                )
+            }
+        }
+    )
 }
 
 @Preview(showBackground = true, widthDp = 412, heightDp = 917)

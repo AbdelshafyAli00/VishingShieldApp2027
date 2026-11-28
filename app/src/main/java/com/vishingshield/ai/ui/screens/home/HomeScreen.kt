@@ -73,7 +73,7 @@ fun HomeScreen(
         item { HomeHeader() }
         item { ProtectionStatusCard(isProtected = isProtected, onClick = onProtectionClick) }
         item { Spacer(Modifier.height(4.dp)) }   // مسافة إضافية بين الكارتين الكبار
-        item { FeaturesCard(isOfflineMode = isOfflineMode) }
+        item { FeaturesCard(isProtected = isProtected, isOfflineMode = isOfflineMode) }
         item { RecentActivityTitle(onViewAll = onViewAll) }
 
         // نعرض آخر 4 مكالمات بس في الصفحة الرئيسية، والباقي من "View All"
@@ -195,7 +195,7 @@ fun ProtectionShield(
 }
 
 @Composable
-fun FeaturesCard(isOfflineMode: Boolean = true) {
+fun FeaturesCard(isProtected: Boolean = true, isOfflineMode: Boolean = true) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -206,7 +206,11 @@ fun FeaturesCard(isOfflineMode: Boolean = true) {
         FeatureRow(
             icon = Icons.Default.Call,
             title = stringResource(R.string.feature_call_analysis),
-            statusText = stringResource(R.string.feature_active)
+            statusText = stringResource(
+                if (isProtected) R.string.feature_active else R.string.feature_inactive
+            ),
+            // أخضر لو الحماية شغالة، ورمادي لو مقفولة
+            statusColor = if (isProtected) AppColors.Teal else AppColors.TextSecondary
         )
 
         FeatureRow(

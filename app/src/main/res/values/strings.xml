@@ -54,7 +54,7 @@
     <string name="feature_call_analysis">Call Analysis</string>
     <string name="feature_active">Active</string>
     <string name="feature_offline_mode">Offline Mode</string>
-    <string name="feature_offline_status">ON - device analysis</string>
+    <string name="feature_offline_status">On - device analysis</string>
     <string name="home_recent_activity">Recent Activity</string>
     <string name="home_view_all">View All</string>
 
@@ -88,4 +88,10 @@
     <!-- Settings: تسجيل الخروج -->
     <string name="settings_log_out">Log out</string>
     <string name="feature_offline_status_off">Off</string>
+    <string name="feature_inactive">Inactive</string>
+
+    <!-- رسالة تأكيد تسجيل الخروج -->
+    <string name="settings_log_out_title">Log out?</string>
+    <string name="settings_log_out_message">Are you sure you want to log out?</string>
+    <string name="action_cancel">Cancel</string>
 </resources>
