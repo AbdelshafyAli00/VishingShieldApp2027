@@ -4,7 +4,10 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -26,6 +29,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
@@ -34,12 +38,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.vishingshield.ai.model.CallRecord
+import com.vishingshield.ai.model.CallStatus
+import com.vishingshield.ai.model.stats
+import com.vishingshield.ai.model.status
 import com.vishingshield.ai.ui.MainViewModel
 import com.vishingshield.ai.ui.MainViewModelFactory
 import com.vishingshield.ai.ui.components.BottomNavBar
 import com.vishingshield.ai.ui.screens.calls.CallsScreen
+import com.vishingshield.ai.ui.screens.details.CallDetailsScreen
 import com.vishingshield.ai.ui.screens.home.HomeScreen
 import com.vishingshield.ai.ui.screens.messages.MessagesScreen
+import com.vishingshield.ai.ui.screens.profile.EditProfileScreen
+import com.vishingshield.ai.ui.screens.profile.ProfileScreen
 import com.vishingshield.ai.ui.screens.settings.SettingsScreen
 import com.vishingshield.ai.ui.theme.AppColors
 import com.vishingshield.ai.ui.theme.VishingShieldApp2027Theme
@@ -64,6 +75,9 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+// مفتاح بسيط بيحدد المكالمة (لحد ما يبقى لكل مكالمة id حقيقي من الـ Server)
+private fun CallRecord.key(): String = "$number|$timestamp"
+
 /*
  ============================================================
  الشاشة الأم: فيها الشريط السفلي مرة واحدة بس، والمحتوى فوقه بيتبدل.
@@ -71,6 +85,9 @@ class MainActivity : ComponentActivity() {
  والـ selectedIndex بس هو اللي بيتغير.
 
  0 = Home, 1 = Calls, 2 = Messages, 3 = Settings
+
+ لما تدوسي على مكالمة بتفتح صفحة التفاصيل فوق التابات (من غير الشريط السفلي)،
+ وزرار Back أو السهم يرجّعك لنفس المكان.
  ============================================================
  */
 @OptIn(ExperimentalLayoutApi::class)
@@ -86,8 +103,34 @@ private fun MainScreen(
     // rememberSaveable: التاب المختار ما يضيعش لو الشاشة اتلفت
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
 
+    // المكالمة المفتوحة في صفحة التفاصيل (null = مفيش). بنخزن المفتاح بس وندور عليها في الداتا،
+    // فلو حالتها اتغيرت (اتحظرت مثلاً) الصفحة بتتحدث لوحدها.
+    var selectedCallKey by rememberSaveable { mutableStateOf<String?>(null) }
+    val selectedCall = uiState.calls.firstOrNull { it.key() == selectedCallKey }
+
+    // صفحة البروفايل (بتفتح من أيقونة الشخص فوق في Home و Calls و Messages)
+    var showProfile by rememberSaveable { mutableStateOf(false) }
+    var showEditProfile by rememberSaveable { mutableStateOf(false) }
+
+    // اختيار صورة من المعرض (Photo Picker بتاع النظام، مش محتاج صلاحيات)
+    val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) viewModel.setProfilePhoto(uri.toString())
+    }
+    val pickPhoto = {
+        photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+    }
+
     // زرار Back: من أي تاب غير Home يرجّع لـ Home الأول، ولو إحنا في Home يقفل التطبيق عادي
     BackHandler(enabled = selectedTab != 0) { selectedTab = 0 }
+
+    // لو صفحة التفاصيل مفتوحة، Back يقفلها الأول (ده مكتوب بعد اللي فوق عشان ياخد الأولوية)
+    BackHandler(enabled = selectedCall != null) { selectedCallKey = null }
+
+    // نفس الكلام للبروفايل
+    BackHandler(enabled = showProfile) { showProfile = false }
+
+    // صفحة تعديل البروفايل فوق البروفايل: Back بيقفلها الأول (مكتوبة بعد اللي قبلها عشان ياخد الأولوية)
+    BackHandler(enabled = showEditProfile) { showEditProfile = false }
 
     // بيحفظ حالة كل شاشة (فلتر/بحث في Calls مثلاً) لما نروح لتاب تاني ونرجع
     val stateHolder = rememberSaveableStateHolder()
@@ -99,7 +142,8 @@ private fun MainScreen(
         containerColor = AppColors.Background,
         contentWindowInsets = WindowInsets(0),   // كل شاشة بتتعامل مع الـ insets بتاعتها
         bottomBar = {
-            AnimatedVisibility(visible = !isKeyboardVisible) {
+            // الشريط مش بيظهر مع الكيبورد ولا في صفحة التفاصيل ولا البروفايل
+            AnimatedVisibility(visible = !isKeyboardVisible && selectedCall == null && !showProfile && !showEditProfile) {
                 BottomNavBar(
                     selectedIndex = selectedTab,
                     onTabSelected = { selectedTab = it }
@@ -108,41 +152,87 @@ private fun MainScreen(
         }
     ) { innerPadding ->
         Box(modifier = Modifier.padding(innerPadding)) {
-            // الجديدة بتبدأ تظهر فوراً (من غير delay) والقديمة بتختفي في نفس الوقت،
-            // فمفيش لحظة بتبقى فيها الشاشة فاضية.
-            AnimatedContent(
-                targetState = selectedTab,
-                transitionSpec = {
-                    val enter = fadeIn(
-                        animationSpec = tween(220, easing = LinearOutSlowInEasing)
-                    ) + scaleIn(
-                        initialScale = 0.98f,
-                        animationSpec = tween(220, easing = LinearOutSlowInEasing)
-                    )
-                    val exit = fadeOut(animationSpec = tween(120, easing = FastOutLinearInEasing))
-                    enter togetherWith exit
-                },
-                label = "tabContent"
-            ) { tab ->
-                stateHolder.SaveableStateProvider(tab) {
-                    if (uiState.isLoading) {
-                        LoadingScreen()
-                    } else {
-                        when (tab) {
-                            0 -> HomeScreen(
-                                calls = uiState.calls,
-                                isProtected = uiState.isProtected,
-                                isOfflineMode = uiState.isOfflineMode,
-                                onViewAll = { selectedTab = 1 },   // View All يفتح Calls
-                                onProtectionClick = viewModel::toggleProtection
-                            )
-                            1 -> CallsScreen(calls = uiState.calls)
-                            2 -> MessagesScreen(messages = uiState.messages)
-                            3 -> SettingsScreen(
-                                isCallProtectionOn = uiState.isProtected,
-                                isOfflineMode = uiState.isOfflineMode,
-                                onOfflineModeChange = viewModel::setOfflineMode
-                            )
+            if (showEditProfile) {
+                EditProfileScreen(
+                    profile = uiState.profile,
+                    onBack = { showEditProfile = false },
+                    onSave = {
+                        viewModel.updateProfile(it)
+                        showEditProfile = false
+                    },
+                    onChangePhoto = pickPhoto,
+                    onRemovePhoto = { viewModel.setProfilePhoto(null) }
+                )
+            } else if (showProfile) {
+                ProfileScreen(
+                    profile = uiState.profile,
+                    stats = uiState.calls.stats(),
+                    isProtected = uiState.isProtected,
+                    onBack = { showProfile = false },
+                    onEdit = { showEditProfile = true },
+                    onChangePhoto = pickPhoto
+                )
+            } else if (selectedCall != null) {
+                CallDetailsScreen(
+                    call = selectedCall,
+                    onBack = { selectedCallKey = null },
+                    onBlockToggle = {
+                        viewModel.setCallBlocked(
+                            number = selectedCall.number,
+                            blocked = selectedCall.status != CallStatus.Blocked
+                        )
+                    },
+                    onMarkSafe = { viewModel.markCallSafe(selectedCall.number) },
+                    onUndoSafe = { viewModel.undoCallSafe(selectedCall.number) }
+                )
+            } else {
+                // الجديدة بتبدأ تظهر فوراً (من غير delay) والقديمة بتختفي في نفس الوقت،
+                // فمفيش لحظة بتبقى فيها الشاشة فاضية.
+                AnimatedContent(
+                    targetState = selectedTab,
+                    transitionSpec = {
+                        val enter = fadeIn(
+                            animationSpec = tween(220, easing = LinearOutSlowInEasing)
+                        ) + scaleIn(
+                            initialScale = 0.98f,
+                            animationSpec = tween(220, easing = LinearOutSlowInEasing)
+                        )
+                        val exit = fadeOut(animationSpec = tween(120, easing = FastOutLinearInEasing))
+                        enter togetherWith exit
+                    },
+                    label = "tabContent"
+                ) { tab ->
+                    stateHolder.SaveableStateProvider(tab) {
+                        if (uiState.isLoading) {
+                            LoadingScreen()
+                        } else {
+                            when (tab) {
+                                0 -> HomeScreen(
+                                    calls = uiState.calls,
+                                    isProtected = uiState.isProtected,
+                                    isOfflineMode = uiState.isOfflineMode,
+                                    onViewAll = { selectedTab = 1 },   // View All يفتح Calls
+                                    onProfileClick = { showProfile = true },
+                                    onProtectionClick = viewModel::toggleProtection,
+                                    onCallClick = { selectedCallKey = it.key() }
+                                )
+                                1 -> CallsScreen(
+                                    calls = uiState.calls,
+                                    onProfileClick = { showProfile = true },
+                                    onCallClick = { selectedCallKey = it.key() }
+                                )
+                                2 -> MessagesScreen(
+                                    messages = uiState.messages,
+                                    onProfileClick = { showProfile = true }
+                                )
+                                3 -> SettingsScreen(
+                                    isCallProtectionOn = uiState.isProtected,
+                                    isOfflineMode = uiState.isOfflineMode,
+                                    onOfflineModeChange = viewModel::setOfflineMode,
+                                    profile = uiState.profile,
+                                    onProfileClick = { showProfile = true }
+                                )
+                            }
                         }
                     }
                 }

@@ -45,7 +45,8 @@ private enum class MessageFilter(
 @Composable
 fun MessagesScreen(
     messages: List<MessageRecord> = sampleMessages,
-    onMessageClick: (MessageRecord) -> Unit = {}
+    onMessageClick: (MessageRecord) -> Unit = {},
+    onProfileClick: () -> Unit = {}   // أيقونة البروفايل فوق
 ) {
     // rememberSaveable: الفلتر ما يضيعش لو الشاشة اتلفت
     var selectedFilter by rememberSaveable { mutableStateOf(MessageFilter.All) }
@@ -58,7 +59,7 @@ fun MessagesScreen(
     ScreenContainer(
         title = stringResource(R.string.title_messages),
         actions = {
-            ProfileButton(onClick = { /* TODO: فتح صفحة البروفايل */ })
+            ProfileButton(onClick = onProfileClick)
         }
     ) {
         FilterChipRow(

@@ -10,7 +10,6 @@
     <string name="nav_calls">Calls</string>
     <string name="nav_messages">Messages</string>
     <string name="nav_settings">Settings</string>
-    <string name="coming_soon">%1$s — coming soon</string>
 
     <!-- عناوين الصفحات -->
     <string name="title_call_history">Call History</string>
@@ -54,7 +53,7 @@
     <string name="feature_call_analysis">Call Analysis</string>
     <string name="feature_active">Active</string>
     <string name="feature_offline_mode">Offline Mode</string>
-    <string name="feature_offline_status">On - device analysis</string>
+    <string name="feature_offline_status">ON - device analysis</string>
     <string name="home_recent_activity">Recent Activity</string>
     <string name="home_view_all">View All</string>
 
@@ -88,10 +87,74 @@
     <!-- Settings: تسجيل الخروج -->
     <string name="settings_log_out">Log out</string>
     <string name="feature_offline_status_off">Off</string>
-    <string name="feature_inactive">Inactive</string>
 
-    <!-- رسالة تأكيد تسجيل الخروج -->
+    <!-- تفاصيل المكالمة -->
+    <string name="details_title">Call Analysis</string>
+    <string name="details_header_suspicious">High risk · suspected scam</string>
+    <string name="details_header_safe">Low risk · no threats found</string>
+    <string name="details_header_blocked">Blocked · calls are rejected</string>
+    <string name="details_chip_suspicious">Likely scam</string>
+    <string name="details_chip_safe">Safe</string>
+    <string name="details_chip_blocked">Blocked</string>
+    <string name="details_why">Why we flagged this call</string>
+    <string name="details_confidence">Detection confidence</string>
+    <string name="details_confidence_hint">How sure the analysis is about this result</string>
+    <string name="details_confidence_value">%1$d%%</string>
+    <string name="details_advice">Never share your OTP, PIN or card details over a call.</string>
+    <string name="details_block">Block number</string>
+    <string name="details_unblock">Unblock number</string>
+    <string name="details_not_scam">This is not a scam</string>
+    <string name="cd_back">Back</string>
+
+    <!-- أسباب الاشتباه: العنوان + جملة بسيطة تشرحه -->
+    <string name="reason_impersonation">Impersonation</string>
+    <string name="reason_impersonation_desc">Claims to be a company or your bank</string>
+    <string name="reason_urgent_money">Urgent money request</string>
+    <string name="reason_urgent_money_desc">Pressures you to pay or transfer quickly</string>
+    <string name="reason_otp">OTP request</string>
+    <string name="reason_otp_desc">Asks for a one-time code sent to you</string>
+    <string name="reason_fake_prize">Fake prize offer</string>
+    <string name="reason_fake_prize_desc">Promises a prize to get your details</string>
+    <string name="reason_reported">Reported as scam</string>
+    <string name="reason_reported_desc">Other users have reported this number</string>
+    <!-- نافذة تأكيد تسجيل الخروج -->
     <string name="settings_log_out_title">Log out?</string>
     <string name="settings_log_out_message">Are you sure you want to log out?</string>
     <string name="action_cancel">Cancel</string>
-</resources>
+    <!-- نافذة تأكيد قفل الحماية -->
+    <string name="home_turn_off_title">Turn off protection?</string>
+    <string name="home_turn_off_message">Your calls won\'t be checked for scams while protection is off.</string>
+    <string name="home_turn_off_confirm">Turn off</string>
+    <string name="feature_call_analysis_off">Off</string>
+    <string name="feature_paused">Paused</string>
+    <!-- ضيفي السطور دي جوه <resources> في strings.xml (متمسحيش الملف) -->
+    <string name="details_chip_marked_safe">Marked safe by you</string>
+    <string name="details_header_marked_safe">Safe · reviewed by you</string>
+    <string name="details_original_analysis">Original analysis</string>
+    <string name="details_undo_not_scam">Undo “not a scam”</string>
+
+    <!-- ضيفي كل السطور دي جوه <resources> في strings.xml (متمسحيش الملف).
+     لو سطر منهم موجود عندك بالفعل (ضفتيه قبل كده)، متكرريهوش. -->
+    <string name="profile_title">Profile</string>
+    <string name="profile_edit">Edit</string>
+    <string name="profile_edit_title">Edit profile</string>
+    <string name="profile_personal_information">Personal information</string>
+    <string name="profile_full_name">Full Name</string>
+    <string name="profile_phone_number">Phone Number</string>
+    <string name="profile_email_address">Email Address</string>
+    <string name="profile_date_of_birth">Date of Birth</string>
+    <string name="profile_location">Location</string>
+    <string name="profile_add_dob">Add date of birth</string>
+    <string name="profile_add_location">Add location</string>
+    <string name="profile_stat_calls">Calls analyzed</string>
+    <string name="profile_stat_scams">Scams detected</string>
+    <string name="profile_stat_blocked">Blocked</string>
+    <string name="profile_save">Save</string>
+    <string name="profile_clear">Clear</string>
+    <string name="profile_ok">OK</string>
+    <string name="profile_remove_photo">Remove photo</string>
+    <string name="profile_error_required">This field is required</string>
+    <string name="profile_error_email">Enter a valid email address</string>
+    <string name="cd_change_photo">Change photo</string>
+
+   </resources>

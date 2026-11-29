@@ -7,6 +7,8 @@ import com.vishingshield.ai.model.sampleMessages
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 
 /*
  مصدر الداتا للتطبيق. الشاشات والـ ViewModel بيتعاملوا مع الـ interfaces دي بس،
@@ -16,6 +18,12 @@ import kotlinx.coroutines.flow.flowOf
 
 interface CallsRepository {
     val calls: Flow<List<CallRecord>>
+    // بتحظر الرقم أو تفك الحظر عنه (زرار Block Number في صفحة تفاصيل المكالمة)
+    suspend fun setBlocked(number: String, blocked: Boolean)
+    // "This is not a scam": المكالمة بتتعامل كآمنة، والتحليل الأصلي بيفضل محفوظ
+    suspend fun markSafe(number: String)
+    // Undo "not a scam": بيرجّع التصنيف الأصلي وحالة الحظر اللي كانت قبلها
+    suspend fun undoMarkSafe(number: String)
 }
 
 interface MessagesRepository {
@@ -29,8 +37,23 @@ interface ProtectionRepository {
     suspend fun setOfflineMode(value: Boolean)
 }
 
-class FakeCallsRepository(private val data: List<CallRecord> = sampleCalls) : CallsRepository {
-    override val calls: Flow<List<CallRecord>> = flowOf(data)
+// النسخة التجريبية: بتحفظ قرارات المستخدم في الذاكرة بس، وبنفس منطق نسخة الموبايل (UserChoices)
+class FakeCallsRepository(private val base: List<CallRecord> = sampleCalls) : CallsRepository {
+    private val choices = MutableStateFlow(UserChoices())
+
+    override val calls: Flow<List<CallRecord>> = choices.map { c -> base.map(c::applyTo) }
+
+    override suspend fun setBlocked(number: String, blocked: Boolean) {
+        choices.update { it.withBlocked(number, blocked) }
+    }
+
+    override suspend fun markSafe(number: String) {
+        choices.update { it.withMarkedSafe(number) }
+    }
+
+    override suspend fun undoMarkSafe(number: String) {
+        choices.update { it.withUnmarkedSafe(number) }
+    }
 }
 
 class FakeMessagesRepository(private val data: List<MessageRecord> = sampleMessages) : MessagesRepository {

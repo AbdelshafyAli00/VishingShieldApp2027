@@ -13,6 +13,18 @@ enum class CallStatus {
 }
 
 /*
+ أسباب الاشتباه اللي بتظهر في صفحة تفاصيل المكالمة.
+ الموديل بيرجّع النوع بس، والصفحة هي اللي بتحدد النص والأيقونة (من strings.xml).
+ */
+enum class ScamReason {
+    Impersonation,      // انتحال شخصية شركة أو بنك
+    UrgentMoneyRequest, // طلب فلوس مستعجل
+    OtpRequest,         // طلب كود تحقق
+    FakePrize,          // عرض جايزة وهمية
+    ReportedScam        // مبلّغ عنه كنصب
+}
+
+/*
  شكل بيانات المكالمة الواحدة:
  الرقم، آمنة ولا لأ، ووقت المكالمة الحقيقي، وهل اتحظرت، وسبب التصنيف.
 
@@ -24,14 +36,19 @@ data class CallRecord(
     val isSafe: Boolean,
     val timestamp: Long,
     val isBlocked: Boolean = false,
-    val reason: String? = null      // سبب التصنيف (بيظهر تحت المكالمات المشبوهة والمحظورة بس)
+    val reason: String? = null,     // سبب التصنيف (بيظهر تحت المكالمات المشبوهة والمحظورة بس)
+    val reasons: List<ScamReason> = emptyList(),   // الأسباب بالتفصيل (صفحة تفاصيل المكالمة)
+    val confidence: Int? = null,    // نسبة ثقة الموديل من 0 لـ 100 (null = مش متاحة)
+    // المستخدم ضغط "This is not a scam". التحليل الأصلي (الأسباب والثقة) بيفضل محفوظ،
+    // والمكالمة بتتعامل كآمنة. وUndo بيشيل العلامة دي ويرجّع التصنيف الأصلي.
+    val userMarkedSafe: Boolean = false
 )
 
-// بتحسب الحالة من البيانات: المحظورة الأول، بعدين الآمنة، وغير كده مشبوهة
+// بتحسب الحالة من البيانات: المحظورة الأول، بعدين الآمنة (أصلاً أو بقرار المستخدم)، وغير كده مشبوهة
 val CallRecord.status: CallStatus
     get() = when {
         isBlocked -> CallStatus.Blocked
-        isSafe -> CallStatus.Safe
+        isSafe || userMarkedSafe -> CallStatus.Safe
         else -> CallStatus.Suspicious
     }
 
@@ -59,13 +76,38 @@ fun CallRecord.timeAgo(now: Long = System.currentTimeMillis()): String {
 // بيانات تجريبية لحد ما نربط التطبيق بالموديل أو الـ Database
 val sampleCalls = listOf(
     CallRecord("+20 155 592 5145", true, millisAgo(hours = 2)),
-    CallRecord("+20 108 084 6306", false, millisAgo(hours = 5), reason = "Possible bank impersonation"),
+    CallRecord(
+        "+20 108 084 6306", false, millisAgo(hours = 5),
+        reason = "Possible bank impersonation",
+        reasons = listOf(ScamReason.Impersonation, ScamReason.UrgentMoneyRequest, ScamReason.OtpRequest),
+        confidence = 85
+    ),
     CallRecord("+20 115 565 9984", true, millisAgo(days = 1)),
-    CallRecord("+20 102 406 2506", false, millisAgo(days = 2), reason = "Asked for verification code"),
-    CallRecord("+20 127 961 3224", false, millisAgo(days = 3), isBlocked = true, reason = "Reported as scam"),
+    CallRecord(
+        "+20 102 406 2506", false, millisAgo(days = 2),
+        reason = "Asked for verification code",
+        reasons = listOf(ScamReason.OtpRequest),
+        confidence = 78
+    ),
+    CallRecord(
+        "+20 127 961 3224", false, millisAgo(days = 3), isBlocked = true,
+        reason = "Reported as scam",
+        reasons = listOf(ScamReason.ReportedScam),
+        confidence = 91
+    ),
     CallRecord("+20 102 218 8728", true, millisAgo(days = 5)),
-    CallRecord("+20 106 446 5441", false, millisAgo(days = 7), reason = "Urgent payment request"),
+    CallRecord(
+        "+20 106 446 5441", false, millisAgo(days = 7),
+        reason = "Urgent payment request",
+        reasons = listOf(ScamReason.UrgentMoneyRequest),
+        confidence = 72
+    ),
     CallRecord("+20 102 931 2028", true, millisAgo(days = 9)),
     CallRecord("+20 101 901 0517", true, millisAgo(days = 14)),
-    CallRecord("+20 114 370 2202", false, millisAgo(days = 16), reason = "Fake prize offer")
+    CallRecord(
+        "+20 114 370 2202", false, millisAgo(days = 16),
+        reason = "Fake prize offer",
+        reasons = listOf(ScamReason.FakePrize),
+        confidence = 64
+    )
 )

@@ -71,7 +71,9 @@ private fun String.digitsOnly(): String = filter { it.isDigit() }
 // ============================================================
 @Composable
 fun CallsScreen(
-    calls: List<CallRecord> = sampleCalls   // زي Home: سهل نبدّلها بداتا حقيقية بعدين
+    calls: List<CallRecord> = sampleCalls,   // زي Home: سهل نبدّلها بداتا حقيقية بعدين
+    onCallClick: (CallRecord) -> Unit = {},   // بتتنادى لما تدوسي على مكالمة (بتفتح التفاصيل)
+    onProfileClick: () -> Unit = {}           // أيقونة البروفايل فوق
 ) {
     // rememberSaveable: الفلتر والبحث ما يضيعوش لو الشاشة اتلفت
     var selectedFilter by rememberSaveable { mutableStateOf(CallFilter.All) }
@@ -103,7 +105,7 @@ fun CallsScreen(
                     if (!isSearching) searchQuery = ""   // نمسح الكلام لما نقفل البحث
                 }
             )
-            ProfileButton(onClick = { /* TODO: فتح صفحة البروفايل */ })
+            ProfileButton(onClick = onProfileClick)
         }
     ) {
         if (isSearching) {
@@ -134,7 +136,7 @@ fun CallsScreen(
                     entries = filteredCalls,
                     groupOf = { it.group() }
                 ) { call ->
-                    CallListItem(call = call, onClick = { /* TODO: فتح تفاصيل المكالمة */ })
+                    CallListItem(call = call, onClick = { onCallClick(call) })
                 }
             }
         }

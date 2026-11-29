@@ -26,8 +26,8 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.vishingshield.ai.ui.theme.AppColors
+import com.vishingshield.ai.ui.theme.TextSizes
 import androidx.compose.ui.res.stringResource
 import com.vishingshield.ai.R
 
@@ -91,7 +91,7 @@ fun ScreenHeader(
         Text(
             text = title,
             color = AppColors.TextPrimary,
-            fontSize = 24.sp,
+            fontSize = TextSizes.ScreenTitle,
             fontWeight = FontWeight.Bold
         )
         Row(

@@ -20,12 +20,19 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.PersonOff
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -50,6 +57,7 @@ import com.vishingshield.ai.ui.theme.AppColors
 import com.vishingshield.ai.ui.theme.Dimens
 import com.vishingshield.ai.ui.theme.TextSizes
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import com.vishingshield.ai.R
 
 @Composable
@@ -58,8 +66,13 @@ fun HomeScreen(
     isProtected: Boolean = true,  // حالة الحماية (هنربطها بحالة حقيقية بعدين)
     isOfflineMode: Boolean = true,   // حالة Offline mode (من Settings)
     onViewAll: () -> Unit = {},   // بتتنادى لما تدوسي View All (MainActivity بتفتح بيها تاب Calls)
-    onProtectionClick: () -> Unit = {}   // بتتنادى لما تدوسي كارت الحماية
+    onProfileClick: () -> Unit = {},   // أيقونة البروفايل فوق
+    onProtectionClick: () -> Unit = {},   // بتتنادى لما تدوسي كارت الحماية
+    onCallClick: (CallRecord) -> Unit = {}   // بتتنادى لما تدوسي على مكالمة (بتفتح التفاصيل)
 ) {
+    // نافذة "تقفلي الحماية؟" (بتظهر بس لما الحماية شغالة وإنتي بتقفليها)
+    var showTurnOffDialog by rememberSaveable { mutableStateOf(false) }
+
     // الشريط السفلي بقى في MainActivity (مرة واحدة لكل الشاشات)،
     // فهنا بنعرض المحتوى بس.
     LazyColumn(
@@ -70,22 +83,82 @@ fun HomeScreen(
             .padding(horizontal = Dimens.ScreenHorizontal),   // نفس مسافة الجنب في كل الصفحات
         verticalArrangement = Arrangement.spacedBy(Dimens.ListSpacing)
     ) {
-        item { HomeHeader() }
-        item { ProtectionStatusCard(isProtected = isProtected, onClick = onProtectionClick) }
+        item { HomeHeader(onProfileClick = onProfileClick) }
+        item {
+            ProtectionStatusCard(
+                isProtected = isProtected,
+                onClick = {
+                    // تشغيل الحماية بضغطة واحدة، لكن قفلها لازم تأكيد (عشان ما تتقفلش بالغلط)
+                    if (isProtected) showTurnOffDialog = true else onProtectionClick()
+                }
+            )
+        }
         item { Spacer(Modifier.height(4.dp)) }   // مسافة إضافية بين الكارتين الكبار
         item { FeaturesCard(isProtected = isProtected, isOfflineMode = isOfflineMode) }
         item { RecentActivityTitle(onViewAll = onViewAll) }
 
         // نعرض آخر 4 مكالمات بس في الصفحة الرئيسية، والباقي من "View All"
         items(calls.sortedByDescending { it.timestamp }.take(4)) { call ->
-            CallListItem(call = call, onClick = { /* TODO: تفاصيل المكالمة */ })
+            CallListItem(call = call, onClick = { onCallClick(call) })
         }
     }
+
+    if (showTurnOffDialog) {
+        TurnOffProtectionDialog(
+            onConfirm = {
+                showTurnOffDialog = false
+                onProtectionClick()
+            },
+            onDismiss = { showTurnOffDialog = false }
+        )
+    }
+}
+
+// نافذة تأكيد قفل الحماية
+@Composable
+private fun TurnOffProtectionDialog(
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = AppColors.Card,
+        title = {
+            Text(
+                text = stringResource(R.string.home_turn_off_title),
+                color = AppColors.TextPrimary,
+                fontWeight = FontWeight.SemiBold
+            )
+        },
+        text = {
+            Text(
+                text = stringResource(R.string.home_turn_off_message),
+                color = AppColors.TextSecondary
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = onConfirm) {
+                Text(
+                    text = stringResource(R.string.home_turn_off_confirm),
+                    color = AppColors.DangerText,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(
+                    text = stringResource(R.string.action_cancel),
+                    color = AppColors.TextSecondary
+                )
+            }
+        }
+    )
 }
 
 // الهيدر بيستخدم المكون المشترك (نفس الحجم زي باقي الصفحات)
 @Composable
-private fun HomeHeader() {
+private fun HomeHeader(onProfileClick: () -> Unit) {
     val vishing = stringResource(R.string.app_title_vishing)
     val shield = stringResource(R.string.app_title_shield)
     ScreenHeader(
@@ -94,7 +167,7 @@ private fun HomeHeader() {
             withStyle(SpanStyle(color = AppColors.Teal)) { append(shield) }
         }
     ) {
-        ProfileButton(onClick = { /* TODO: افتحي صفحة البروفايل */ })
+        ProfileButton(onClick = onProfileClick)
     }
 }
 
@@ -109,7 +182,7 @@ fun ProtectionStatusCard(isProtected: Boolean, onClick: () -> Unit = {}) {
             .clip(RoundedCornerShape(Dimens.CardRadius))
             .background(cardColor)
             .border(1.dp, borderColor, RoundedCornerShape(Dimens.CardRadius))
-            .clickable { onClick() }
+            .clickable(role = Role.Switch, onClick = onClick)   // الكارت كله بيشتغل كمفتاح
             .padding(Dimens.CardPaddingHorizontal),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -135,7 +208,20 @@ fun ProtectionStatusCard(isProtected: Boolean, onClick: () -> Unit = {}) {
             )
         }
 
-        ChevronIcon()
+        // مفتاح تشغيل بدل السهم: بيبين إن الكارت تشغيل وإيقاف مش صفحة.
+        // onCheckedChange = null لأن الكارت نفسه هو اللي بيستقبل الضغطة.
+        Switch(
+            checked = isProtected,
+            onCheckedChange = null,
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = AppColors.Background,
+                checkedTrackColor = AppColors.Teal,
+                checkedBorderColor = AppColors.Teal,
+                uncheckedThumbColor = AppColors.TextPrimary,
+                uncheckedTrackColor = AppColors.Background,
+                uncheckedBorderColor = AppColors.DangerText
+            )
+        )
     }
 }
 
@@ -196,6 +282,14 @@ fun ProtectionShield(
 
 @Composable
 fun FeaturesCard(isProtected: Boolean = true, isOfflineMode: Boolean = true) {
+    // لو الحماية مقفولة مفيش تحليل بيحصل أصلاً، فالكارتين لازم يبينوا كده
+    val offlineStatusRes = when {
+        !isOfflineMode -> R.string.feature_offline_status_off   // المفتاح مقفول من Settings
+        !isProtected -> R.string.feature_paused                 // المفتاح شغال بس الحماية مقفولة
+        else -> R.string.feature_offline_status
+    }
+    val offlineIsOn = isOfflineMode && isProtected
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -207,20 +301,17 @@ fun FeaturesCard(isProtected: Boolean = true, isOfflineMode: Boolean = true) {
             icon = Icons.Default.Call,
             title = stringResource(R.string.feature_call_analysis),
             statusText = stringResource(
-                if (isProtected) R.string.feature_active else R.string.feature_inactive
+                if (isProtected) R.string.feature_active else R.string.feature_call_analysis_off
             ),
-            // أخضر لو الحماية شغالة، ورمادي لو مقفولة
+            // أخضر لو شغال، ورمادي لو مقفول
             statusColor = if (isProtected) AppColors.Teal else AppColors.TextSecondary
         )
 
         FeatureRow(
             icon = Icons.Default.PersonOff,
             title = stringResource(R.string.feature_offline_mode),
-            statusText = stringResource(
-                if (isOfflineMode) R.string.feature_offline_status else R.string.feature_offline_status_off
-            ),
-            // أخضر لو شغال، ورمادي لو مقفول
-            statusColor = if (isOfflineMode) AppColors.Teal else AppColors.TextSecondary
+            statusText = stringResource(offlineStatusRes),
+            statusColor = if (offlineIsOn) AppColors.Teal else AppColors.TextSecondary
         )
     }
 }
@@ -235,7 +326,7 @@ fun FeatureRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { /* TODO */ }
+            // كارت حالة بس (مش بيفتح صفحة): التحكم في الميزة من Settings
             .padding(horizontal = Dimens.CardPaddingHorizontal, vertical = Dimens.CardPaddingVertical),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -270,8 +361,6 @@ fun FeatureRow(
                 fontWeight = FontWeight.SemiBold
             )
         }
-
-        ChevronIcon()
     }
 }
 
@@ -299,16 +388,6 @@ fun RecentActivityTitle(onViewAll: () -> Unit = {}) {
             modifier = Modifier.clickable { onViewAll() }
         )
     }
-}
-
-@Composable
-fun ChevronIcon() {
-    Icon(
-        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-        contentDescription = null,
-        tint = Color.White,
-        modifier = Modifier.size(28.dp)
-    )
 }
 
 @Preview(showBackground = true, widthDp = 412, heightDp = 917)

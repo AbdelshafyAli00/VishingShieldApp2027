@@ -42,7 +42,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.vishingshield.ai.R
+import com.vishingshield.ai.model.UserProfile
+import com.vishingshield.ai.model.sampleProfile
+import com.vishingshield.ai.ui.components.ProfileAvatar
 import com.vishingshield.ai.ui.components.ScreenContainer
 import com.vishingshield.ai.ui.components.SettingsGroup
 import com.vishingshield.ai.ui.components.SettingsItem
@@ -68,6 +72,8 @@ fun SettingsScreen(
     isCallProtectionOn: Boolean = true,        // نفس حالة كارت Protected في Home
     isOfflineMode: Boolean = true,
     onOfflineModeChange: (Boolean) -> Unit = {},
+    profile: UserProfile = sampleProfile,      // بيانات الكارت اللي فوق
+    onProfileClick: () -> Unit = {},           // الكارت اللي فوق بيفتح صفحة البروفايل
     onLogOut: () -> Unit = {}
 ) {
     // النافذة بتفضل مفتوحة حتى لو الشاشة اتلفت
@@ -82,7 +88,7 @@ fun SettingsScreen(
                 .padding(bottom = Dimens.SectionGap),
             verticalArrangement = Arrangement.spacedBy(Dimens.CardInnerGap)
         ) {
-            ProfileCard(onClick = { /* TODO: صفحة الحساب */ })
+            ProfileCard(profile = profile, onClick = onProfileClick)
 
             SettingsGroup(
                 title = stringResource(R.string.settings_group_protection),
@@ -164,9 +170,9 @@ fun SettingsScreen(
     }
 }
 
-// كارت المستخدم اللي فوق (الاسم والرقم مؤقتين لحد ما نربط الحساب)
+// كارت المستخدم اللي فوق: الصورة والاسم والرقم من البروفايل، وبيفتح صفحة البروفايل
 @Composable
-private fun ProfileCard(onClick: () -> Unit) {
+private fun ProfileCard(profile: UserProfile, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -176,32 +182,24 @@ private fun ProfileCard(onClick: () -> Unit) {
             .padding(Dimens.CardPaddingHorizontal),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(
-            modifier = Modifier
-                .size(Dimens.LeadingIconSize)
-                .clip(CircleShape)
-                .background(AppColors.TextSecondary),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = Icons.Filled.Person,
-                contentDescription = null,
-                tint = AppColors.Background,
-                modifier = Modifier.size(Dimens.LeadingGlyphSize)
-            )
-        }
+        ProfileAvatar(
+            profile = profile,
+            size = Dimens.LeadingIconSize,
+            textSize = 18.sp,
+            accent = AppColors.Teal
+        )
 
         Spacer(Modifier.width(Dimens.CardInnerGap))
 
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = stringResource(R.string.settings_username_placeholder),
+                text = profile.fullName,
                 color = AppColors.TextPrimary,
                 fontSize = TextSizes.Title,
                 fontWeight = FontWeight.SemiBold
             )
             Text(
-                text = stringResource(R.string.settings_phone_placeholder),
+                text = profile.phone,
                 color = AppColors.TextSecondary,
                 fontSize = TextSizes.Body
             )
