@@ -1,4 +1,3 @@
-
 package com.vishingshield.ai
 
 import android.os.Bundle
@@ -19,6 +18,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import com.vishingshield.ai.ui.screens.welcome.WelcomeScreen
 import com.vishingshield.ai.ui.screens.welcome.Onboarding1Screen
 import com.vishingshield.ai.ui.screens.welcome.Onboarding2Screen
+import com.vishingshield.ai.ui.screens.welcome.Onboarding3Screen
 import com.vishingshield.ai.ui.theme.NavyBackground
 import com.vishingshield.ai.ui.theme.VishingShieldTheme
 import kotlinx.coroutines.delay
@@ -26,7 +26,8 @@ import kotlinx.coroutines.delay
 private enum class OnboardingStep {
     WELCOME,
     ONBOARDING_1,
-    ONBOARDING_2
+    ONBOARDING_2,
+    ONBOARDING_3
 }
 
 class MainActivity : ComponentActivity() {
@@ -92,7 +93,15 @@ private fun VishingShieldApp() {
             OnboardingStep.ONBOARDING_2 -> {
                 Onboarding2Screen(
                     onNextClick = {
-                        // Screen 3 navigation will be added later
+                        currentStep = OnboardingStep.ONBOARDING_3
+                    }
+                )
+            }
+
+            OnboardingStep.ONBOARDING_3 -> {
+                Onboarding3Screen(
+                    onGetStartedClick = {
+                        // Main app screen will be added later
                     }
                 )
             }
