@@ -185,7 +185,7 @@ private fun Onboarding1HeroIllustration(
     val offsetY = canvasHeight * (0.5f - imageBounds.visibleCenterYFraction)
 
     Box(
-        modifier = modifier.height(visibleHeight),
+        modifier = modifier.height(maxVisibleHeight),
         contentAlignment = Alignment.Center
     ) {
         Image(

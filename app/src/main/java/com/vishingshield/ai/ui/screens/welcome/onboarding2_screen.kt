@@ -199,9 +199,9 @@ private fun Onboarding2HeroIllustration(
     val offsetY = canvasHeight * (0.5f - imageBounds.centerYFraction)
 
     Box(
-        modifier = modifier.height(visibleHeight),
+        modifier = modifier.height(maxVisibleHeight),
         contentAlignment = Alignment.Center
-    ) {
+    )  {
         Image(
             painter = painterResource(id = R.drawable.onboarding2_logo),
             contentDescription = "Smart Detection AI Shield Illustration",

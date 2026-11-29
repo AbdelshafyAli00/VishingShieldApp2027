@@ -170,9 +170,9 @@
         val offsetY = canvasHeight * (0.5f - imageBounds.centerYFraction)
 
         Box(
-            modifier = modifier.height(visibleHeight),
+            modifier = modifier.height(maxVisibleHeight),
             contentAlignment = Alignment.Center
-        ) {
+        )  {
             Image(
                 painter = painterResource(id = R.drawable.onboarding3_logo),
                 contentDescription = "Your Safety and Privacy Illustration",
