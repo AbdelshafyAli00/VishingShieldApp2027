@@ -128,8 +128,8 @@ fun Onboarding1Screen(
                     Text(
                         text = "Vishing Shield analyzes\nsuspicious calls using\nAdvanced AI - all on your device.",
                         style = MaterialTheme.typography.bodyMedium.copy(
-                            fontSize = 13.sp,
-                            lineHeight = 19.sp,
+                            fontSize = 14.sp,
+                            lineHeight = 21.sp,
                             fontWeight = FontWeight.Medium
                         ),
                         color = HeadlineColor,
