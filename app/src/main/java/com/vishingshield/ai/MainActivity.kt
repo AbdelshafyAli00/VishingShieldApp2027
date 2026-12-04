@@ -1,3 +1,4 @@
+
 package com.vishingshield.ai
 
 import android.os.Bundle
@@ -15,6 +16,8 @@ import androidx.compose.ui.Modifier
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import com.vishingshield.ai.ui.screens.login.LoginScreen
+import com.vishingshield.ai.ui.screens.login.VerifyCodeScreen
 import com.vishingshield.ai.ui.screens.welcome.WelcomeScreen
 import com.vishingshield.ai.ui.screens.welcome.Onboarding1Screen
 import com.vishingshield.ai.ui.screens.welcome.Onboarding2Screen
@@ -22,12 +25,15 @@ import com.vishingshield.ai.ui.screens.welcome.Onboarding3Screen
 import com.vishingshield.ai.ui.theme.NavyBackground
 import com.vishingshield.ai.ui.theme.VishingShieldTheme
 import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.seconds
 
 private enum class OnboardingStep {
     WELCOME,
     ONBOARDING_1,
     ONBOARDING_2,
-    ONBOARDING_3
+    ONBOARDING_3,
+    LOGIN,
+    VERIFY_CODE
 }
 
 class MainActivity : ComponentActivity() {
@@ -35,7 +41,6 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Enable full-screen immersive mode
         WindowCompat.setDecorFitsSystemWindows(window, false)
 
         val windowInsetsController =
@@ -63,9 +68,13 @@ private fun VishingShieldApp() {
         mutableStateOf(OnboardingStep.WELCOME)
     }
 
-    // Show Welcome Screen for 3 seconds
+    // Store the email entered on the Login screen
+    var userEmail by remember {
+        mutableStateOf("")
+    }
+
     LaunchedEffect(Unit) {
-        delay(3_000L)
+        delay(3.seconds)
 
         if (currentStep == OnboardingStep.WELCOME) {
             currentStep = OnboardingStep.ONBOARDING_1
@@ -101,7 +110,37 @@ private fun VishingShieldApp() {
             OnboardingStep.ONBOARDING_3 -> {
                 Onboarding3Screen(
                     onGetStartedClick = {
-                        // Main app screen will be added later
+                        currentStep = OnboardingStep.LOGIN
+                    }
+                )
+            }
+
+            OnboardingStep.LOGIN -> {
+                LoginScreen(
+                    onLoginClick = { email, password ->
+                        // Save the email entered by the user
+                        userEmail = email
+
+                        // Navigate to the verification screen
+                        currentStep = OnboardingStep.VERIFY_CODE
+                    },
+                    onForgotPasswordClick = {
+                        // Forgot password screen will be implemented later
+                    },
+                    onSignUpClick = {
+                        // Sign up screen will be implemented later
+                    }
+                )
+            }
+
+            OnboardingStep.VERIFY_CODE -> {
+                VerifyCodeScreen(
+                    email = userEmail,
+                    onVerifyClick = { code ->
+                        // Verification logic will be implemented later
+                    },
+                    onResendCodeClick = {
+                        // Resend code logic will be implemented later
                     }
                 )
             }
