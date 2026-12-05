@@ -1,4 +1,3 @@
-
 package com.vishingshield.ai.ui.screens.welcome
 
 import android.content.Context
@@ -19,9 +18,11 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
@@ -31,7 +32,6 @@ import com.vishingshield.ai.R
 import com.vishingshield.ai.ui.theme.HeadlineColor
 import com.vishingshield.ai.ui.theme.VishingShieldTheme
 import kotlin.math.abs
-import androidx.compose.ui.text.font.FontWeight
 
 private const val ReferenceWidth = 258f
 
@@ -40,6 +40,7 @@ fun WelcomeScreen() {
 
     val colors = MaterialTheme.colorScheme
     val typography = MaterialTheme.typography
+    val density = LocalDensity.current
 
     BoxWithConstraints(
         modifier = Modifier
@@ -49,14 +50,81 @@ fun WelcomeScreen() {
         val h = maxHeight
         val k = maxWidth.value / ReferenceWidth
 
+        val illustrationHeight =
+            (h * 0.34f).coerceIn(220.dp, 290.dp)
+
+        val illustrationToHeadingGap =
+            (h * 0.028f).coerceIn(16.dp, 24.dp)
+
+        val descriptionToIndicatorsGap =
+            (h * 0.052f).coerceIn(28.dp, 46.dp)
+
+        val indicatorsToButtonGap =
+            (h * 0.050f).coerceIn(26.dp, 44.dp)
+
+        val onboardingTextHeight = with(density) {
+            23.sp.toDp() * 2 + 21.sp.toDp() * 3
+        }
+
+        val fixedHeightBeforeButton =
+            illustrationHeight +
+                    illustrationToHeadingGap +
+                    onboardingTextHeight +
+                    14.dp +
+                    descriptionToIndicatorsGap +
+                    4.5.dp +
+                    indicatorsToButtonGap +
+                    48.dp
+
+        val remainingHeight =
+            (h - fixedHeightBeforeButton).coerceAtLeast(0.dp)
+
+        val bottomSpacerHeight =
+            remainingHeight * (0.7f / 2.9f)
+
+        val buttonTop =
+            h - bottomSpacerHeight - 48.dp
+
+        val logoSize =
+            (h * 0.115f).coerceIn(72.dp, 108.dp)
+
+        val fieldSpacing =
+            (h * 0.022f).coerceIn(12.dp, 20.dp)
+
+        val loginColumnFixedHeight = with(density) {
+            logoSize +
+                    10.dp +
+                    28.sp.toDp() +
+                    4.dp +
+                    19.sp.toDp() +
+                    28.sp.toDp() +
+                    8.dp +
+                    19.sp.toDp() +
+                    19.sp.toDp() +
+                    6.dp +
+                    48.dp +
+                    fieldSpacing +
+                    19.sp.toDp() +
+                    6.dp +
+                    48.dp +
+                    8.dp +
+                    18.sp.toDp() +
+                    8.dp
+        }
+
+        val loginWeightedSpace =
+            (buttonTop - loginColumnFixedHeight).coerceAtLeast(0.dp)
+
+        val topSpacerHeight = loginWeightedSpace * (1.25f / 3.20f)
+
         // Logo + App name + Tagline
         Column(
             modifier = Modifier
                 .align(Alignment.TopCenter)
-                .offset(y = h * 0.255f),
+                .offset(y = topSpacerHeight),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            VishingLogo(size = 100.dp)
+            VishingLogo(size = logoSize)
 
             Spacer(Modifier.height(4.dp * k))
 
@@ -69,15 +137,19 @@ fun WelcomeScreen() {
                         append("Shield")
                     }
                 },
-                style = typography.headlineMedium,
+                style = MaterialTheme.typography.headlineMedium.copy(
+                    fontSize = 24.sp,
+                    lineHeight = 28.sp,
+                    fontWeight = FontWeight.Bold
+                ),
                 textAlign = TextAlign.Center
             )
 
             Text(
-                text = "Detect, Block, Stay Safe.",
+                text = "Detect, Block, Stay Safe",
                 style = typography.bodyMedium.copy(
-                    fontSize = 12.sp,
-                    lineHeight = 16.sp,
+                    fontSize = 16.sp,
+                    lineHeight = 19.sp,
                     fontWeight = FontWeight.Medium
                 ),
                 color = HeadlineColor,
@@ -102,8 +174,8 @@ fun WelcomeScreen() {
         Text(
             text = "AI - powered protection\nagainst scam calls.",
             style = typography.bodyMedium.copy(
-                fontSize = 12.sp,
-                lineHeight = 16.sp,
+                fontSize = 16.sp,
+                lineHeight = 19.sp,
                 fontWeight = FontWeight.Medium
             ),
             color = HeadlineColor,
