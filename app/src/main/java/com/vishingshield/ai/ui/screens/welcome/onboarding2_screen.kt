@@ -1,4 +1,3 @@
-
 package com.vishingshield.ai.ui.screens.welcome
 
 import android.graphics.Bitmap
@@ -40,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -71,6 +71,8 @@ fun Onboarding2Screen(
     onNextClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
+    val density = LocalDensity.current
+
     VishingShieldTheme {
         BoxWithConstraints(
             modifier = modifier
@@ -94,73 +96,104 @@ fun Onboarding2Screen(
             val indicatorsToButtonGap =
                 (screenHeight * 0.050f).coerceIn(26.dp, 44.dp)
 
-            Column(
-                modifier = Modifier.fillMaxSize(),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Spacer(modifier = Modifier.weight(2.2f))
+            // Exact button positioning calculation from LoginScreen
+            val illustrationHeight = maxIllustrationHeight
 
-                Onboarding2HeroIllustration(
-                    maxVisibleWidth = maxIllustrationWidth,
-                    maxVisibleHeight = maxIllustrationHeight,
-                    modifier = Modifier.fillMaxWidth()
-                )
+            val onboardingTextHeight = with(density) {
+                23.sp.toDp() * 2 + 21.sp.toDp() * 3
+            }
 
-                Spacer(modifier = Modifier.height(illustrationToHeadingGap))
+            val fixedHeightBeforeButton =
+                illustrationHeight +
+                        illustrationToHeadingGap +
+                        onboardingTextHeight +
+                        14.dp +
+                        descriptionToIndicatorsGap +
+                        4.5.dp +
+                        indicatorsToButtonGap +
+                        48.dp
 
+            val remainingHeight =
+                (screenHeight - fixedHeightBeforeButton).coerceAtLeast(0.dp)
+
+            val bottomSpacerHeight =
+                remainingHeight * (0.7f / 2.9f)
+
+            val buttonTop =
+                screenHeight - bottomSpacerHeight - 48.dp
+
+            Box(modifier = Modifier.fillMaxSize()) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 24.dp),
+                        .height(buttonTop),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    // Heading
-                    Text(
-                        text = "Smart Detection\nPowered by AI",
-                        style = MaterialTheme.typography.headlineMedium,
-                        lineHeight = 23.sp,
-                        color = White,
-                        textAlign = TextAlign.Center
+                    Spacer(modifier = Modifier.weight(1f))
+
+                    Onboarding2HeroIllustration(
+                        maxVisibleWidth = maxIllustrationWidth,
+                        maxVisibleHeight = maxIllustrationHeight,
+                        modifier = Modifier.fillMaxWidth()
                     )
 
-                    Spacer(modifier = Modifier.height(14.dp))
+                    Spacer(modifier = Modifier.height(illustrationToHeadingGap))
 
-                    // Description
-                    Text(
-                        text = "Detects patterns, analyzes content\nand warns you in real time -\nno internet required.",
-                        style = MaterialTheme.typography.bodyMedium.copy(
-                            fontSize = 14.sp,
-                            lineHeight = 21.sp,
-                            fontWeight = FontWeight.Medium
-                        ),
-                        color = HeadlineColor,
-                        textAlign = TextAlign.Center
-                    )
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        // Heading
+                        Text(
+                            text = "Smart Detection\nPowered by AI",
+                            style = MaterialTheme.typography.headlineMedium,
+                            lineHeight = 23.sp,
+                            color = White,
+                            textAlign = TextAlign.Center
+                        )
 
-                    Spacer(
-                        modifier = Modifier.height(descriptionToIndicatorsGap)
-                    )
+                        Spacer(modifier = Modifier.height(14.dp))
 
-                    // Page indicators: second page selected
-                    Onboarding2PageIndicators(
-                        totalCount = 3,
-                        selectedIndex = 1
-                    )
+                        // Description
+                        Text(
+                            text = "Detects patterns, analyzes content\nand warns you in real time -\nno internet required.",
+                            style = MaterialTheme.typography.bodyMedium.copy(
+                                fontSize = 14.sp,
+                                lineHeight = 21.sp,
+                                fontWeight = FontWeight.Medium
+                            ),
+                            color = HeadlineColor,
+                            textAlign = TextAlign.Center
+                        )
+
+                        Spacer(
+                            modifier = Modifier.height(descriptionToIndicatorsGap)
+                        )
+
+                        // Page indicators: second page selected
+                        Onboarding2PageIndicators(
+                            totalCount = 3,
+                            selectedIndex = 1
+                        )
+                    }
 
                     Spacer(
                         modifier = Modifier.height(indicatorsToButtonGap)
                     )
-
-                    // Next button: same position and size as Screen 1
-                    Onboarding2NextButton(
-                        onClick = onNextClick,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(48.dp)
-                    )
                 }
 
-                Spacer(modifier = Modifier.weight(0.7f))
+                // Next button: same position and size as LoginScreen
+                Onboarding2NextButton(
+                    onClick = onNextClick,
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .offset(y = buttonTop)
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp)
+                        .height(48.dp)
+                )
             }
         }
     }

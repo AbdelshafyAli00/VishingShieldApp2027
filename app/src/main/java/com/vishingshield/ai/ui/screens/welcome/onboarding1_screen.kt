@@ -43,8 +43,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -63,7 +65,6 @@ import com.vishingshield.ai.ui.theme.VishingShieldTheme
 import com.vishingshield.ai.ui.theme.White
 import kotlin.math.abs
 import kotlin.math.roundToInt
-import androidx.compose.ui.text.font.FontWeight
 
 private data class VisibleImageBounds(
     val visibleWidthFraction: Float,
@@ -80,6 +81,8 @@ fun Onboarding1Screen(
 ) {
     ImmersiveSystemBarsEffect()
 
+    val density = LocalDensity.current
+
     VishingShieldTheme {
         BoxWithConstraints(
             modifier = modifier
@@ -95,64 +98,96 @@ fun Onboarding1Screen(
             val descriptionToIndicatorsGap = (screenHeight * 0.052f).coerceIn(28.dp, 46.dp)
             val indicatorsToButtonGap = (screenHeight * 0.050f).coerceIn(26.dp, 44.dp)
 
-            Column(
-                modifier = Modifier.fillMaxSize(),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Spacer(modifier = Modifier.weight(2.2f))
+            // Exact button positioning calculation from LoginScreen
+            val illustrationHeight = maxIllustrationHeight
 
-                Onboarding1HeroIllustration(
-                    maxVisibleWidth = maxIllustrationWidth,
-                    maxVisibleHeight = maxIllustrationHeight,
-                    modifier = Modifier.fillMaxWidth()
-                )
+            val onboardingTextHeight = with(density) {
+                23.sp.toDp() * 2 + 21.sp.toDp() * 3
+            }
 
-                Spacer(modifier = Modifier.height(illustrationToHeadingGap))
+            val fixedHeightBeforeButton =
+                illustrationHeight +
+                        illustrationToHeadingGap +
+                        onboardingTextHeight +
+                        14.dp +
+                        descriptionToIndicatorsGap +
+                        4.5.dp +
+                        indicatorsToButtonGap +
+                        48.dp
 
+            val remainingHeight =
+                (screenHeight - fixedHeightBeforeButton).coerceAtLeast(0.dp)
+
+            val bottomSpacerHeight =
+                remainingHeight * (0.7f / 2.9f)
+
+            val buttonTop =
+                screenHeight - bottomSpacerHeight - 48.dp
+
+            Box(modifier = Modifier.fillMaxSize()) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 24.dp),
+                        .height(buttonTop),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Text(
-                        text = "Stop Scams\nBefore They Reach You",
-                        style = MaterialTheme.typography.headlineMedium,
-                        lineHeight = 23.sp,
-                        color = White,
-                        textAlign = TextAlign.Center
+                    Spacer(modifier = Modifier.weight(1f))
+
+                    Onboarding1HeroIllustration(
+                        maxVisibleWidth = maxIllustrationWidth,
+                        maxVisibleHeight = maxIllustrationHeight,
+                        modifier = Modifier.fillMaxWidth()
                     )
 
-                    Spacer(modifier = Modifier.height(14.dp))
+                    Spacer(modifier = Modifier.height(illustrationToHeadingGap))
 
-                    Text(
-                        text = "Vishing Shield analyzes\nsuspicious calls using\nAdvanced AI - all on your device.",
-                        style = MaterialTheme.typography.bodyMedium.copy(
-                            fontSize = 14.sp,
-                            lineHeight = 21.sp,
-                            fontWeight = FontWeight.Medium
-                        ),
-                        color = HeadlineColor,
-                        textAlign = TextAlign.Center
-                    )
-                    Spacer(modifier = Modifier.height(descriptionToIndicatorsGap))
-
-                    OnboardingPageIndicators(
-                        totalCount = 3,
-                        selectedIndex = 0
-                    )
-
-                    Spacer(modifier = Modifier.height(indicatorsToButtonGap))
-
-                    NextButton(
-                        onClick = onNextClick,
+                    Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(48.dp)
-                    )
+                            .padding(horizontal = 24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            text = "Stop Scams\nBefore They Reach You",
+                            style = MaterialTheme.typography.headlineMedium,
+                            lineHeight = 23.sp,
+                            color = White,
+                            textAlign = TextAlign.Center
+                        )
+
+                        Spacer(modifier = Modifier.height(14.dp))
+
+                        Text(
+                            text = "Vishing Shield analyzes\nsuspicious calls using\nAdvanced AI - all on your device.",
+                            style = MaterialTheme.typography.bodyMedium.copy(
+                                fontSize = 14.sp,
+                                lineHeight = 21.sp,
+                                fontWeight = FontWeight.Medium
+                            ),
+                            color = HeadlineColor,
+                            textAlign = TextAlign.Center
+                        )
+
+                        Spacer(modifier = Modifier.height(descriptionToIndicatorsGap))
+
+                        OnboardingPageIndicators(
+                            totalCount = 3,
+                            selectedIndex = 0
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(indicatorsToButtonGap))
                 }
 
-                Spacer(modifier = Modifier.weight(0.7f))
+                NextButton(
+                    onClick = onNextClick,
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .offset(y = buttonTop)
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp)
+                        .height(48.dp)
+                )
             }
         }
     }
