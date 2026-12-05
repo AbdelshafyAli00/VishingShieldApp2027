@@ -356,6 +356,19 @@ private fun LoginBrandHeader(
             ),
             textAlign = TextAlign.Center
         )
+
+        Spacer(modifier = Modifier.height(4.dp))
+
+        Text(
+            text = "Detect, Block, Stay Safe.",
+            style = MaterialTheme.typography.bodyMedium.copy(
+                fontSize = 16.sp,
+                lineHeight = 19.sp,
+                fontWeight = FontWeight.Normal
+            ),
+            color = HeadlineColor,
+            textAlign = TextAlign.Center
+        )
     }
 }
 

@@ -1,4 +1,5 @@
 package com.vishingshield.ai.ui.screens.login
+
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -92,7 +93,7 @@ fun VerifyCodeScreen(
             val screenWidth = maxWidth
             val screenHeight = maxHeight
 
-            // Exact same button vertical position calculation as LoginScreen / Onboarding3Screen
+            // Exact same button vertical position calculation as LoginScreen / PhoneSetup1Screen
             val illustrationHeight =
                 (screenHeight * 0.34f).coerceIn(220.dp, 290.dp)
 
@@ -128,6 +129,39 @@ fun VerifyCodeScreen(
             val buttonTop =
                 screenHeight - bottomSpacerHeight - 48.dp
 
+            // Reference top-edge calculation from LoginScreen / PhoneSetup1Screen so the logo starts at the exact same Y
+            val referenceLogoSize =
+                (screenHeight * 0.115f).coerceIn(72.dp, 108.dp)
+
+            val fieldSpacing =
+                (screenHeight * 0.022f).coerceIn(12.dp, 20.dp)
+
+            val loginColumnFixedHeight = with(density) {
+                referenceLogoSize +
+                        10.dp +
+                        28.sp.toDp() +
+                        4.dp +
+                        19.sp.toDp() +
+                        28.sp.toDp() +
+                        8.dp +
+                        19.sp.toDp() +
+                        19.sp.toDp() +
+                        6.dp +
+                        48.dp +
+                        fieldSpacing +
+                        19.sp.toDp() +
+                        6.dp +
+                        48.dp +
+                        8.dp +
+                        18.sp.toDp() +
+                        8.dp
+            }
+
+            val loginWeightedSpace =
+                (buttonTop - loginColumnFixedHeight).coerceAtLeast(0.dp)
+
+            val topSpacerHeight = loginWeightedSpace * (1.25f / 3.20f)
+
             val logoSize =
                 (screenHeight * 0.12f).coerceIn(76.dp, 112.dp)
 
@@ -141,7 +175,7 @@ fun VerifyCodeScreen(
                         .padding(horizontal = 24.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Spacer(modifier = Modifier.weight(0.95f))
+                    Spacer(modifier = Modifier.height(topSpacerHeight))
 
                     Image(
                         painter = painterResource(id = R.drawable.verification_logo),
