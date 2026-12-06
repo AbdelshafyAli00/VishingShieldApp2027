@@ -1,6 +1,7 @@
 
 package com.vishingshield.ai.ui.theme
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
@@ -15,7 +16,9 @@ private val AppColorScheme = darkColorScheme(
 )
 
 @Composable
-fun VishingShieldTheme(
+fun VishingShieldApp2027Theme(
+    darkTheme: Boolean = isSystemInDarkTheme(),
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
     MaterialTheme(
@@ -23,4 +26,12 @@ fun VishingShieldTheme(
         typography = AppTypography,
         content = content
     )
+}
+
+// Keep the old theme name for the Welcome and Onboarding screens.
+@Composable
+fun VishingShieldTheme(
+    content: @Composable () -> Unit
+) {
+    VishingShieldApp2027Theme(content = content)
 }

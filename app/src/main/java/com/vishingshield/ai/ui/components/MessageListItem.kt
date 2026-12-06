@@ -1,0 +1,173 @@
+package com.vishingshield.ai.ui.components
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.GppGood
+import androidx.compose.material.icons.filled.GppMaybe
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.vishingshield.ai.model.MessageRecord
+import com.vishingshield.ai.model.MessageType
+import com.vishingshield.ai.model.millisAgo
+import com.vishingshield.ai.model.timeLabel
+import com.vishingshield.ai.ui.theme.AppColors
+import com.vishingshield.ai.ui.theme.TextSizes
+import com.vishingshield.ai.ui.theme.Dimens
+
+/*
+ ============================================================
+ كارت الرسالة المشترك (صفحة Messages، وممكن أي صفحة تانية تحتاجه).
+ شكل كل نوع رسالة متعرّف هنا مرة واحدة: لون النقطة، والمربع الملون اللي على اليمين، والأيقونة.
+ الرسالة المقروءة بتبان أهدى شوية (النص أخف) عن الجديدة.
+ ============================================================
+ */
+
+private data class MessageStyle(
+    val icon: ImageVector,
+    val tileColor: Color,   // لون المربع اللي فيه الأيقونة
+    val iconTint: Color,
+    val dotColor: Color     // النقطة الصغيرة قبل النص
+)
+
+private fun MessageType.style(): MessageStyle = when (this) {
+    MessageType.SuspiciousCall -> MessageStyle(
+        icon = Icons.Filled.GppMaybe,
+        tileColor = AppColors.Danger,
+        iconTint = Color.White,
+        dotColor = AppColors.DangerText
+    )
+    MessageType.Protection -> MessageStyle(
+        icon = Icons.Filled.GppGood,
+        tileColor = AppColors.Teal,
+        iconTint = AppColors.Background,
+        dotColor = AppColors.Teal
+    )
+    MessageType.Privacy -> MessageStyle(
+        icon = Icons.Filled.Lock,
+        tileColor = AppColors.TextSecondary,
+        iconTint = AppColors.Background,
+        dotColor = AppColors.TextSecondary
+    )
+}
+
+@Composable
+fun MessageListItem(
+    message: MessageRecord,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit = {}
+) {
+    val style = message.type.style()
+    // المقروءة: العنوان أخف شوية عشان الجديدة تلفت النظر أكتر
+    val titleColor = if (message.isRead) AppColors.TextPrimary.copy(alpha = 0.75f) else AppColors.TextPrimary
+
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(Dimens.CardRadius))
+            .background(AppColors.Card)
+            .clickable { onClick() }
+            .padding(horizontal = Dimens.CardPaddingHorizontal, vertical = Dimens.CardPaddingVertical),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        // weight(1f) عشان النص الطويل ما يزقش المربع الملون
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = message.title,
+                color = titleColor,
+                fontSize = TextSizes.Title,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+
+            // النقطة + نص الرسالة
+            Row(
+                modifier = Modifier.padding(top = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(8.dp)
+                        .clip(CircleShape)
+                        .background(style.dotColor)
+                )
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    text = message.body,
+                    color = AppColors.TextSecondary,
+                    fontSize = TextSizes.Body,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+
+            // الوقت: بيبدأ من نفس مكان نص الرسالة (بعد النقطة)
+            Text(
+                text = message.timeLabel(),
+                color = AppColors.TextSecondary,
+                fontSize = TextSizes.Caption,
+                modifier = Modifier.padding(start = 14.dp, top = 4.dp)
+            )
+        }
+
+        Spacer(Modifier.width(12.dp))
+
+        // المربع الملون اللي فيه أيقونة النوع (حجم ثابت)
+        Box(
+            modifier = Modifier
+                .size(Dimens.LeadingIconSize)
+                .clip(RoundedCornerShape(Dimens.TileRadius))
+                .background(style.tileColor),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = style.icon,
+                contentDescription = null,
+                tint = style.iconTint,
+                modifier = Modifier.size(Dimens.LeadingGlyphSize)
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFF16213E, widthDp = 412)
+@Composable
+private fun MessageListItemPreview() {
+    Column(
+        modifier = Modifier.padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        MessageListItem(
+            MessageRecord("p1", "Suspicious Call Detected", "A call showed potential scam indicators.", millisAgo(minutes = 2), MessageType.SuspiciousCall)
+        )
+        MessageListItem(
+            MessageRecord("p2", "Protection Is Active", "Your protection settings are enabled.", millisAgo(hours = 1), MessageType.Protection)
+        )
+        MessageListItem(
+            MessageRecord("p3", "Privacy Reminder", "Review how Vishing Shield handles your data.", millisAgo(days = 1), MessageType.Privacy, isRead = true)
+        )
+    }
+}
