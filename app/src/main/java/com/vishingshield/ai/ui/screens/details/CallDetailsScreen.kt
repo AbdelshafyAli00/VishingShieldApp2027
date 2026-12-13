@@ -24,7 +24,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material.icons.outlined.CardGiftcard
 import androidx.compose.material.icons.outlined.GppGood
@@ -48,7 +47,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.vishingshield.ai.R
 import com.vishingshield.ai.model.CallRecord
 import com.vishingshield.ai.model.CallStatus
@@ -64,6 +62,7 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import com.vishingshield.ai.ui.components.DetailHeader
 
 /*
  ============================================================
@@ -73,8 +72,6 @@ import java.time.format.FormatStyle
  الصفحة بتتكيف مع حالة المكالمة: Safe (أخضر) / Suspicious (أحمر) / Blocked (برتقالي).
  ============================================================
  */
-
-private val NumberTextSize = 24.sp     // الرقم هو أهم معلومة في الصفحة، فهو أكبر نص فيها
 
 @Composable
 fun CallDetailsScreen(
@@ -93,7 +90,7 @@ fun CallDetailsScreen(
             .background(AppColors.Background)
             .statusBarsPadding()
     ) {
-        DetailsHeader(onBack = onBack)
+        DetailHeader(title = stringResource(R.string.details_title), onBack = onBack)
 
         // المحتوى بيتسحب لو الشاشة صغيرة، والأزرار تحت ثابتة
         Column(
@@ -139,41 +136,6 @@ fun CallDetailsScreen(
                 UndoSafeButton(onClick = onUndoSafe)
             }
         }
-    }
-}
-
-// ------------------------------------------------------------
-// الهيدر: سهم رجوع + العنوان
-// ------------------------------------------------------------
-@Composable
-private fun DetailsHeader(onBack: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            // نفس مسافة ScreenHeader (16 فوق وتحت) عشان العنوان يبقى في نفس المكان في كل الصفحات
-            .padding(start = 8.dp, end = Dimens.ScreenHorizontal, top = 16.dp, bottom = 16.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Box(
-            modifier = Modifier
-                .size(48.dp)                        // 48dp = الحد المناسب للمس بالصباع
-                .clip(CircleShape)
-                .clickable(role = Role.Button, onClick = onBack),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = stringResource(R.string.cd_back),
-                tint = AppColors.TextPrimary
-            )
-        }
-        Spacer(Modifier.width(8.dp))
-        Text(
-            text = stringResource(R.string.details_title),
-            color = AppColors.TextPrimary,
-            fontSize = TextSizes.ScreenTitle,      // نفس حجم عنوان باقي الصفحات (24sp)
-            fontWeight = FontWeight.Bold
-        )
     }
 }
 
@@ -272,7 +234,7 @@ private fun SummaryCard(call: CallRecord) {
                 Text(
                     text = call.number,
                     color = AppColors.TextPrimary,
-                    fontSize = NumberTextSize,
+                    fontSize = TextSizes.HeroTitle,
                     fontWeight = FontWeight.Bold
                 )
             }

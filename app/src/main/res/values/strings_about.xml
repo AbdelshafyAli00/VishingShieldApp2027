@@ -1,0 +1,16 @@
+<resources>
+    <string name="about_name_vishing" translatable="false">Vishing</string>
+    <string name="about_name_shield" translatable="false">Shield</string>
+    <string name="about_tagline">Detect, Block, Stay Safe.</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_description">VishingShield analyzes calls and messages to spot scams before they reach you, so you can decide with confidence.</string>
+    <string name="about_group_info">Legal and contact</string>
+    <string name="about_terms">Terms of use</string>
+    <string name="about_terms_desc">The rules for using the app</string>
+    <string name="about_contact">Contact us</string>
+    <string name="about_contact_desc">Questions or feedback</string>
+    <string name="about_copyright">© 2027 VishingShield</string>
+    <string name="cd_app_logo">VishingShield logo</string>
+    <string name="terms_url" translatable="false">https://example.com/terms</string>
+    <string name="support_email" translatable="false">support@example.com</string>
+</resources>

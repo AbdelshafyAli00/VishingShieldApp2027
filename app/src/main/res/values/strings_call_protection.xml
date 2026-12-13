@@ -1,0 +1,22 @@
+<resources>
+    <!-- صفحة Call protection -->
+    <string name="protection_title">Call protection</string>
+    <string name="protection_on">Protection is on</string>
+    <string name="protection_off">Protection is off</string>
+    <string name="protection_on_sub">Your calls are being checked</string>
+    <string name="protection_off_sub">Turn on to detect scam calls</string>
+    <string name="protection_no_checks">No checks are selected</string>
+    <string name="protection_turn_off">Turn off protection</string>
+
+    <string name="protection_what_we_check">What we check</string>
+    <string name="protection_patterns">Suspicious call patterns</string>
+    <string name="protection_patterns_desc">Behavior common in scam calls</string>
+    <string name="protection_money">Urgent money requests</string>
+    <string name="protection_money_desc">Pressure to pay or transfer quickly</string>
+    <string name="protection_otp">OTP and PIN requests</string>
+    <string name="protection_otp_desc">Asking for codes or card details</string>
+    <string name="protection_impersonation">Impersonation</string>
+    <string name="protection_impersonation_desc">Pretending to be a bank or company</string>
+
+    <string name="protection_note">Calls are checked on your device for known scam signals. If one looks risky, we tell you why.</string>
+</resources>

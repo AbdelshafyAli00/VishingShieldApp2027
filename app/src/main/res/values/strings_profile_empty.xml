@@ -1,0 +1,7 @@
+<resources>
+    <!-- البروفايل الفاضي (أول تشغيل / بعد Delete my data) -->
+    <string name="profile_add_name">Add your name</string>
+    <string name="profile_add_phone">Add phone number</string>
+    <string name="profile_add_email">Add email address</string>
+    <string name="profile_setup">Set up your profile</string>
+</resources>

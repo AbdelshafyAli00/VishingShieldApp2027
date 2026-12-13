@@ -1,0 +1,22 @@
+<resources>
+    <!-- صفحة Offline mode (عنوانها settings_offline_mode الموجود) -->
+    <string name="offline_on">Offline mode is on</string>
+    <string name="offline_off">Offline mode is off</string>
+    <string name="offline_on_sub">Calls are checked on your device only</string>
+    <string name="offline_off_sub">Some checks may use the internet</string>
+    <string name="offline_turn_off">Turn off offline mode</string>
+    <string name="offline_turn_on">Turn on offline mode</string>
+
+    <string name="offline_section">On this device</string>
+    <string name="offline_local_checks">Local checks</string>
+    <string name="offline_local_checks_desc">Work without an internet connection</string>
+    <string name="offline_ready">Ready</string>
+    <string name="offline_model">Detection model</string>
+    <string name="offline_model_desc">Built into the app</string>
+    <string name="offline_model_value">Version 1.0</string>
+    <string name="offline_updates">Model updates</string>
+    <string name="offline_updates_desc">Download new versions when online</string>
+    <string name="offline_updates_value">When online</string>
+
+    <string name="offline_note">Some advanced checks need the internet. Offline mode keeps your calls on this device, but a few checks may be limited.</string>
+</resources>

@@ -25,7 +25,7 @@ import java.io.IOException
  */
 
 // ملف منفصل عن ملف الإعدادات (واحد بس للتطبيق كله)، اسمه "calls"
-private val Context.callsDataStore: DataStore<Preferences> by preferencesDataStore(name = "calls")
+internal val Context.callsDataStore: DataStore<Preferences> by preferencesDataStore(name = "calls")
 
 class DataStoreCallsRepository(
     context: Context,

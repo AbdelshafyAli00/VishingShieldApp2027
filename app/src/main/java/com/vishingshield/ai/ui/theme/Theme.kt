@@ -1,56 +1,50 @@
 package com.vishingshield.ai.ui.theme
 
-import android.os.Build
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.Color
 
-private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
-)
-
-private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+/*
+ ============================================================
+ ثيم التطبيق: غامق دايماً (خلفية كحلي) ومبني من AppColors.
+ قبل كده كان قالب Android الافتراضي (بنفسجي) وبيتغير مع Light/Dark في الموبايل،
+ فأي مكون ماخدش لون صريح (نافذة، اختيار تاريخ، مؤشر الكتابة، ripple) كان بيطلع بلون مختلف.
+ دلوقتي كل مكونات Material بتاخد ألوان التطبيق تلقائياً.
+ ============================================================
+ */
+private val AppColorScheme = darkColorScheme(
+    primary = AppColors.Teal,
+    onPrimary = AppColors.Background,
+    primaryContainer = AppColors.ProtectedCard,
+    onPrimaryContainer = AppColors.TextPrimary,
+    secondary = AppColors.Blue,
+    onSecondary = AppColors.Background,
+    background = AppColors.Background,
+    onBackground = AppColors.TextPrimary,
+    surface = AppColors.Card,
+    onSurface = AppColors.TextPrimary,
+    surfaceVariant = AppColors.Card,
+    onSurfaceVariant = AppColors.TextSecondary,
+    surfaceDim = AppColors.Background,
+    surfaceBright = AppColors.Card,
+    surfaceContainerLowest = AppColors.Background,
+    surfaceContainerLow = AppColors.Background,
+    surfaceContainer = AppColors.Card,
+    surfaceContainerHigh = AppColors.Card,
+    surfaceContainerHighest = AppColors.Card,
+    error = AppColors.Danger,
+    onError = Color.White,
+    errorContainer = AppColors.DangerCard,
+    onErrorContainer = AppColors.DangerText,
+    outline = AppColors.TextSecondary,
+    outlineVariant = AppColors.TextSecondary.copy(alpha = 0.3f)
 )
 
 @Composable
-fun VishingShieldApp2027Theme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    // مقفولة عشان ألوان التطبيق تفضل ثابتة (ألوان براندنا) ومتتغيرش حسب خلفية موبايل المستخدم
-    dynamicColor: Boolean = false,
-    content: @Composable () -> Unit
-) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
-    }
-
+fun VishingShieldApp2027Theme(content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = colorScheme,
+        colorScheme = AppColorScheme,
         typography = Typography,
         content = content
     )

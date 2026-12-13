@@ -1,6 +1,7 @@
 package com.vishingshield.ai
 
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
@@ -27,6 +28,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -54,6 +56,13 @@ import com.vishingshield.ai.ui.screens.profile.ProfileScreen
 import com.vishingshield.ai.ui.screens.settings.SettingsScreen
 import com.vishingshield.ai.ui.theme.AppColors
 import com.vishingshield.ai.ui.theme.VishingShieldApp2027Theme
+import com.vishingshield.ai.ui.screens.callprotection.CallProtectionScreen
+import com.vishingshield.ai.ui.screens.offlinemode.OfflineModeScreen
+import com.vishingshield.ai.ui.screens.permissions.PermissionsScreen
+import com.vishingshield.ai.ui.screens.privacy.PrivacyScreen
+import com.vishingshield.ai.ui.screens.settings.SettingsPage
+import com.vishingshield.ai.ui.screens.about.AboutScreen
+import com.vishingshield.ai.ui.screens.help.HelpSupportScreen
 
 class MainActivity : ComponentActivity() {
 
@@ -112,7 +121,27 @@ private fun MainScreen(
     var showProfile by rememberSaveable { mutableStateOf(false) }
     var showEditProfile by rememberSaveable { mutableStateOf(false) }
 
+    // صفحة Settings الفرعية المفتوحة (null = مفيش). صفحة واحدة بس في المرة،
+    // وصفحة جديدة بتتضاف في SettingsPage وفي when تحت.
+    var settingsPage by rememberSaveable { mutableStateOf<SettingsPage?>(null) }
+
+    // الصفحة اللي فتحتنا (مثلاً Privacy بتفتح Offline mode): Back بيرجّع لها بدل Settings.
+    // null = جينا من Settings نفسها.
+    var settingsOrigin by rememberSaveable { mutableStateOf<SettingsPage?>(null) }
+    val closeSettingsPage = {
+        settingsPage = settingsOrigin
+        settingsOrigin = null
+    }
+
     // اختيار صورة من المعرض (Photo Picker بتاع النظام، مش محتاج صلاحيات)
+    // لو الصورة ماتقراتش (الصلاحية اتسحبت مثلاً) نقول للمستخدم بدل ما نتجاهل من غير ما يعرف
+    val context = LocalContext.current
+    LaunchedEffect(viewModel) {
+        viewModel.photoFailed.collect {
+            Toast.makeText(context, R.string.profile_photo_error, Toast.LENGTH_LONG).show()
+        }
+    }
+
     val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) viewModel.setProfilePhoto(uri.toString())
     }
@@ -132,6 +161,9 @@ private fun MainScreen(
     // صفحة تعديل البروفايل فوق البروفايل: Back بيقفلها الأول (مكتوبة بعد اللي قبلها عشان ياخد الأولوية)
     BackHandler(enabled = showEditProfile) { showEditProfile = false }
 
+    // Back بيقفل صفحة Settings الفرعية (ويرجّع للصفحة اللي فتحتها لو في)
+    BackHandler(enabled = settingsPage != null) { closeSettingsPage() }
+
     // بيحفظ حالة كل شاشة (فلتر/بحث في Calls مثلاً) لما نروح لتاب تاني ونرجع
     val stateHolder = rememberSaveableStateHolder()
 
@@ -143,7 +175,7 @@ private fun MainScreen(
         contentWindowInsets = WindowInsets(0),   // كل شاشة بتتعامل مع الـ insets بتاعتها
         bottomBar = {
             // الشريط مش بيظهر مع الكيبورد ولا في صفحة التفاصيل ولا البروفايل
-            AnimatedVisibility(visible = !isKeyboardVisible && selectedCall == null && !showProfile && !showEditProfile) {
+            AnimatedVisibility(visible = !isKeyboardVisible && selectedCall == null && !showProfile && !showEditProfile && settingsPage == null) {
                 BottomNavBar(
                     selectedIndex = selectedTab,
                     onTabSelected = { selectedTab = it }
@@ -172,6 +204,40 @@ private fun MainScreen(
                     onEdit = { showEditProfile = true },
                     onChangePhoto = pickPhoto
                 )
+            } else if (settingsPage != null) {
+                when (settingsPage) {
+                    SettingsPage.CallProtection -> CallProtectionScreen(
+                        isProtected = uiState.isProtected,
+                        detection = uiState.detection,
+                        onBack = closeSettingsPage,
+                        onTurnOn = { viewModel.setProtection(true) },
+                        onTurnOff = { viewModel.setProtection(false) },
+                        onDetectionChange = viewModel::updateDetection
+                    )
+                    SettingsPage.OfflineMode -> OfflineModeScreen(
+                        isOfflineMode = uiState.isOfflineMode,
+                        onBack = closeSettingsPage,
+                        onOfflineModeChange = viewModel::setOfflineMode
+                    )
+                    SettingsPage.Permissions -> PermissionsScreen(
+                        onBack = closeSettingsPage
+                    )
+                    SettingsPage.Privacy -> PrivacyScreen(
+                        isOfflineMode = uiState.isOfflineMode,
+                        onBack = closeSettingsPage,
+                        onOpenPage = {
+                            settingsOrigin = SettingsPage.Privacy
+                            settingsPage = it
+                        },
+                        onDeleteData = {
+                            viewModel.deleteAllData()
+                            Toast.makeText(context, R.string.privacy_deleted, Toast.LENGTH_SHORT).show()
+                        }
+                    )
+                    SettingsPage.About -> AboutScreen(onBack = closeSettingsPage)
+                    SettingsPage.Help -> HelpSupportScreen(onBack = closeSettingsPage)
+                    null -> Unit
+                }
             } else if (selectedCall != null) {
                 CallDetailsScreen(
                     call = selectedCall,
@@ -228,7 +294,10 @@ private fun MainScreen(
                                 3 -> SettingsScreen(
                                     isCallProtectionOn = uiState.isProtected,
                                     isOfflineMode = uiState.isOfflineMode,
-                                    onOfflineModeChange = viewModel::setOfflineMode,
+                                    onOpenPage = {
+                                        settingsOrigin = null
+                                        settingsPage = it
+                                    },
                                     profile = uiState.profile,
                                     onProfileClick = { showProfile = true }
                                 )

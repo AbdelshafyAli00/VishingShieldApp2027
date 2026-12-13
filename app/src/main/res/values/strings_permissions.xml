@@ -1,0 +1,31 @@
+<resources>
+    <!-- صفحة Permissions (عنوانها settings_permissions الموجود) -->
+    <string name="perm_hero_ok">Protection is fully active</string>
+    <string name="perm_hero_ok_sub">All required permissions are allowed</string>
+    <string name="perm_hero_need">Phone access is needed</string>
+    <string name="perm_hero_need_sub">Allow it so we can screen your calls</string>
+    <string name="perm_hero_blocked">Phone access is blocked</string>
+    <string name="perm_hero_blocked_sub">Allow it from settings so we can screen your calls</string>
+
+    <string name="perm_group">App permissions</string>
+
+    <string name="perm_phone">Phone access</string>
+    <string name="perm_phone_desc">Screen incoming calls for scams</string>
+    <string name="perm_notifications">Notifications</string>
+    <string name="perm_notifications_desc">Get an instant alert on scam calls</string>
+    <string name="perm_sms">SMS access</string>
+    <string name="perm_sms_desc">Scan messages for scam links</string>
+
+    <string name="perm_tag_required">Required</string>
+    <string name="perm_tag_recommended">Recommended</string>
+    <string name="perm_tag_optional">Optional</string>
+
+    <string name="perm_status_allowed">Allowed</string>
+    <string name="perm_status_blocked">Blocked</string>
+    <string name="perm_action_allow">Allow</string>
+
+    <string name="perm_blocked_note">Android won\'t show the request again. Allow it from your phone\'s settings.</string>
+    <string name="perm_open_settings">Open settings</string>
+    <string name="perm_manage_settings">Manage in phone settings</string>
+    <string name="perm_local_note">Your analysis history is saved on this device only.</string>
+</resources>

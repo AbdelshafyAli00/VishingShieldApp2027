@@ -16,12 +16,16 @@ interface ProfileRepository {
     // بيحفظ البيانات النصية (الاسم والرقم والإيميل وتاريخ الميلاد والمكان). الصورة ليها دالة لوحدها.
     suspend fun update(profile: UserProfile)
 
-    // بيحفظ صورة جديدة (uri من اختيار الصور) أو بيمسحها لو null
-    suspend fun setPhoto(uri: String?)
+    // بيحفظ صورة جديدة (uri من اختيار الصور) أو بيمسحها لو null.
+    // بيرجّع true لو نجح، وfalse لو الصورة ماتقراش (والصورة القديمة بتفضل زي ما هي).
+    suspend fun setPhoto(uri: String?): Boolean
 }
 
 // النسخة التجريبية (في الذاكرة بس)، بتستخدم في الاختبارات
-class FakeProfileRepository(initial: UserProfile = sampleProfile) : ProfileRepository {
+class FakeProfileRepository(
+    initial: UserProfile = sampleProfile,
+    private val photoWorks: Boolean = true      // false = نحاكي فشل قراءة الصورة
+) : ProfileRepository {
     private val state = MutableStateFlow(initial)
     override val profile: Flow<UserProfile> = state
 
@@ -35,7 +39,9 @@ class FakeProfileRepository(initial: UserProfile = sampleProfile) : ProfileRepos
         ) }
     }
 
-    override suspend fun setPhoto(uri: String?) {
+    override suspend fun setPhoto(uri: String?): Boolean {
+        if (!photoWorks) return false
         state.update { it.copy(photoPath = uri) }
+        return true
     }
 }

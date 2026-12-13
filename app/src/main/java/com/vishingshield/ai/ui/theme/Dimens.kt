@@ -28,6 +28,7 @@ object Dimens {
 
 object TextSizes {
     val ScreenTitle = 24.sp             // عنوان الصفحة (Home / Calls / Messages / Settings / Call Analysis)
+    val HeroTitle = 24.sp               // الاسم أو الرقم البارز جوه الصفحة (اسم التطبيق في About، اسم المستخدم في Profile، رقم المكالمة)
     val Title = 17.sp                   // العنوان في كارت القائمة (الرقم / عنوان الرسالة)
     val Body = 13.sp                    // السطر التاني (الحالة / نص الرسالة)
     val Caption = 12.sp                 // أصغر سطر (السبب / الوقت)

@@ -21,13 +21,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Call
-import androidx.compose.material.icons.filled.PersonOff
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material.icons.filled.WifiOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -59,6 +57,7 @@ import com.vishingshield.ai.ui.theme.TextSizes
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import com.vishingshield.ai.R
+import com.vishingshield.ai.ui.components.TurnOffProtectionDialog
 
 @Composable
 fun HomeScreen(
@@ -112,48 +111,6 @@ fun HomeScreen(
             onDismiss = { showTurnOffDialog = false }
         )
     }
-}
-
-// نافذة تأكيد قفل الحماية
-@Composable
-private fun TurnOffProtectionDialog(
-    onConfirm: () -> Unit,
-    onDismiss: () -> Unit
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = AppColors.Card,
-        title = {
-            Text(
-                text = stringResource(R.string.home_turn_off_title),
-                color = AppColors.TextPrimary,
-                fontWeight = FontWeight.SemiBold
-            )
-        },
-        text = {
-            Text(
-                text = stringResource(R.string.home_turn_off_message),
-                color = AppColors.TextSecondary
-            )
-        },
-        confirmButton = {
-            TextButton(onClick = onConfirm) {
-                Text(
-                    text = stringResource(R.string.home_turn_off_confirm),
-                    color = AppColors.DangerText,
-                    fontWeight = FontWeight.SemiBold
-                )
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(
-                    text = stringResource(R.string.action_cancel),
-                    color = AppColors.TextSecondary
-                )
-            }
-        }
-    )
 }
 
 // الهيدر بيستخدم المكون المشترك (نفس الحجم زي باقي الصفحات)
@@ -308,7 +265,7 @@ fun FeaturesCard(isProtected: Boolean = true, isOfflineMode: Boolean = true) {
         )
 
         FeatureRow(
-            icon = Icons.Default.PersonOff,
+            icon = Icons.Default.WifiOff,
             title = stringResource(R.string.feature_offline_mode),
             statusText = stringResource(offlineStatusRes),
             statusColor = if (offlineIsOn) AppColors.Teal else AppColors.TextSecondary

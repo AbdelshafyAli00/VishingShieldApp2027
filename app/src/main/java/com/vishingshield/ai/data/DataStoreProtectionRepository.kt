@@ -19,7 +19,7 @@ import java.io.IOException
  */
 
 // ملف الإعدادات نفسه (واحد بس للتطبيق كله)، اسمه "settings"
-private val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
+internal val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
 
 class DataStoreProtectionRepository(context: Context) : ProtectionRepository {
 

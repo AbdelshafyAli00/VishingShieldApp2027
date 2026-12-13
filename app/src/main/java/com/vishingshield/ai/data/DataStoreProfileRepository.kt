@@ -9,7 +9,7 @@ import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.vishingshield.ai.model.UserProfile
-import com.vishingshield.ai.model.sampleProfile
+import com.vishingshield.ai.model.emptyProfile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -22,9 +22,9 @@ import java.io.IOException
 /*
  نسخة بتحفظ بيانات البروفايل جوه الموبايل (DataStore)، فبتفضل زي ما هي بعد قفل التطبيق.
  الصورة بتتنسخ جوه ملفات التطبيق (مش بنعتمد على رابط الصورة الأصلي لأنه بيتلغي).
- أول مرة (مفيش حاجة محفوظة) بنعرض sampleProfile. لو المستخدم مسح خانة بتتحفظ فاضية.
+ أول مرة (مفيش حاجة محفوظة) بنعرض emptyProfile. لو المستخدم مسح خانة بتتحفظ فاضية.
  */
-private val Context.profileDataStore: DataStore<Preferences> by preferencesDataStore(name = "profile")
+internal val Context.profileDataStore: DataStore<Preferences> by preferencesDataStore(name = "profile")
 
 class DataStoreProfileRepository(context: Context) : ProfileRepository {
 
@@ -46,12 +46,12 @@ class DataStoreProfileRepository(context: Context) : ProfileRepository {
 
     override val profile: Flow<UserProfile> = safeData.map { prefs ->
         UserProfile(
-            fullName = prefs[Keys.FULL_NAME] ?: sampleProfile.fullName,
-            phone = prefs[Keys.PHONE] ?: sampleProfile.phone,
-            email = prefs[Keys.EMAIL] ?: sampleProfile.email,
+            fullName = prefs[Keys.FULL_NAME] ?: emptyProfile.fullName,
+            phone = prefs[Keys.PHONE] ?: emptyProfile.phone,
+            email = prefs[Keys.EMAIL] ?: emptyProfile.email,
             // لو مفيش قيمة محفوظة نستخدم الافتراضية، ولو محفوظة فاضية يبقى المستخدم مسحها
-            dateOfBirth = (prefs[Keys.DATE_OF_BIRTH] ?: sampleProfile.dateOfBirth.orEmpty()).ifBlank { null },
-            location = (prefs[Keys.LOCATION] ?: sampleProfile.location.orEmpty()).ifBlank { null },
+            dateOfBirth = (prefs[Keys.DATE_OF_BIRTH] ?: emptyProfile.dateOfBirth.orEmpty()).ifBlank { null },
+            location = (prefs[Keys.LOCATION] ?: emptyProfile.location.orEmpty()).ifBlank { null },
             photoPath = prefs[Keys.PHOTO_PATH]?.takeIf { File(it).exists() }
         )
     }
@@ -66,20 +66,21 @@ class DataStoreProfileRepository(context: Context) : ProfileRepository {
         }
     }
 
-    override suspend fun setPhoto(uri: String?) {
+    override suspend fun setPhoto(uri: String?): Boolean {
         val oldPath = runCatching { safeData.first()[Keys.PHOTO_PATH] }.getOrNull()
 
         val newPath: String? = if (uri == null) {
             null
         } else {
             // لو النسخ فشل نسيب الصورة القديمة زي ما هي
-            withContext(Dispatchers.IO) { copyPhoto(Uri.parse(uri)) } ?: return
+            withContext(Dispatchers.IO) { copyPhoto(Uri.parse(uri)) } ?: return false
         }
 
         dataStore.edit { prefs ->
             if (newPath == null) prefs.remove(Keys.PHOTO_PATH) else prefs[Keys.PHOTO_PATH] = newPath
         }
         if (oldPath != null) withContext(Dispatchers.IO) { File(oldPath).delete() }
+        return true
     }
 
     // بينسخ الصورة لملف جديد باسم مختلف كل مرة (فالصفحة تعرف إن الصورة اتغيرت)
@@ -90,6 +91,10 @@ class DataStoreProfileRepository(context: Context) : ProfileRepository {
             input.use { source -> file.outputStream().use { source.copyTo(it) } }
             file.absolutePath
         } catch (e: IOException) {
+            file.delete()
+            null
+        } catch (e: SecurityException) {
+            // الصلاحية على الصورة اتسحبت قبل ما ننسخها: نتجاهل الاختيار بدل ما التطبيق يقفل
             file.delete()
             null
         }

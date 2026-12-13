@@ -1,27 +1,21 @@
 package com.vishingshield.ai.ui.screens.settings
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.HelpOutline
-import androidx.compose.material.icons.automirrored.outlined.Logout
-import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.outlined.AdminPanelSettings
 import androidx.compose.material.icons.outlined.ContactPhone
 import androidx.compose.material.icons.outlined.GppGood
@@ -29,7 +23,7 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Palette
-import androidx.compose.material.icons.outlined.PersonOff
+import androidx.compose.material.icons.outlined.WifiOff
 import androidx.compose.material.icons.outlined.Security
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -53,11 +47,11 @@ import com.vishingshield.ai.ui.components.SettingsItem
 import com.vishingshield.ai.ui.theme.AppColors
 import com.vishingshield.ai.ui.theme.Dimens
 import com.vishingshield.ai.ui.theme.TextSizes
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import com.vishingshield.ai.ui.components.LogOutButton
+import com.vishingshield.ai.ui.components.LogOutDialog
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 
 /*
@@ -71,8 +65,8 @@ import androidx.compose.runtime.setValue
 fun SettingsScreen(
     isCallProtectionOn: Boolean = true,        // نفس حالة كارت Protected في Home
     isOfflineMode: Boolean = true,
-    onOfflineModeChange: (Boolean) -> Unit = {},
     profile: UserProfile = sampleProfile,      // بيانات الكارت اللي فوق
+    onOpenPage: (SettingsPage) -> Unit = {},   // الصفوف اللي ليها صفحة بتفتحها من هنا
     onProfileClick: () -> Unit = {},           // الكارت اللي فوق بيفتح صفحة البروفايل
     onLogOut: () -> Unit = {}
 ) {
@@ -98,21 +92,26 @@ fun SettingsScreen(
                         title = stringResource(R.string.settings_call_protection),
                         value = stringResource(
                             if (isCallProtectionOn) R.string.settings_value_on else R.string.settings_value_off
-                        )
+                        ),
+                        onClick = { onOpenPage(SettingsPage.CallProtection) }
                     ),
-                    SettingsItem.Toggle(
-                        icon = Icons.Outlined.PersonOff,
+                    SettingsItem.Link(
+                        icon = Icons.Outlined.WifiOff,
                         title = stringResource(R.string.settings_offline_mode),
-                        checked = isOfflineMode,
-                        onCheckedChange = onOfflineModeChange
+                        value = stringResource(
+                            if (isOfflineMode) R.string.settings_value_on else R.string.settings_value_off
+                        ),
+                        onClick = { onOpenPage(SettingsPage.OfflineMode) }
                     ),
                     SettingsItem.Link(
                         icon = Icons.Outlined.AdminPanelSettings,
-                        title = stringResource(R.string.settings_permissions)
+                        title = stringResource(R.string.settings_permissions),
+                        onClick = { onOpenPage(SettingsPage.Permissions) }
                     ),
                     SettingsItem.Link(
                         icon = Icons.Outlined.Security,
-                        title = stringResource(R.string.settings_privacy_security)
+                        title = stringResource(R.string.settings_privacy_security),
+                        onClick = { onOpenPage(SettingsPage.Privacy) }
                     )
                 )
             )
@@ -146,11 +145,13 @@ fun SettingsScreen(
                 items = listOf(
                     SettingsItem.Link(
                         icon = Icons.Outlined.Info,
-                        title = stringResource(R.string.settings_about)
+                        title = stringResource(R.string.settings_about),
+                        onClick = { onOpenPage(SettingsPage.About) }
                     ),
                     SettingsItem.Link(
                         icon = Icons.AutoMirrored.Outlined.HelpOutline,
-                        title = stringResource(R.string.settings_help_support)
+                        title = stringResource(R.string.settings_help_support),
+                        onClick = { onOpenPage(SettingsPage.Help) }
                     )
                 )
             )
@@ -192,17 +193,32 @@ private fun ProfileCard(profile: UserProfile, onClick: () -> Unit) {
         Spacer(Modifier.width(Dimens.CardInnerGap))
 
         Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = profile.fullName,
-                color = AppColors.TextPrimary,
-                fontSize = TextSizes.Title,
-                fontWeight = FontWeight.SemiBold
-            )
-            Text(
-                text = profile.phone,
-                color = AppColors.TextSecondary,
-                fontSize = TextSizes.Body
-            )
+            if (profile.fullName.isBlank()) {
+                // لسه مفيش بيانات: دعوة لإكمال البروفايل
+                Text(
+                    text = stringResource(R.string.profile_add_name),
+                    color = AppColors.Teal,
+                    fontSize = TextSizes.Title,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Text(
+                    text = stringResource(R.string.profile_setup),
+                    color = AppColors.TextSecondary,
+                    fontSize = TextSizes.Body
+                )
+            } else {
+                Text(
+                    text = profile.fullName,
+                    color = AppColors.TextPrimary,
+                    fontSize = TextSizes.Title,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Text(
+                    text = profile.phone.ifBlank { stringResource(R.string.profile_add_phone) },
+                    color = if (profile.phone.isBlank()) AppColors.Teal else AppColors.TextSecondary,
+                    fontSize = TextSizes.Body
+                )
+            }
         }
 
         Icon(
@@ -212,77 +228,6 @@ private fun ProfileCard(profile: UserProfile, onClick: () -> Unit) {
             modifier = Modifier.size(20.dp)
         )
     }
-}
-
-// زرار تسجيل الخروج: حدود حمرا من غير تعبئة، فهو واضح من غير ما يشد العين أول ما تفتحي الصفحة
-@Composable
-private fun LogOutButton(onClick: () -> Unit) {
-    val shape = RoundedCornerShape(Dimens.CardRadius)
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(48.dp)
-            .clip(shape)
-            .border(1.dp, AppColors.DangerText.copy(alpha = 0.5f), shape)
-            .clickable(role = Role.Button, onClick = onClick),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            imageVector = Icons.AutoMirrored.Outlined.Logout,
-            contentDescription = null,
-            tint = AppColors.DangerText,
-            modifier = Modifier.size(20.dp)
-        )
-        Spacer(Modifier.width(8.dp))
-        Text(
-            text = stringResource(R.string.settings_log_out),
-            color = AppColors.DangerText,
-            fontSize = TextSizes.SectionTitle,
-            fontWeight = FontWeight.Medium
-        )
-    }
-}
-
-// نافذة تأكيد تسجيل الخروج
-@Composable
-private fun LogOutDialog(
-    onConfirm: () -> Unit,
-    onDismiss: () -> Unit
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = AppColors.Card,
-        title = {
-            Text(
-                text = stringResource(R.string.settings_log_out_title),
-                color = AppColors.TextPrimary,
-                fontWeight = FontWeight.SemiBold
-            )
-        },
-        text = {
-            Text(
-                text = stringResource(R.string.settings_log_out_message),
-                color = AppColors.TextSecondary
-            )
-        },
-        confirmButton = {
-            TextButton(onClick = onConfirm) {
-                Text(
-                    text = stringResource(R.string.settings_log_out),
-                    color = AppColors.DangerText
-                )
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(
-                    text = stringResource(R.string.action_cancel),
-                    color = AppColors.Teal
-                )
-            }
-        }
-    )
 }
 
 @Preview(showBackground = true, widthDp = 412, heightDp = 917)

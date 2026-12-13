@@ -80,9 +80,6 @@
     <string name="settings_value_english">English</string>
     <string name="settings_value_dark">Dark</string>
 
-    <!-- Settings: كارت المستخدم (مؤقتة لحد ما نربط الحساب) -->
-    <string name="settings_username_placeholder">Username</string>
-    <string name="settings_phone_placeholder">Phone number</string>
 
     <!-- Settings: تسجيل الخروج -->
     <string name="settings_log_out">Log out</string>
@@ -127,14 +124,12 @@
     <string name="home_turn_off_confirm">Turn off</string>
     <string name="feature_call_analysis_off">Off</string>
     <string name="feature_paused">Paused</string>
-    <!-- ضيفي السطور دي جوه <resources> في strings.xml (متمسحيش الملف) -->
+
     <string name="details_chip_marked_safe">Marked safe by you</string>
     <string name="details_header_marked_safe">Safe · reviewed by you</string>
     <string name="details_original_analysis">Original analysis</string>
     <string name="details_undo_not_scam">Undo “not a scam”</string>
 
-    <!-- ضيفي كل السطور دي جوه <resources> في strings.xml (متمسحيش الملف).
-     لو سطر منهم موجود عندك بالفعل (ضفتيه قبل كده)، متكرريهوش. -->
     <string name="profile_title">Profile</string>
     <string name="profile_edit">Edit</string>
     <string name="profile_edit_title">Edit profile</string>
@@ -156,5 +151,6 @@
     <string name="profile_error_required">This field is required</string>
     <string name="profile_error_email">Enter a valid email address</string>
     <string name="cd_change_photo">Change photo</string>
+    <string name="profile_photo_error">Couldn\'t load that photo</string>
 
-   </resources>
+</resources>

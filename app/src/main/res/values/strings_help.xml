@@ -1,0 +1,9 @@
+<resources>
+    <string name="help_faq">FAQ</string>
+    <string name="help_faq_desc">Answers to common questions</string>
+    <string name="help_how_to">How to use VishingShield</string>
+    <string name="help_how_to_desc">A quick guide to get started</string>
+    <string name="help_report">Report an issue</string>
+    <string name="help_report_desc">Send us a message about a problem</string>
+    <string name="help_footer">We are here to help you</string>
+</resources>

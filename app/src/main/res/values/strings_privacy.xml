@@ -1,0 +1,26 @@
+<resources>
+    <!-- صفحة Privacy and security (عنوانها settings_privacy_security الموجود) -->
+    <string name="privacy_hero_on">Your data stays on this device</string>
+    <string name="privacy_hero_on_sub">Calls are analyzed on your phone</string>
+    <string name="privacy_hero_off">Analysis may use servers</string>
+    <string name="privacy_hero_off_sub">Enable Offline mode for local analysis</string>
+
+    <string name="privacy_group_data">Your data</string>
+    <string name="privacy_analysis">Analysis on device</string>
+    <string name="privacy_analysis_desc">Offline mode</string>
+    <string name="privacy_permissions_desc">Choose what the app can access</string>
+    <string name="privacy_stored">Stored on this device</string>
+    <string name="privacy_stored_desc">Profile, blocked numbers and settings</string>
+
+    <string name="privacy_group_legal">Legal</string>
+    <string name="privacy_policy">Privacy policy</string>
+    <string name="privacy_policy_desc">How your data is handled</string>
+
+    <string name="privacy_policy_url" translatable="false">https://example.com/privacy</string>
+    <string name="privacy_delete">Delete my data</string>
+    <string name="privacy_delete_hint">Removes your profile, blocked numbers and settings from this phone.</string>
+    <string name="privacy_delete_title">Delete all your data?</string>
+    <string name="privacy_delete_message">Your profile, blocked numbers and settings will be removed from this phone. This can\'t be undone.</string>
+    <string name="privacy_delete_confirm">Delete</string>
+    <string name="privacy_deleted">Your data was deleted</string>
+</resources>
