@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recording_analyze_title">Analyze a recording</string>
+    <string name="recording_analyze_subtitle">Check for scam signals</string>
+    <string name="recording_history_title">Analysis history</string>
+    <string name="recording_history_subtitle">Your analyzed recordings</string>
+    <string name="recording_upload_title">Upload recording</string>
+    <string name="recording_coming_soon">Coming soon</string>
+</resources>

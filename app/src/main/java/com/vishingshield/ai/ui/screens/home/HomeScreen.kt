@@ -67,7 +67,10 @@ fun HomeScreen(
     onViewAll: () -> Unit = {},   // بتتنادى لما تدوسي View All (MainActivity بتفتح بيها تاب Calls)
     onProfileClick: () -> Unit = {},   // أيقونة البروفايل فوق
     onProtectionClick: () -> Unit = {},   // بتتنادى لما تدوسي كارت الحماية
-    onCallClick: (CallRecord) -> Unit = {}   // بتتنادى لما تدوسي على مكالمة (بتفتح التفاصيل)
+    onCallClick: (CallRecord) -> Unit = {},   // بتتنادى لما تدوسي على مكالمة (بتفتح التفاصيل)
+    analysisCount: Int = 0,   // عدد التسجيلات اللي اتحللت (هنربطه لما نعمل History)
+    onAnalyzeRecording: () -> Unit = {},
+    onAnalysisHistory: () -> Unit = {}
 ) {
     // نافذة "تقفلي الحماية؟" (بتظهر بس لما الحماية شغالة وإنتي بتقفليها)
     var showTurnOffDialog by rememberSaveable { mutableStateOf(false) }
@@ -93,6 +96,14 @@ fun HomeScreen(
             )
         }
         item { Spacer(Modifier.height(4.dp)) }   // مسافة إضافية بين الكارتين الكبار
+        item {
+            RecordingAnalysisCard(
+                historyCount = analysisCount,
+                onAnalyzeClick = onAnalyzeRecording,
+                onHistoryClick = onAnalysisHistory
+            )
+        }
+        item { Spacer(Modifier.height(4.dp)) }
         item { FeaturesCard(isProtected = isProtected, isOfflineMode = isOfflineMode) }
         item { RecentActivityTitle(onViewAll = onViewAll) }
 

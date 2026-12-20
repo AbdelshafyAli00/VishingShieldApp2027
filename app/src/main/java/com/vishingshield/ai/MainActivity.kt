@@ -63,6 +63,18 @@ import com.vishingshield.ai.ui.screens.privacy.PrivacyScreen
 import com.vishingshield.ai.ui.screens.settings.SettingsPage
 import com.vishingshield.ai.ui.screens.about.AboutScreen
 import com.vishingshield.ai.ui.screens.help.HelpSupportScreen
+import com.vishingshield.ai.ui.screens.recording.RecordingPage
+import com.vishingshield.ai.ui.screens.recording.UploadRecordingScreen
+import com.vishingshield.ai.ui.screens.recording.AnalyzingScreen
+import com.vishingshield.ai.ui.screens.recording.ResultScreen
+import com.vishingshield.ai.ui.screens.recording.HistoryScreen
+import com.vishingshield.ai.ui.screens.recording.RecordingFile
+import com.vishingshield.ai.ui.screens.recording.DEMO_SCORE
+import com.vishingshield.ai.data.AnalysisHistoryStore
+import com.vishingshield.ai.data.AnalysisRecord
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
 
@@ -133,6 +145,32 @@ private fun MainScreen(
         settingsOrigin = null
     }
 
+    // صفحة تحليل التسجيلات المفتوحة من Home (null = مفيش)
+    var recordingPage by rememberSaveable { mutableStateOf<RecordingPage?>(null) }
+    var recordingUri by rememberSaveable { mutableStateOf<String?>(null) }
+    // الصفحة اللي فتحتنا (History بتتفتح من Home أو من Upload)
+    var recordingOrigin by rememberSaveable { mutableStateOf<RecordingPage?>(null) }
+    // سجل التحليلات، والتحليل القديم المفتوح منه (null = مفيش)
+    val appContext = LocalContext.current.applicationContext
+    val historyStore = remember { AnalysisHistoryStore(appContext) }
+    val analyses by historyStore.records.collectAsStateWithLifecycle(initialValue = emptyList())
+    val scope = rememberCoroutineScope()
+    var openedAnalysisId by rememberSaveable { mutableStateOf<String?>(null) }
+
+    val closeRecordingPage: () -> Unit = {
+        when (recordingPage) {
+            RecordingPage.Analyzing, RecordingPage.Result -> recordingPage = RecordingPage.Upload
+            RecordingPage.History -> {
+                recordingPage = recordingOrigin
+                recordingOrigin = null
+            }
+            else -> {
+                recordingPage = null
+                recordingUri = null
+            }
+        }
+    }
+
     // اختيار صورة من المعرض (Photo Picker بتاع النظام، مش محتاج صلاحيات)
     // لو الصورة ماتقراتش (الصلاحية اتسحبت مثلاً) نقول للمستخدم بدل ما نتجاهل من غير ما يعرف
     val context = LocalContext.current
@@ -164,6 +202,9 @@ private fun MainScreen(
     // Back بيقفل صفحة Settings الفرعية (ويرجّع للصفحة اللي فتحتها لو في)
     BackHandler(enabled = settingsPage != null) { closeSettingsPage() }
 
+    BackHandler(enabled = recordingPage != null) { closeRecordingPage() }
+    BackHandler(enabled = openedAnalysisId != null) { openedAnalysisId = null }
+
     // بيحفظ حالة كل شاشة (فلتر/بحث في Calls مثلاً) لما نروح لتاب تاني ونرجع
     val stateHolder = rememberSaveableStateHolder()
 
@@ -175,7 +216,7 @@ private fun MainScreen(
         contentWindowInsets = WindowInsets(0),   // كل شاشة بتتعامل مع الـ insets بتاعتها
         bottomBar = {
             // الشريط مش بيظهر مع الكيبورد ولا في صفحة التفاصيل ولا البروفايل
-            AnimatedVisibility(visible = !isKeyboardVisible && selectedCall == null && !showProfile && !showEditProfile && settingsPage == null) {
+            AnimatedVisibility(visible = !isKeyboardVisible && selectedCall == null && !showProfile && !showEditProfile && settingsPage == null && recordingPage == null) {
                 BottomNavBar(
                     selectedIndex = selectedTab,
                     onTabSelected = { selectedTab = it }
@@ -231,11 +272,86 @@ private fun MainScreen(
                         },
                         onDeleteData = {
                             viewModel.deleteAllData()
+                            scope.launch { historyStore.clear() }
                             Toast.makeText(context, R.string.privacy_deleted, Toast.LENGTH_SHORT).show()
                         }
                     )
                     SettingsPage.About -> AboutScreen(onBack = closeSettingsPage)
                     SettingsPage.Help -> HelpSupportScreen(onBack = closeSettingsPage)
+                    null -> Unit
+                }
+            } else if (recordingPage != null) {
+                when (val page = recordingPage) {
+                    RecordingPage.Upload -> UploadRecordingScreen(
+                        uri = recordingUri,
+                        onUriChange = { recordingUri = it },
+                        onBack = closeRecordingPage,
+                        onHistory = {
+                            recordingOrigin = RecordingPage.Upload
+                            recordingPage = RecordingPage.History
+                        },
+                        onStart = { recordingPage = RecordingPage.Analyzing }
+                    )
+                    RecordingPage.Analyzing -> AnalyzingScreen(
+                        uri = recordingUri.orEmpty(),
+                        onBack = closeRecordingPage,
+                        onViewResult = { recordingPage = RecordingPage.Result },
+                        onFinished = { file ->
+                            scope.launch {
+                                historyStore.add(
+                                    AnalysisRecord(
+                                        uri = recordingUri.orEmpty(),
+                                        name = file.name,
+                                        durationMs = file.durationMs,
+                                        sizeBytes = file.sizeBytes,
+                                        score = DEMO_SCORE,
+                                        patterns = if (DEMO_SCORE >= 40) 3 else 0
+                                    )
+                                )
+                            }
+                        }
+                    )
+                    RecordingPage.Result -> ResultScreen(
+                        uri = recordingUri.orEmpty(),
+                        onBack = closeRecordingPage,
+                        onDone = {
+                            recordingPage = null
+                            recordingUri = null
+                        },
+                        onAnalyzeAnother = {
+                            recordingUri = null
+                            recordingPage = RecordingPage.Upload
+                        }
+                    )
+                    RecordingPage.History -> {
+                        val opened = analyses.firstOrNull { it.id == openedAnalysisId }
+                        if (opened != null) {
+                            ResultScreen(
+                                uri = opened.uri,
+                                score = opened.score,
+                                savedFile = RecordingFile(opened.name, opened.sizeBytes, opened.durationMs),
+                                onBack = { openedAnalysisId = null },
+                                onDone = { openedAnalysisId = null },
+                                onAnalyzeAnother = {
+                                    openedAnalysisId = null
+                                    recordingUri = null
+                                    recordingOrigin = null
+                                    recordingPage = RecordingPage.Upload
+                                }
+                            )
+                        } else {
+                            HistoryScreen(
+                                records = analyses,
+                                onBack = closeRecordingPage,
+                                onOpen = { openedAnalysisId = it.id },
+                                onDelete = { scope.launch { historyStore.delete(it.id) } },
+                                onAnalyze = {
+                                    recordingOrigin = null
+                                    recordingPage = RecordingPage.Upload
+                                }
+                            )
+                        }
+                    }
                     null -> Unit
                 }
             } else if (selectedCall != null) {
@@ -277,10 +393,16 @@ private fun MainScreen(
                                     calls = uiState.calls,
                                     isProtected = uiState.isProtected,
                                     isOfflineMode = uiState.isOfflineMode,
+                                    analysisCount = analyses.size,
                                     onViewAll = { selectedTab = 1 },   // View All يفتح Calls
                                     onProfileClick = { showProfile = true },
                                     onProtectionClick = viewModel::toggleProtection,
-                                    onCallClick = { selectedCallKey = it.key() }
+                                    onCallClick = { selectedCallKey = it.key() },
+                                    onAnalyzeRecording = { recordingPage = RecordingPage.Upload },
+                                    onAnalysisHistory = {
+                                        recordingOrigin = null
+                                        recordingPage = RecordingPage.History
+                                    }
                                 )
                                 1 -> CallsScreen(
                                     calls = uiState.calls,

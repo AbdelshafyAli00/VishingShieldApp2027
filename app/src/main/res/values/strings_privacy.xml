@@ -18,9 +18,9 @@
 
     <string name="privacy_policy_url" translatable="false">https://example.com/privacy</string>
     <string name="privacy_delete">Delete my data</string>
-    <string name="privacy_delete_hint">Removes your profile, blocked numbers and settings from this phone.</string>
+    <string name="privacy_delete_hint">Removes your profile, blocked numbers, analysis history and settings from this phone.</string>
     <string name="privacy_delete_title">Delete all your data?</string>
-    <string name="privacy_delete_message">Your profile, blocked numbers and settings will be removed from this phone. This can\'t be undone.</string>
+    <string name="privacy_delete_message">Your profile, blocked numbers, analysis history and settings will be removed from this phone. This can\'t be undone.</string>
     <string name="privacy_delete_confirm">Delete</string>
     <string name="privacy_deleted">Your data was deleted</string>
 </resources>

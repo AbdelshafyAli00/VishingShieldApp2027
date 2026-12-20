@@ -1,0 +1,119 @@
+package com.vishingshield.ai.ui.screens.home
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.GraphicEq
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import com.vishingshield.ai.R
+import com.vishingshield.ai.ui.theme.AppColors
+import com.vishingshield.ai.ui.theme.Dimens
+import com.vishingshield.ai.ui.theme.TextSizes
+
+// كارت تحليل التسجيلات في Home: صف يبدأ تحليل جديد، وصف يفتح السجل
+@Composable
+fun RecordingAnalysisCard(
+    historyCount: Int,
+    onAnalyzeClick: () -> Unit,
+    onHistoryClick: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(Dimens.CardRadius))
+            .background(AppColors.Card)
+            .padding(vertical = Dimens.ListSpacing)
+    ) {
+        RecordingRow(
+            icon = Icons.Default.GraphicEq,
+            title = stringResource(R.string.recording_analyze_title),
+            subtitle = stringResource(R.string.recording_analyze_subtitle),
+            onClick = onAnalyzeClick
+        )
+        RecordingRow(
+            icon = Icons.Default.History,
+            title = stringResource(R.string.recording_history_title),
+            subtitle = stringResource(R.string.recording_history_subtitle),
+            onClick = onHistoryClick,
+            count = historyCount
+        )
+    }
+}
+
+@Composable
+private fun RecordingRow(
+    icon: ImageVector,
+    title: String,
+    subtitle: String,
+    onClick: () -> Unit,
+    count: Int = 0
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = Dimens.CardPaddingHorizontal, vertical = Dimens.CardPaddingVertical),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .size(Dimens.LeadingIconSize)
+                .clip(RoundedCornerShape(Dimens.TileRadius))
+                .background(Color.White.copy(alpha = 0.12f)),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(icon, contentDescription = null, tint = AppColors.Teal)
+        }
+
+        Spacer(Modifier.width(Dimens.CardInnerGap))
+
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                title,
+                color = AppColors.TextPrimary,
+                fontSize = TextSizes.SectionTitle,
+                fontWeight = FontWeight.SemiBold
+            )
+            Text(
+                subtitle,
+                color = AppColors.TextSecondary,
+                fontSize = TextSizes.Body,
+                fontWeight = FontWeight.SemiBold
+            )
+        }
+
+        // العدد بيظهر بس لما يبقى في تحليلات محفوظة
+        if (count > 0) {
+            Spacer(Modifier.width(Dimens.ListSpacing))
+            Text(count.toString(), color = AppColors.TextSecondary, fontSize = TextSizes.Body)
+        }
+
+        Spacer(Modifier.width(Dimens.ListSpacing))
+        Icon(
+            Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            contentDescription = null,
+            tint = AppColors.TextSecondary
+        )
+    }
+}
