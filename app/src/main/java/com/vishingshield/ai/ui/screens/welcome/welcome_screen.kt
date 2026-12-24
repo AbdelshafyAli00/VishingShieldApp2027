@@ -18,7 +18,6 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -33,14 +32,11 @@ import com.vishingshield.ai.ui.theme.HeadlineColor
 import com.vishingshield.ai.ui.theme.VishingShieldTheme
 import kotlin.math.abs
 
-private const val ReferenceWidth = 258f
-
 @Composable
 fun WelcomeScreen() {
 
     val colors = MaterialTheme.colorScheme
     val typography = MaterialTheme.typography
-    val density = LocalDensity.current
 
     BoxWithConstraints(
         modifier = Modifier
@@ -48,7 +44,6 @@ fun WelcomeScreen() {
             .background(colors.background)
     ) {
         val h = maxHeight
-        val k = maxWidth.value / ReferenceWidth
 
         val illustrationHeight =
             (h * 0.34f).coerceIn(220.dp, 290.dp)
@@ -62,7 +57,7 @@ fun WelcomeScreen() {
         val indicatorsToButtonGap =
             (h * 0.050f).coerceIn(26.dp, 44.dp)
 
-        val onboardingTextHeight = with(density) {
+        val onboardingTextHeight = with(androidx.compose.ui.platform.LocalDensity.current) {
             23.sp.toDp() * 2 + 21.sp.toDp() * 3
         }
 
@@ -91,7 +86,7 @@ fun WelcomeScreen() {
         val fieldSpacing =
             (h * 0.022f).coerceIn(12.dp, 20.dp)
 
-        val loginColumnFixedHeight = with(density) {
+        val loginColumnFixedHeight = with(androidx.compose.ui.platform.LocalDensity.current) {
             logoSize +
                     10.dp +
                     28.sp.toDp() +
@@ -115,7 +110,8 @@ fun WelcomeScreen() {
         val loginWeightedSpace =
             (buttonTop - loginColumnFixedHeight).coerceAtLeast(0.dp)
 
-        val topSpacerHeight = loginWeightedSpace * (1.25f / 3.20f)
+        val topSpacerHeight =
+            loginWeightedSpace * (1.25f / 3.20f)
 
         // Logo + App name + Tagline
         Column(
@@ -126,7 +122,7 @@ fun WelcomeScreen() {
         ) {
             VishingLogo(size = logoSize)
 
-            Spacer(Modifier.height(4.dp * k))
+            Spacer(Modifier.height(10.dp))
 
             Text(
                 text = buildAnnotatedString {
@@ -145,6 +141,9 @@ fun WelcomeScreen() {
                 textAlign = TextAlign.Center
             )
 
+            // المسافة الجديدة بين اسم التطبيق والـ Tagline
+            Spacer(Modifier.height(4.dp))
+
             Text(
                 text = "Detect, Block, Stay Safe",
                 style = typography.bodyMedium.copy(
@@ -153,8 +152,7 @@ fun WelcomeScreen() {
                     fontWeight = FontWeight.Medium
                 ),
                 color = HeadlineColor,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.offset(y = 2.dp * k)
+                textAlign = TextAlign.Center
             )
         }
 

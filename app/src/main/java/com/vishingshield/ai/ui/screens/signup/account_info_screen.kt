@@ -73,14 +73,14 @@ import com.vishingshield.ai.ui.theme.White
 
 @Composable
 fun AccountInfoScreen(
+    modifier: Modifier = Modifier,
     onSignUpClick: (
         firstName: String,
         lastName: String,
         email: String,
         password: String,
         confirmPassword: String
-    ) -> Unit = { _, _, _, _, _ -> },
-    modifier: Modifier = Modifier
+    ) -> Unit = { _, _, _, _, _ -> }
 ) {
     var firstName by remember { mutableStateOf("") }
     var lastName by remember { mutableStateOf("") }
@@ -454,9 +454,9 @@ private fun AccountInfoInputField(
     placeholder: String,
     keyboardOptions: KeyboardOptions,
     keyboardActions: KeyboardActions,
+    modifier: Modifier = Modifier,
     visualTransformation: VisualTransformation = VisualTransformation.None,
-    trailingContent: (@Composable () -> Unit)? = null,
-    modifier: Modifier = Modifier
+    trailingContent: (@Composable () -> Unit)? = null
 ) {
     val shape = RoundedCornerShape(12.dp)
     val endPadding = if (trailingContent != null) 4.dp else 14.dp

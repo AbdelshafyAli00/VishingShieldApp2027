@@ -352,7 +352,6 @@ private fun OnboardingPageIndicators(
 @Composable
 private fun ImmersiveSystemBarsEffect() {
     val view = LocalView.current
-
     if (!view.isInEditMode) {
         DisposableEffect(view) {
 
