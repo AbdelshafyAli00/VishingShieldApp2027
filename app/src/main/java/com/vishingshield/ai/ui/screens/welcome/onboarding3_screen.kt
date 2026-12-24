@@ -34,6 +34,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -42,6 +43,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.createBitmap
 import com.vishingshield.ai.R
 import com.vishingshield.ai.ui.theme.HeadlineColor
 import com.vishingshield.ai.ui.theme.NavyBackground
@@ -61,8 +63,8 @@ private data class Onboarding3ImageBounds(
 
 @Composable
 fun Onboarding3Screen(
-    onGetStartedClick: () -> Unit = {},
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onGetStartedClick: () -> Unit = {}
 ) {
     val density = LocalDensity.current
 
@@ -190,15 +192,15 @@ private fun Onboarding3HeroIllustration(
         (imageBounds.aspectRatio * imageBounds.visibleWidthFraction) /
                 imageBounds.visibleHeightFraction
 
-    val effectiveVisibleWidth = if (maxVisibleWidth / visibleAspectRatio > maxVisibleHeight) {
-        maxVisibleHeight * visibleAspectRatio
-    } else {
-        maxVisibleWidth
-    }
+    val effectiveVisibleWidth =
+        if (maxVisibleWidth / visibleAspectRatio > maxVisibleHeight) {
+            maxVisibleHeight * visibleAspectRatio
+        } else {
+            maxVisibleWidth
+        }
 
     val canvasWidth = effectiveVisibleWidth / imageBounds.visibleWidthFraction
     val canvasHeight = canvasWidth / imageBounds.aspectRatio
-    val visibleHeight = canvasHeight * imageBounds.visibleHeightFraction
 
     val offsetX = canvasWidth * (0.5f - imageBounds.centerXFraction)
     val offsetY = canvasHeight * (0.5f - imageBounds.centerYFraction)
@@ -206,7 +208,7 @@ private fun Onboarding3HeroIllustration(
     Box(
         modifier = modifier.height(maxVisibleHeight),
         contentAlignment = Alignment.Center
-    )  {
+    ) {
         Image(
             painter = painterResource(id = R.drawable.onboarding3_logo),
             contentDescription = "Your Safety and Privacy Illustration",
@@ -275,9 +277,10 @@ private fun Onboarding3PageIndicators(
 private fun rememberOnboarding3ImageBounds(
     @DrawableRes resId: Int
 ): Onboarding3ImageBounds {
+    val resources = LocalResources.current
     val context = LocalContext.current
 
-    return remember(resId, context) {
+    return remember(resId, resources, context) {
         val fallback = Onboarding3ImageBounds(
             visibleWidthFraction = 1f,
             visibleHeightFraction = 1f,
@@ -286,47 +289,69 @@ private fun rememberOnboarding3ImageBounds(
             aspectRatio = 1f
         )
 
-        var bitmap = BitmapFactory.decodeResource(context.resources, resId)
+        var bitmap = BitmapFactory.decodeResource(resources, resId)
+
         if (bitmap == null) {
-            val drawable = ContextCompat.getDrawable(context, resId) ?: return@remember fallback
+            val drawable = ContextCompat.getDrawable(context, resId)
+                ?: return@remember fallback
+
             val intrinsicW = drawable.intrinsicWidth.takeIf { it > 0 } ?: 320
             val intrinsicH = drawable.intrinsicHeight.takeIf { it > 0 } ?: 320
+
             val scale = minOf(1f, 640f / maxOf(intrinsicW, intrinsicH))
+
             val sampleW = (intrinsicW * scale).roundToInt().coerceAtLeast(1)
             val sampleH = (intrinsicH * scale).roundToInt().coerceAtLeast(1)
-            val rendered = Bitmap.createBitmap(sampleW, sampleH, Bitmap.Config.ARGB_8888)
+
+            val rendered = createBitmap(
+                sampleW,
+                sampleH,
+                Bitmap.Config.ARGB_8888
+            )
+
             val canvas = AndroidCanvas(rendered)
+
             drawable.setBounds(0, 0, sampleW, sampleH)
             drawable.draw(canvas)
+
             bitmap = rendered
         }
 
         val width = bitmap.width
         val height = bitmap.height
+
         if (width <= 0 || height <= 0) {
             bitmap.recycle()
             return@remember fallback
         }
 
         val pixels = IntArray(width * height)
+
         bitmap.getPixels(pixels, 0, width, 0, 0, width, height)
         bitmap.recycle()
 
         val cornerPixel = pixels[0]
         val cornerAlpha = (cornerPixel ushr 24) and 0xFF
+
         val hasTransparentBackground = cornerAlpha < 24
+
         val bgR = (cornerPixel ushr 16) and 0xFF
         val bgG = (cornerPixel ushr 8) and 0xFF
         val bgB = cornerPixel and 0xFF
 
         fun isVisiblePixel(pixel: Int): Boolean {
             val alpha = (pixel ushr 24) and 0xFF
+
             if (alpha <= 24) return false
             if (hasTransparentBackground) return true
+
             val r = (pixel ushr 16) and 0xFF
             val g = (pixel ushr 8) and 0xFF
             val b = pixel and 0xFF
-            return abs(r - bgR) > 16 || abs(g - bgG) > 16 || abs(b - bgB) > 16
+
+            return abs(r - bgR) > 16 ||
+                    abs(g - bgG) > 16 ||
+                    abs(b - bgB) > 16
         }
 
         var visMinX = width
@@ -336,13 +361,16 @@ private fun rememberOnboarding3ImageBounds(
 
         val centralMinX = (width * 0.20f).roundToInt()
         val centralMaxX = (width * 0.80f).roundToInt().coerceAtMost(width - 1)
+
         var shieldMinX = width
         var shieldMaxX = -1
 
         for (y in 0 until height) {
             val rowOffset = y * width
+
             for (x in 0 until width) {
                 val pixel = pixels[rowOffset + x]
+
                 if (!isVisiblePixel(pixel)) continue
 
                 if (x < visMinX) visMinX = x
@@ -356,6 +384,7 @@ private fun rememberOnboarding3ImageBounds(
                     val r = (pixel ushr 16) and 0xFF
                     val g = (pixel ushr 8) and 0xFF
                     val b = pixel and 0xFF
+
                     if (alpha > 210 && g > 195 && b > 165 && g > b && (g - r) > 85) {
                         if (x < shieldMinX) shieldMinX = x
                         if (x > shieldMaxX) shieldMaxX = x
@@ -365,13 +394,21 @@ private fun rememberOnboarding3ImageBounds(
         }
 
         if (visMaxX >= visMinX && visMaxY >= visMinY) {
+
             val centerX = if (shieldMaxX >= shieldMinX) {
                 (shieldMinX + shieldMaxX) / 2f
             } else {
                 (visMinX + visMaxX) / 2f
             }
-            val visibleW = ((visMaxX - visMinX + 1).toFloat() / width.toFloat()).coerceIn(0.15f, 1f)
-            val visibleH = ((visMaxY - visMinY + 1).toFloat() / height.toFloat()).coerceIn(0.15f, 1f)
+
+            val visibleW =
+                ((visMaxX - visMinX + 1).toFloat() / width.toFloat())
+                    .coerceIn(0.15f, 1f)
+
+            val visibleH =
+                ((visMaxY - visMinY + 1).toFloat() / height.toFloat())
+                    .coerceIn(0.15f, 1f)
+
             Onboarding3ImageBounds(
                 visibleWidthFraction = visibleW,
                 visibleHeightFraction = visibleH,
@@ -380,7 +417,9 @@ private fun rememberOnboarding3ImageBounds(
                 aspectRatio = width.toFloat() / height.toFloat()
             )
         } else {
-            fallback.copy(aspectRatio = width.toFloat() / height.toFloat())
+            fallback.copy(
+                aspectRatio = width.toFloat() / height.toFloat()
+            )
         }
     }
 }

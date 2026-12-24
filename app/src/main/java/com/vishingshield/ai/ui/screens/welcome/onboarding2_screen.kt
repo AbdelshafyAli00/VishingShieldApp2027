@@ -40,6 +40,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -49,6 +50,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.createBitmap
 import com.vishingshield.ai.R
 import com.vishingshield.ai.ui.theme.HeadlineColor
 import com.vishingshield.ai.ui.theme.NavyBackground
@@ -68,8 +70,8 @@ private data class Onboarding2ImageBounds(
 
 @Composable
 fun Onboarding2Screen(
-    onNextClick: () -> Unit = {},
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onNextClick: () -> Unit = {}
 ) {
     val density = LocalDensity.current
 
@@ -86,6 +88,7 @@ fun Onboarding2Screen(
             val maxIllustrationWidth = minOf(screenWidth * 0.84f, 304.dp)
             val maxIllustrationHeight =
                 (screenHeight * 0.34f).coerceIn(220.dp, 290.dp)
+
             // Same spacing as Onboarding Screen 1
             val illustrationToHeadingGap =
                 (screenHeight * 0.028f).coerceIn(16.dp, 24.dp)
@@ -226,7 +229,6 @@ private fun Onboarding2HeroIllustration(
 
     val canvasWidth = effectiveVisibleWidth / imageBounds.visibleWidthFraction
     val canvasHeight = canvasWidth / imageBounds.aspectRatio
-    val visibleHeight = canvasHeight * imageBounds.visibleHeightFraction
 
     val offsetX = canvasWidth * (0.5f - imageBounds.centerXFraction)
     val offsetY = canvasHeight * (0.5f - imageBounds.centerYFraction)
@@ -234,7 +236,7 @@ private fun Onboarding2HeroIllustration(
     Box(
         modifier = modifier.height(maxVisibleHeight),
         contentAlignment = Alignment.Center
-    )  {
+    ) {
         Image(
             painter = painterResource(id = R.drawable.onboarding2_logo),
             contentDescription = "Smart Detection AI Shield Illustration",
@@ -260,6 +262,7 @@ private fun Onboarding2NextButton(
     modifier: Modifier = Modifier
 ) {
     var nextTextWidthPx by remember { mutableIntStateOf(0) }
+
     val arrowSize = 16.dp
     val arrowGap = 7.dp
 
@@ -342,8 +345,9 @@ private fun rememberOnboarding2ImageBounds(
     @DrawableRes resId: Int
 ): Onboarding2ImageBounds {
     val context = LocalContext.current
+    val resources = LocalResources.current
 
-    return remember(resId, context) {
+    return remember(resId, resources, context) {
         val fallback = Onboarding2ImageBounds(
             visibleWidthFraction = 1f,
             visibleHeightFraction = 1f,
@@ -352,7 +356,7 @@ private fun rememberOnboarding2ImageBounds(
             aspectRatio = 1f
         )
 
-        var bitmap = BitmapFactory.decodeResource(context.resources, resId)
+        var bitmap = BitmapFactory.decodeResource(resources, resId)
 
         if (bitmap == null) {
             val drawable =
@@ -366,15 +370,17 @@ private fun rememberOnboarding2ImageBounds(
             val sampleW = (intrinsicW * scale).roundToInt().coerceAtLeast(1)
             val sampleH = (intrinsicH * scale).roundToInt().coerceAtLeast(1)
 
-            val rendered = Bitmap.createBitmap(
+            val rendered = createBitmap(
                 sampleW,
                 sampleH,
                 Bitmap.Config.ARGB_8888
             )
 
             val canvas = AndroidCanvas(rendered)
+
             drawable.setBounds(0, 0, sampleW, sampleH)
             drawable.draw(canvas)
+
             bitmap = rendered
         }
 
@@ -387,11 +393,13 @@ private fun rememberOnboarding2ImageBounds(
         }
 
         val pixels = IntArray(width * height)
+
         bitmap.getPixels(pixels, 0, width, 0, 0, width, height)
         bitmap.recycle()
 
         val cornerPixel = pixels[0]
         val cornerAlpha = (cornerPixel ushr 24) and 0xFF
+
         val hasTransparentBackground = cornerAlpha < 24
 
         val bgR = (cornerPixel ushr 16) and 0xFF
@@ -400,6 +408,7 @@ private fun rememberOnboarding2ImageBounds(
 
         fun isVisiblePixel(pixel: Int): Boolean {
             val alpha = (pixel ushr 24) and 0xFF
+
             if (alpha <= 24) return false
             if (hasTransparentBackground) return true
 
@@ -425,6 +434,7 @@ private fun rememberOnboarding2ImageBounds(
 
             for (x in 0 until width) {
                 val pixel = pixels[rowOffset + x]
+
                 if (!isVisiblePixel(pixel)) continue
 
                 if (x < visMinX) visMinX = x

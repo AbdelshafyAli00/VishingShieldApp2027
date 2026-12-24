@@ -71,9 +71,9 @@ private const val OTP_LENGTH = 6
 @Composable
 fun VerifyCodeScreen(
     email: String,
+    modifier: Modifier = Modifier,
     onVerifyClick: (code: String) -> Unit = {},
-    onResendCodeClick: () -> Unit = {},
-    modifier: Modifier = Modifier
+    onResendCodeClick: () -> Unit = {}
 ) {
     // Store 6 fixed slots as a String (' ' represents an empty slot) for safe rememberSaveable persistence.
     var otpSlots by rememberSaveable { mutableStateOf(" ".repeat(OTP_LENGTH)) }

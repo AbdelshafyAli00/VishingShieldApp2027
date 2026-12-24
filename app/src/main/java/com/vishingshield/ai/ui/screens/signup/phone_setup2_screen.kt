@@ -75,19 +75,20 @@ import com.vishingshield.ai.ui.theme.NavyBackground
 import com.vishingshield.ai.ui.theme.Turquoise
 import com.vishingshield.ai.ui.theme.VishingShieldTheme
 import com.vishingshield.ai.ui.theme.White
+import androidx.compose.runtime.mutableIntStateOf
 
 private const val PHONE_SETUP2_SIM_OPTION = "SIM"
 private const val PHONE_SETUP2_ESIM_OPTION = "eSIM"
 
 @Composable
 fun PhoneSetup2Screen(
+    modifier: Modifier = Modifier,
     onAddNumberClick: (phoneNumber: String, selectedType: String) -> Unit = { _, _ -> },
-    onSkipClick: () -> Unit = {},
-    modifier: Modifier = Modifier
+    onSkipClick: () -> Unit = {}
 ) {
     var phoneNumber by remember { mutableStateOf("") }
     var selectedType by remember { mutableStateOf("") }
-    var descriptionLineCount by remember { mutableStateOf(3) }
+    var descriptionLineCount by remember { mutableIntStateOf(3) }
 
     val focusManager = LocalFocusManager.current
     val density = LocalDensity.current
@@ -170,11 +171,11 @@ fun PhoneSetup2Screen(
             val brandToHeadingGap = loginWeightedSpace * (0.55f / 3.20f)
             val subtitleToFieldGap = loginWeightedSpace * (0.45f / 3.20f)
 
-            val headerTop = topSpacerHeight
             val brandHeaderHeight = with(density) {
                 logoSize + 10.dp + 28.sp.toDp() + 4.dp + 19.sp.toDp()
             }
-            val formTop = headerTop + brandHeaderHeight
+
+            val formTop = topSpacerHeight + brandHeaderHeight
 
             val setup2BrandToHeadingGap =
                 (brandToHeadingGap - 20.dp).coerceAtLeast(20.dp)
@@ -199,7 +200,7 @@ fun PhoneSetup2Screen(
                     logoSize = logoSize,
                     modifier = Modifier
                         .align(Alignment.TopCenter)
-                        .offset(y = headerTop)
+                        .offset(y = topSpacerHeight)
                         .fillMaxWidth()
                         .padding(horizontal = 24.dp)
                 )

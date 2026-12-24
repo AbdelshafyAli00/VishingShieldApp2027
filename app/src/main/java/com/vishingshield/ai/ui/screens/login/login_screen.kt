@@ -76,10 +76,10 @@ import com.vishingshield.ai.ui.theme.White
 
 @Composable
 fun LoginScreen(
+    modifier: Modifier = Modifier,
     onLoginClick: (email: String, password: String) -> Unit = { _, _ -> },
     onForgotPasswordClick: () -> Unit = {},
-    onSignUpClick: () -> Unit = {},
-    modifier: Modifier = Modifier
+    onSignUpClick: () -> Unit = {}
 ) {
     var email by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }

@@ -232,7 +232,7 @@ private fun loadTrimmedLogo(context: Context): ImageBitmap? = try {
     src?.let {
         trimLogoBitmap(it).asImageBitmap()
     }
-} catch (e: Exception) {
+} catch (_: Exception) {
     null
 }
 

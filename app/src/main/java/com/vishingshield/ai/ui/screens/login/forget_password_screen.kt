@@ -1,3 +1,4 @@
+
 package com.vishingshield.ai.ui.screens.login
 
 import androidx.compose.foundation.Image
@@ -62,11 +63,13 @@ import com.vishingshield.ai.ui.theme.White
 
 @Composable
 fun ForgetPasswordScreen(
+    modifier: Modifier = Modifier,
     onSendResetCodeClick: (email: String) -> Unit = {},
-    onLoginClick: () -> Unit = {},
-    modifier: Modifier = Modifier
+    onLoginClick: () -> Unit = {}
 ) {
-    var email by rememberSaveable { mutableStateOf("") }
+    var email by rememberSaveable {
+        mutableStateOf("")
+    }
 
     val focusManager = LocalFocusManager.current
     val density = LocalDensity.current
@@ -126,13 +129,21 @@ fun ForgetPasswordScreen(
 
             // Match LoginScreen's exact vertical positions for Logo, Title, Email label, and Email input
             val brandHeaderHeight =
-                logoSize + 10.dp + with(density) { 28.sp.toDp() } + 4.dp + with(density) { 19.sp.toDp() }
+                logoSize +
+                        10.dp +
+                        with(density) { 28.sp.toDp() } +
+                        4.dp +
+                        with(density) { 19.sp.toDp() }
 
             val loginTitleBlockHeight =
-                with(density) { 28.sp.toDp() } + 8.dp + with(density) { 19.sp.toDp() }
+                with(density) { 28.sp.toDp() } +
+                        8.dp +
+                        with(density) { 19.sp.toDp() }
 
             val emailSectionHeight =
-                with(density) { 19.sp.toDp() } + 6.dp + 48.dp
+                with(density) { 19.sp.toDp() } +
+                        6.dp +
+                        48.dp
 
             val loginPasswordAndForgotHeight =
                 fieldSpacing +
@@ -162,11 +173,15 @@ fun ForgetPasswordScreen(
                 loginWeightedSpace * (0.45f / 3.20f)
 
             // Subtract the 2nd description line height so Email label & field stay aligned with LoginScreen
-            val extraDescriptionLineHeight = with(density) { 19.sp.toDp() }
+            val extraDescriptionLineHeight =
+                with(density) { 19.sp.toDp() }
+
             val descToEmailGap =
-                (loginDescToEmailGap - extraDescriptionLineHeight).coerceAtLeast(12.dp)
+                (loginDescToEmailGap - extraDescriptionLineHeight)
+                    .coerceAtLeast(12.dp)
 
             Box(modifier = Modifier.fillMaxSize()) {
+
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -174,11 +189,17 @@ fun ForgetPasswordScreen(
                         .padding(horizontal = 24.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Spacer(modifier = Modifier.height(topSpacerHeight))
+                    Spacer(
+                        modifier = Modifier.height(topSpacerHeight)
+                    )
 
-                    ForgetPasswordBrandHeader(logoSize = logoSize)
+                    ForgetPasswordBrandHeader(
+                        logoSize = logoSize
+                    )
 
-                    Spacer(modifier = Modifier.height(brandToTitleGap))
+                    Spacer(
+                        modifier = Modifier.height(brandToTitleGap)
+                    )
 
                     Text(
                         text = "Forget Password",
@@ -191,7 +212,9 @@ fun ForgetPasswordScreen(
                         textAlign = TextAlign.Center
                     )
 
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(
+                        modifier = Modifier.height(8.dp)
+                    )
 
                     Text(
                         text = "Enter your email address and we’ll send you\na code to reset your password.",
@@ -204,15 +227,23 @@ fun ForgetPasswordScreen(
                         textAlign = TextAlign.Center
                     )
 
-                    Spacer(modifier = Modifier.height(descToEmailGap))
+                    Spacer(
+                        modifier = Modifier.height(descToEmailGap)
+                    )
 
-                    ForgetPasswordInputLabel(text = "Email")
+                    ForgetPasswordInputLabel(
+                        text = "Email"
+                    )
 
-                    Spacer(modifier = Modifier.height(6.dp))
+                    Spacer(
+                        modifier = Modifier.height(6.dp)
+                    )
 
                     ForgetPasswordInputField(
                         value = email,
-                        onValueChange = { email = it },
+                        onValueChange = {
+                            email = it
+                        },
                         placeholder = "Enter your Email",
                         keyboardOptions = KeyboardOptions(
                             keyboardType = KeyboardType.Email,
@@ -232,7 +263,6 @@ fun ForgetPasswordScreen(
 
                 // Send Reset Code button in the exact same position as LoginScreen's button
                 ForgetPasswordPrimaryButton(
-                    text = "Send Reset Code",
                     onClick = {
                         focusManager.clearFocus()
                         onSendResetCodeClick(email)
@@ -256,7 +286,9 @@ fun ForgetPasswordScreen(
                 ) {
                     ForgetPasswordFooter(
                         onLoginClick = onLoginClick,
-                        modifier = Modifier.padding(top = footerTopGap)
+                        modifier = Modifier.padding(
+                            top = footerTopGap
+                        )
                     )
                 }
             }
@@ -282,13 +314,16 @@ private fun ForgetPasswordBrandHeader(
             modifier = Modifier.size(logoSize)
         )
 
-        Spacer(modifier = Modifier.height(10.dp))
+        Spacer(
+            modifier = Modifier.height(10.dp)
+        )
 
         Text(
             text = buildAnnotatedString {
                 withStyle(SpanStyle(color = White)) {
                     append("Vishing ")
                 }
+
                 withStyle(SpanStyle(color = Turquoise)) {
                     append("Shield")
                 }
@@ -301,7 +336,9 @@ private fun ForgetPasswordBrandHeader(
             textAlign = TextAlign.Center
         )
 
-        Spacer(modifier = Modifier.height(4.dp))
+        Spacer(
+            modifier = Modifier.height(4.dp)
+        )
 
         Text(
             text = "Detect, Block, Stay Safe.",
@@ -382,7 +419,10 @@ private fun ForgetPasswordInputField(
             ) {
                 if (leadingContent != null) {
                     leadingContent()
-                    Spacer(modifier = Modifier.width(10.dp))
+
+                    Spacer(
+                        modifier = Modifier.width(10.dp)
+                    )
                 }
 
                 Box(
@@ -405,7 +445,10 @@ private fun ForgetPasswordInputField(
                 }
 
                 if (trailingContent != null) {
-                    Spacer(modifier = Modifier.width(6.dp))
+                    Spacer(
+                        modifier = Modifier.width(6.dp)
+                    )
+
                     trailingContent()
                 }
             }
@@ -415,7 +458,6 @@ private fun ForgetPasswordInputField(
 
 @Composable
 private fun ForgetPasswordPrimaryButton(
-    text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -430,7 +472,7 @@ private fun ForgetPasswordPrimaryButton(
         contentPadding = PaddingValues(0.dp)
     ) {
         Text(
-            text = text,
+            text = "Send Reset Code",
             style = MaterialTheme.typography.labelLarge,
             color = NavyBackground,
             textAlign = TextAlign.Center
@@ -469,7 +511,10 @@ private fun ForgetPasswordFooter(
             modifier = Modifier
                 .clip(RoundedCornerShape(4.dp))
                 .clickable(onClick = onLoginClick)
-                .padding(horizontal = 2.dp, vertical = 2.dp)
+                .padding(
+                    horizontal = 2.dp,
+                    vertical = 2.dp
+                )
         )
     }
 }

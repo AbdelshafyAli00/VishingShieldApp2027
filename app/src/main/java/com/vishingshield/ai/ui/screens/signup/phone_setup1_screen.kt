@@ -77,10 +77,10 @@ private const val ESIM_OPTION = "eSIM"
 
 @Composable
 fun PhoneSetup1Screen(
+    modifier: Modifier = Modifier,
     onContinueClick: (phoneNumber: String, selectedType: String) -> Unit = { _, _ -> },
-    onLoginClick: () -> Unit = {},
-    modifier: Modifier = Modifier
-) {
+    onLoginClick: () -> Unit = {}
+){
     var phoneNumber by remember { mutableStateOf("") }
     var selectedType by remember { mutableStateOf("") }
 
