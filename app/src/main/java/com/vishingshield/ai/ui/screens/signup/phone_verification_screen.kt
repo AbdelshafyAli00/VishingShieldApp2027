@@ -1,3 +1,4 @@
+
 package com.vishingshield.ai.ui.screens.signup
 
 import androidx.compose.foundation.Image
@@ -30,7 +31,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -58,6 +58,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.vishingshield.ai.R
 import com.vishingshield.ai.ui.theme.HeadlineColor
 import com.vishingshield.ai.ui.theme.InputFieldBackground
@@ -65,6 +66,7 @@ import com.vishingshield.ai.ui.theme.NavyBackground
 import com.vishingshield.ai.ui.theme.Turquoise
 import com.vishingshield.ai.ui.theme.VishingShieldTheme
 import com.vishingshield.ai.ui.theme.White
+import com.vishingshield.ai.viewmodel.OtpViewModel
 
 private const val OTP_LENGTH = 6
 
@@ -73,16 +75,27 @@ fun PhoneVerificationScreen(
     phoneNumber: String,
     modifier: Modifier = Modifier,
     onVerifyClick: (code: String) -> Unit = {},
-    onResendCodeClick: () -> Unit = {}
+    onResendCodeClick: () -> Unit = {},
+    otpViewModel: OtpViewModel = viewModel()
 ) {
-    // Store 6 fixed slots as a String (' ' represents an empty slot) for safe rememberSaveable persistence.
-    var otpSlots by rememberSaveable { mutableStateOf(" ".repeat(OTP_LENGTH)) }
+    val uiState = otpViewModel.uiState
 
     val focusManager = LocalFocusManager.current
     val density = LocalDensity.current
 
-    val maskedPhoneNumber = remember(phoneNumber) { maskPhoneNumber(phoneNumber) }
-    val otpCode = remember(otpSlots) { otpSlots.filter { it.isDigit() } }
+    val maskedPhoneNumber = remember(phoneNumber) {
+        maskPhoneNumber(phoneNumber)
+    }
+
+    val verifyAndSubmit: () -> Unit = {
+        focusManager.clearFocus()
+
+        if (otpViewModel.validateOtp()) {
+            onVerifyClick(
+                uiState.otpSlots.filter { it.isDigit() }
+            )
+        }
+    }
 
     VishingShieldTheme {
         BoxWithConstraints(
@@ -129,7 +142,7 @@ fun PhoneVerificationScreen(
             val buttonTop =
                 screenHeight - bottomSpacerHeight - 48.dp
 
-            // Reference top-edge calculation from LoginScreen / PhoneSetup1Screen so the logo starts at the exact same Y
+            // Reference top-edge calculation from LoginScreen / PhoneSetup1Screen
             val referenceLogoSize =
                 (screenHeight * 0.115f).coerceIn(72.dp, 108.dp)
 
@@ -228,29 +241,27 @@ fun PhoneVerificationScreen(
                     Spacer(modifier = Modifier.weight(0.45f))
 
                     VerifyOtpRow(
-                        otpSlots = otpSlots,
-                        onOtpSlotsChange = { otpSlots = it },
-                        boxSpacing = otpBoxSpacing,
-                        onDone = {
-                            focusManager.clearFocus()
-                            onVerifyClick(otpSlots.filter { it.isDigit() })
+                        otpSlots = uiState.otpSlots,
+                        onOtpSlotsChange = {
+                            otpViewModel.onOtpSlotsChange(it)
                         },
+                        boxSpacing = otpBoxSpacing,
+                        onDone = verifyAndSubmit,
                         modifier = Modifier.fillMaxWidth()
                     )
 
                     Spacer(modifier = Modifier.height(20.dp))
 
-                    VerifyResendFooter(onResendCodeClick = onResendCodeClick)
+                    VerifyResendFooter(
+                        onResendCodeClick = onResendCodeClick
+                    )
 
                     Spacer(modifier = Modifier.weight(1.35f))
                 }
 
-                // Verify Code button positioned at the exact same vertical offset as Log in in login_screen.kt
+                // Verify Code button - same original position and design
                 VerifyCodePrimaryButton(
-                    onClick = {
-                        focusManager.clearFocus()
-                        onVerifyClick(otpCode)
-                    },
+                    onClick = verifyAndSubmit,
                     modifier = Modifier
                         .align(Alignment.TopCenter)
                         .offset(y = buttonTop)
@@ -271,7 +282,9 @@ private fun VerifyOtpRow(
     onDone: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val focusRequesters = remember { List(OTP_LENGTH) { FocusRequester() } }
+    val focusRequesters = remember {
+        List(OTP_LENGTH) { FocusRequester() }
+    }
 
     Row(
         modifier = modifier,
@@ -301,43 +314,57 @@ private fun VerifyOtpRow(
                         digitsOnly.length == 1 -> {
                             chars[index] = digitsOnly[0]
                             onOtpSlotsChange(String(chars))
+
                             if (index < OTP_LENGTH - 1) {
                                 focusRequesters[index + 1].requestFocus()
                             }
                         }
 
                         digitsOnly.length == 2 && currentDigit.isNotEmpty() -> {
-                            val newDigit = if (digitsOnly[0].toString() == currentDigit) {
-                                digitsOnly[1]
-                            } else {
-                                digitsOnly[0]
-                            }
+                            val newDigit =
+                                if (digitsOnly[0].toString() == currentDigit) {
+                                    digitsOnly[1]
+                                } else {
+                                    digitsOnly[0]
+                                }
+
                             chars[index] = newDigit
                             onOtpSlotsChange(String(chars))
+
                             if (index < OTP_LENGTH - 1) {
                                 focusRequesters[index + 1].requestFocus()
                             }
                         }
 
                         else -> {
-                            // Support pasting up to 6 digits while capping at OTP_LENGTH
+                            // Support pasting up to 6 digits
                             var writeIndex = index
+
                             for (ch in digitsOnly) {
                                 if (writeIndex >= OTP_LENGTH) break
+
                                 chars[writeIndex] = ch
                                 writeIndex++
                             }
+
                             onOtpSlotsChange(String(chars))
-                            val nextFocus = writeIndex.coerceAtMost(OTP_LENGTH - 1)
+
+                            val nextFocus =
+                                writeIndex.coerceAtMost(OTP_LENGTH - 1)
+
                             focusRequesters[nextFocus].requestFocus()
                         }
                     }
                 },
                 onBackspaceOnEmpty = {
                     if (index > 0) {
-                        val chars = otpSlots.padEnd(OTP_LENGTH, ' ').toCharArray()
+                        val chars = otpSlots
+                            .padEnd(OTP_LENGTH, ' ')
+                            .toCharArray()
+
                         chars[index - 1] = ' '
                         onOtpSlotsChange(String(chars))
+
                         focusRequesters[index - 1].requestFocus()
                     }
                 },
@@ -361,8 +388,10 @@ private fun OtpDigitBox(
     modifier: Modifier = Modifier
 ) {
     var isFocused by remember { mutableStateOf(false) }
+
     val shape = RoundedCornerShape(12.dp)
     val borderWidth = if (isFocused) 1.8.dp else 1.2.dp
+
     val fieldValue = TextFieldValue(
         text = digit,
         selection = TextRange(digit.length)
@@ -397,7 +426,9 @@ private fun OtpDigitBox(
                 shape = shape
             )
             .focusRequester(focusRequester)
-            .onFocusChanged { isFocused = it.isFocused }
+            .onFocusChanged {
+                isFocused = it.isFocused
+            }
             .onPreviewKeyEvent { keyEvent ->
                 if (
                     keyEvent.type == KeyEventType.KeyDown &&
@@ -483,18 +514,25 @@ private fun VerifyCodePrimaryButton(
 
 private fun maskPhoneNumber(phoneNumber: String): String {
     val trimmed = phoneNumber.trim()
+
     if (trimmed.isEmpty()) return ""
     if (trimmed.contains('*')) return trimmed
 
-    val visiblePrefixCount = if (trimmed.startsWith("+")) 5 else 3
+    val visiblePrefixCount =
+        if (trimmed.startsWith("+")) 5 else 3
+
     val visibleSuffixCount = 2
+
     if (trimmed.length <= visiblePrefixCount + visibleSuffixCount) {
         return trimmed
     }
 
     val prefix = trimmed.take(visiblePrefixCount)
     val suffix = trimmed.takeLast(visibleSuffixCount)
-    val maskedCount = trimmed.length - visiblePrefixCount - visibleSuffixCount
+
+    val maskedCount =
+        trimmed.length - visiblePrefixCount - visibleSuffixCount
+
     return "$prefix${"*".repeat(maskedCount)}$suffix"
 }
 

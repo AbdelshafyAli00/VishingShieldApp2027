@@ -1,3 +1,4 @@
+
 package com.vishingshield.ai.ui.screens.signup
 
 import androidx.compose.foundation.Canvas
@@ -29,10 +30,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -64,6 +61,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.vishingshield.ai.R
 import com.vishingshield.ai.ui.theme.HeadlineColor
 import com.vishingshield.ai.ui.theme.InputFieldBackground
@@ -71,21 +69,36 @@ import com.vishingshield.ai.ui.theme.NavyBackground
 import com.vishingshield.ai.ui.theme.Turquoise
 import com.vishingshield.ai.ui.theme.VishingShieldTheme
 import com.vishingshield.ai.ui.theme.White
-
+import com.vishingshield.ai.viewmodel.PhoneSetup1ViewModel
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 private const val SIM_OPTION = "SIM"
 private const val ESIM_OPTION = "eSIM"
 
 @Composable
 fun PhoneSetup1Screen(
     modifier: Modifier = Modifier,
+    phoneSetupViewModel: PhoneSetup1ViewModel = viewModel(),
     onContinueClick: (phoneNumber: String, selectedType: String) -> Unit = { _, _ -> },
     onLoginClick: () -> Unit = {}
-){
-    var phoneNumber by remember { mutableStateOf("") }
-    var selectedType by remember { mutableStateOf("") }
+) {
+    val uiState = phoneSetupViewModel.uiState
 
     val focusManager = LocalFocusManager.current
     val density = LocalDensity.current
+
+    fun validateAndContinue() {
+        focusManager.clearFocus()
+
+        if (phoneSetupViewModel.validatePhoneSetup()) {
+            onContinueClick(
+                uiState.phoneNumber,
+                uiState.selectedType
+            )
+        }
+    }
 
     VishingShieldTheme {
         BoxWithConstraints(
@@ -168,6 +181,7 @@ fun PhoneSetup1Screen(
             val subtitleToFieldGap = loginWeightedSpace * (0.45f / 3.20f)
 
             Box(modifier = Modifier.fillMaxSize()) {
+
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -212,10 +226,8 @@ fun PhoneSetup1Screen(
                     Spacer(modifier = Modifier.height(6.dp))
 
                     PhoneNumberInputField(
-                        value = phoneNumber,
-                        onValueChange = { input ->
-                            phoneNumber = input.filter { it.isDigit() }
-                        },
+                        value = uiState.phoneNumber,
+                        onValueChange = phoneSetupViewModel::onPhoneNumberChange,
                         onDone = {
                             focusManager.clearFocus()
                         },
@@ -223,6 +235,17 @@ fun PhoneSetup1Screen(
                             .fillMaxWidth()
                             .height(48.dp)
                     )
+
+                    if (uiState.phoneNumberError != null) {
+                        Text(
+                            text = uiState.phoneNumberError,
+                            color = Color(0xFFFF6B6B),
+                            fontSize = 12.sp,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 4.dp)
+                        )
+                    }
 
                     Spacer(modifier = Modifier.height(fieldSpacing))
 
@@ -239,8 +262,10 @@ fun PhoneSetup1Screen(
                     ) {
                         SimTypeOptionCard(
                             label = SIM_OPTION,
-                            selected = selectedType == SIM_OPTION,
-                            onClick = { selectedType = SIM_OPTION },
+                            selected = uiState.selectedType == SIM_OPTION,
+                            onClick = {
+                                phoneSetupViewModel.onSimTypeChange(SIM_OPTION)
+                            },
                             icon = {
                                 SimCardIcon(modifier = Modifier.size(18.dp))
                             },
@@ -251,8 +276,10 @@ fun PhoneSetup1Screen(
 
                         SimTypeOptionCard(
                             label = ESIM_OPTION,
-                            selected = selectedType == ESIM_OPTION,
-                            onClick = { selectedType = ESIM_OPTION },
+                            selected = uiState.selectedType == ESIM_OPTION,
+                            onClick = {
+                                phoneSetupViewModel.onSimTypeChange(ESIM_OPTION)
+                            },
                             icon = {
                                 ESimDocumentIcon(modifier = Modifier.size(18.dp))
                             },
@@ -262,13 +289,23 @@ fun PhoneSetup1Screen(
                         )
                     }
 
+                    if (uiState.selectedTypeError != null) {
+                        Text(
+                            text = uiState.selectedTypeError,
+                            color = Color(0xFFFF6B6B),
+                            fontSize = 12.sp,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 4.dp)
+                        )
+                    }
+
                     Spacer(modifier = Modifier.weight(1f))
                 }
 
                 PhoneSetupPrimaryButton(
                     onClick = {
-                        focusManager.clearFocus()
-                        onContinueClick(phoneNumber, selectedType)
+                        validateAndContinue()
                     },
                     modifier = Modifier
                         .align(Alignment.TopCenter)
@@ -370,6 +407,12 @@ private fun PhoneNumberInputField(
     onDone: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val interactionSource = remember {
+        MutableInteractionSource()
+    }
+
+    val isFocused by interactionSource.collectIsFocusedAsState()
+
     val shape = RoundedCornerShape(12.dp)
 
     BasicTextField(
@@ -383,6 +426,7 @@ private fun PhoneNumberInputField(
             fontWeight = FontWeight.Medium
         ),
         cursorBrush = SolidColor(Turquoise),
+        interactionSource = interactionSource,
         keyboardOptions = KeyboardOptions(
             keyboardType = KeyboardType.Number,
             imeAction = ImeAction.Done
@@ -393,6 +437,15 @@ private fun PhoneNumberInputField(
         modifier = modifier
             .clip(shape)
             .background(InputFieldBackground)
+            .border(
+                width = 1.dp,
+                color = if (isFocused) {
+                    Turquoise
+                } else {
+                    Color.Transparent
+                },
+                shape = shape
+            )
             .padding(horizontal = 14.dp),
         decorationBox = { innerTextField ->
             Row(
@@ -423,7 +476,9 @@ private fun PhoneNumberInputField(
                     modifier = Modifier
                         .width(1.dp)
                         .height(22.dp)
-                        .background(HeadlineColor.copy(alpha = 0.45f))
+                        .background(
+                            HeadlineColor.copy(alpha = 0.45f)
+                        )
                 )
 
                 Spacer(modifier = Modifier.width(10.dp))

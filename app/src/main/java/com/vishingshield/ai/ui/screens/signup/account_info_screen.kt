@@ -1,22 +1,10 @@
+
 package com.vishingshield.ai.ui.screens.signup
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.ime
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -28,16 +16,13 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
@@ -63,6 +48,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.vishingshield.ai.R
 import com.vishingshield.ai.ui.theme.HeadlineColor
 import com.vishingshield.ai.ui.theme.InputFieldBackground
@@ -70,23 +56,23 @@ import com.vishingshield.ai.ui.theme.NavyBackground
 import com.vishingshield.ai.ui.theme.Turquoise
 import com.vishingshield.ai.ui.theme.VishingShieldTheme
 import com.vishingshield.ai.ui.theme.White
-
+import com.vishingshield.ai.viewmodel.AccountInfoViewModel
+import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 @Composable
 fun AccountInfoScreen(
     modifier: Modifier = Modifier,
+    accountInfoViewModel: AccountInfoViewModel = viewModel(),
     onSignUpClick: (
-        firstName: String,
-        lastName: String,
+        name: String,
         email: String,
         password: String,
         confirmPassword: String
-    ) -> Unit = { _, _, _, _, _ -> }
+    ) -> Unit = { _, _, _, _ -> }
 ) {
-    var firstName by remember { mutableStateOf("") }
-    var lastName by remember { mutableStateOf("") }
-    var email by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
-    var confirmPassword by remember { mutableStateOf("") }
+    val uiState = accountInfoViewModel.uiState
+
     var passwordVisible by remember { mutableStateOf(false) }
     var confirmPasswordVisible by remember { mutableStateOf(false) }
 
@@ -134,14 +120,12 @@ fun AccountInfoScreen(
             val bottomSpacerHeight =
                 remainingHeight * (0.7f / 2.9f)
 
+            // مكان الزر ثابت
             val buttonTop =
                 screenHeight - bottomSpacerHeight - 48.dp
 
             val logoSize =
                 (screenHeight * 0.115f).coerceIn(72.dp, 108.dp)
-
-            val fieldSpacing =
-                (screenHeight * 0.022f).coerceIn(12.dp, 20.dp)
 
             val loginColumnFixedHeight = with(density) {
                 logoSize +
@@ -155,7 +139,7 @@ fun AccountInfoScreen(
                         19.sp.toDp() +
                         6.dp +
                         48.dp +
-                        fieldSpacing +
+                        12.dp +
                         19.sp.toDp() +
                         6.dp +
                         48.dp +
@@ -167,46 +151,57 @@ fun AccountInfoScreen(
             val loginWeightedSpace =
                 (buttonTop - loginColumnFixedHeight).coerceAtLeast(0.dp)
 
-            val topSpacerHeight = loginWeightedSpace * (1.25f / 3.20f)
+            val topSpacerHeight =
+                loginWeightedSpace * (1.25f / 3.20f)
 
             val brandHeaderHeight = with(density) {
                 logoSize + 10.dp + 28.sp.toDp() + 4.dp + 19.sp.toDp()
             }
 
             val availableFormHeight =
-                (buttonTop - topSpacerHeight - brandHeaderHeight).coerceAtLeast(0.dp)
+                (buttonTop - topSpacerHeight - brandHeaderHeight)
+                    .coerceAtLeast(0.dp)
 
-            val fiveGroupsHeight = with(density) {
-                (19.sp.toDp() + 6.dp + 48.dp) * 5
-            }
+            val errorSlotHeight = 18.dp
+
+            // أربع مجموعات: Name, Email, Password, Confirm Password
+            val fourGroupsHeight = with(density) {
+                (19.sp.toDp() + 6.dp + 48.dp) * 4
+            } + errorSlotHeight * 4
 
             val remainingFormSpace =
-                (availableFormHeight - fiveGroupsHeight).coerceAtLeast(0.dp)
+                (availableFormHeight - fourGroupsHeight).coerceAtLeast(0.dp)
 
             val baseFormToButtonGap =
                 (remainingFormSpace * 0.23f).coerceIn(24.dp, 28.dp)
 
             val baseHeaderToFormGap =
-                ((remainingFormSpace - baseFormToButtonGap) * 0.30f).coerceIn(14.dp, 28.dp)
+                ((remainingFormSpace - baseFormToButtonGap) * 0.30f)
+                    .coerceIn(14.dp, 28.dp)
 
             val inputGroupGap =
-                ((remainingFormSpace - baseFormToButtonGap - baseHeaderToFormGap) / 4f)
+                ((remainingFormSpace - baseFormToButtonGap -
+                        baseHeaderToFormGap) / 3f)
                     .coerceAtLeast(12.dp)
 
             val headerToFormGap =
                 (baseHeaderToFormGap - 10.dp).coerceAtLeast(10.dp)
 
             val formToButtonGap =
-                (remainingFormSpace - headerToFormGap - inputGroupGap * 4f)
+                (remainingFormSpace - headerToFormGap -
+                        inputGroupGap * 3f)
                     .coerceAtLeast(24.dp)
 
             val imeBottom = with(density) {
                 WindowInsets.ime.getBottom(this).toDp()
             }
+
             val formViewportHeight =
-                (screenHeight - maxOf(screenHeight - buttonTop, imeBottom)).coerceAtLeast(0.dp)
+                (screenHeight - maxOf(screenHeight - buttonTop, imeBottom))
+                    .coerceAtLeast(0.dp)
 
             Box(modifier = Modifier.fillMaxSize()) {
+
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -222,34 +217,20 @@ fun AccountInfoScreen(
                     Spacer(modifier = Modifier.height(headerToFormGap))
 
                     AccountInfoLabeledField(
-                        label = "First Name",
-                        value = firstName,
-                        onValueChange = { firstName = it },
-                        placeholder = "First Name",
+                        label = "Name",
+                        value = uiState.name,
+                        onValueChange = accountInfoViewModel::onNameChange,
+                        errorMessage = uiState.nameError,
+                        placeholder = "Name",
                         keyboardOptions = KeyboardOptions(
                             capitalization = KeyboardCapitalization.Words,
                             keyboardType = KeyboardType.Text,
                             imeAction = ImeAction.Next
                         ),
                         keyboardActions = KeyboardActions(
-                            onNext = { focusManager.moveFocus(FocusDirection.Down) }
-                        )
-                    )
-
-                    Spacer(modifier = Modifier.height(inputGroupGap))
-
-                    AccountInfoLabeledField(
-                        label = "Last Name",
-                        value = lastName,
-                        onValueChange = { lastName = it },
-                        placeholder = "Last Name",
-                        keyboardOptions = KeyboardOptions(
-                            capitalization = KeyboardCapitalization.Words,
-                            keyboardType = KeyboardType.Text,
-                            imeAction = ImeAction.Next
-                        ),
-                        keyboardActions = KeyboardActions(
-                            onNext = { focusManager.moveFocus(FocusDirection.Down) }
+                            onNext = {
+                                focusManager.moveFocus(FocusDirection.Down)
+                            }
                         )
                     )
 
@@ -257,15 +238,18 @@ fun AccountInfoScreen(
 
                     AccountInfoLabeledField(
                         label = "Email",
-                        value = email,
-                        onValueChange = { email = it },
+                        value = uiState.email,
+                        onValueChange = accountInfoViewModel::onEmailChange,
+                        errorMessage = uiState.emailError,
                         placeholder = "Email",
                         keyboardOptions = KeyboardOptions(
                             keyboardType = KeyboardType.Email,
                             imeAction = ImeAction.Next
                         ),
                         keyboardActions = KeyboardActions(
-                            onNext = { focusManager.moveFocus(FocusDirection.Down) }
+                            onNext = {
+                                focusManager.moveFocus(FocusDirection.Down)
+                            }
                         )
                     )
 
@@ -273,15 +257,18 @@ fun AccountInfoScreen(
 
                     AccountInfoLabeledField(
                         label = "Password",
-                        value = password,
-                        onValueChange = { password = it },
+                        value = uiState.password,
+                        onValueChange = accountInfoViewModel::onPasswordChange,
+                        errorMessage = uiState.passwordError,
                         placeholder = "Password",
                         keyboardOptions = KeyboardOptions(
                             keyboardType = KeyboardType.Password,
                             imeAction = ImeAction.Next
                         ),
                         keyboardActions = KeyboardActions(
-                            onNext = { focusManager.moveFocus(FocusDirection.Down) }
+                            onNext = {
+                                focusManager.moveFocus(FocusDirection.Down)
+                            }
                         ),
                         visualTransformation = if (passwordVisible) {
                             VisualTransformation.None
@@ -291,7 +278,9 @@ fun AccountInfoScreen(
                         trailingContent = {
                             PasswordVisibilityToggle(
                                 visible = passwordVisible,
-                                onToggle = { passwordVisible = !passwordVisible },
+                                onToggle = {
+                                    passwordVisible = !passwordVisible
+                                },
                                 fieldLabel = "password"
                             )
                         }
@@ -301,8 +290,10 @@ fun AccountInfoScreen(
 
                     AccountInfoLabeledField(
                         label = "Confirm Password",
-                        value = confirmPassword,
-                        onValueChange = { confirmPassword = it },
+                        value = uiState.confirmPassword,
+                        onValueChange =
+                            accountInfoViewModel::onConfirmPasswordChange,
+                        errorMessage = uiState.confirmPasswordError,
                         placeholder = "Confirm Password",
                         keyboardOptions = KeyboardOptions(
                             keyboardType = KeyboardType.Password,
@@ -319,7 +310,10 @@ fun AccountInfoScreen(
                         trailingContent = {
                             PasswordVisibilityToggle(
                                 visible = confirmPasswordVisible,
-                                onToggle = { confirmPasswordVisible = !confirmPasswordVisible },
+                                onToggle = {
+                                    confirmPasswordVisible =
+                                        !confirmPasswordVisible
+                                },
                                 fieldLabel = "confirm password"
                             )
                         }
@@ -331,13 +325,15 @@ fun AccountInfoScreen(
                 AccountInfoPrimaryButton(
                     onClick = {
                         focusManager.clearFocus()
-                        onSignUpClick(
-                            firstName,
-                            lastName,
-                            email,
-                            password,
-                            confirmPassword
-                        )
+
+                        if (accountInfoViewModel.validateAccountInfo()) {
+                            onSignUpClick(
+                                uiState.name,
+                                uiState.email,
+                                uiState.password,
+                                uiState.confirmPassword
+                            )
+                        }
                     },
                     modifier = Modifier
                         .align(Alignment.TopCenter)
@@ -423,6 +419,7 @@ private fun AccountInfoLabeledField(
     label: String,
     value: String,
     onValueChange: (String) -> Unit,
+    errorMessage: String?,
     placeholder: String,
     keyboardOptions: KeyboardOptions,
     keyboardActions: KeyboardActions,
@@ -445,6 +442,23 @@ private fun AccountInfoLabeledField(
             .fillMaxWidth()
             .height(48.dp)
     )
+
+    // مساحة ثابتة لرسالة الخطأ حتى لا تتحرك الحقول أو الزر
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(18.dp),
+        contentAlignment = Alignment.CenterStart
+    ) {
+        if (errorMessage != null) {
+            Text(
+                text = errorMessage,
+                color = Color.Red,
+                fontSize = 11.sp,
+                maxLines = 1
+            )
+        }
+    }
 }
 
 @Composable
@@ -461,6 +475,12 @@ private fun AccountInfoInputField(
     val shape = RoundedCornerShape(12.dp)
     val endPadding = if (trailingContent != null) 4.dp else 14.dp
 
+    val interactionSource = remember {
+        MutableInteractionSource()
+    }
+
+    val isFocused by interactionSource.collectIsFocusedAsState()
+
     BasicTextField(
         value = value,
         onValueChange = onValueChange,
@@ -472,12 +492,18 @@ private fun AccountInfoInputField(
             fontWeight = FontWeight.Medium
         ),
         cursorBrush = SolidColor(Turquoise),
+        interactionSource = interactionSource,
         keyboardOptions = keyboardOptions,
         keyboardActions = keyboardActions,
         visualTransformation = visualTransformation,
         modifier = modifier
             .clip(shape)
             .background(InputFieldBackground)
+            .border(
+                width = 1.dp,
+                color = if (isFocused) Turquoise else Color.Transparent,
+                shape = shape
+            )
             .padding(start = 14.dp, end = endPadding),
         decorationBox = { innerTextField ->
             Row(
@@ -517,7 +543,8 @@ private fun PasswordVisibilityToggle(
     onToggle: () -> Unit,
     fieldLabel: String
 ) {
-    val description = if (visible) "Hide $fieldLabel" else "Show $fieldLabel"
+    val description =
+        if (visible) "Hide $fieldLabel" else "Show $fieldLabel"
 
     IconButton(
         onClick = onToggle,

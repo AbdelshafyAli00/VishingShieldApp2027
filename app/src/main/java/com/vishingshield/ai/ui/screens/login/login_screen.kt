@@ -1,3 +1,4 @@
+
 package com.vishingshield.ai.ui.screens.login
 
 import androidx.compose.foundation.Canvas
@@ -66,6 +67,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.vishingshield.ai.R
 import com.vishingshield.ai.ui.theme.HeadlineColor
 import com.vishingshield.ai.ui.theme.InputFieldBackground
@@ -73,20 +75,37 @@ import com.vishingshield.ai.ui.theme.NavyBackground
 import com.vishingshield.ai.ui.theme.Turquoise
 import com.vishingshield.ai.ui.theme.VishingShieldTheme
 import com.vishingshield.ai.ui.theme.White
+import com.vishingshield.ai.viewmodel.LoginViewModel
+import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 
 @Composable
 fun LoginScreen(
     modifier: Modifier = Modifier,
+    loginViewModel: LoginViewModel = viewModel(),
     onLoginClick: (email: String, password: String) -> Unit = { _, _ -> },
     onForgotPasswordClick: () -> Unit = {},
     onSignUpClick: () -> Unit = {}
 ) {
-    var email by rememberSaveable { mutableStateOf("") }
-    var password by rememberSaveable { mutableStateOf("") }
-    var passwordVisible by rememberSaveable { mutableStateOf(false) }
+    val uiState = loginViewModel.uiState
+
+    var passwordVisible by rememberSaveable {
+        mutableStateOf(false)
+    }
 
     val focusManager = LocalFocusManager.current
     val density = LocalDensity.current
+
+    fun validateAndLogin() {
+        focusManager.clearFocus()
+
+        if (loginViewModel.validateLogin()) {
+            onLoginClick(
+                uiState.email.trim(),
+                uiState.password
+            )
+        }
+    }
 
     VishingShieldTheme {
         BoxWithConstraints(
@@ -96,7 +115,6 @@ fun LoginScreen(
         ) {
             val screenHeight = maxHeight
 
-            // نفس حسابات موضع الزر في Onboarding 3
             val illustrationHeight =
                 (screenHeight * 0.34f).coerceIn(220.dp, 290.dp)
 
@@ -124,9 +142,8 @@ fun LoginScreen(
                         48.dp
 
             val remainingHeight =
-                (screenHeight - fixedHeightBeforeButton).coerceAtLeast(0.dp)
-
-
+                (screenHeight - fixedHeightBeforeButton)
+                    .coerceAtLeast(0.dp)
 
             val bottomSpacerHeight =
                 remainingHeight * (0.7f / 2.9f)
@@ -145,7 +162,6 @@ fun LoginScreen(
 
             Box(modifier = Modifier.fillMaxSize()) {
 
-                // محتوى شاشة تسجيل الدخول
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -190,8 +206,8 @@ fun LoginScreen(
                     Spacer(modifier = Modifier.height(6.dp))
 
                     LoginInputField(
-                        value = email,
-                        onValueChange = { email = it },
+                        value = uiState.email,
+                        onValueChange = loginViewModel::onEmailChange,
                         placeholder = "Enter your Email",
                         keyboardOptions = KeyboardOptions(
                             keyboardType = KeyboardType.Email,
@@ -207,6 +223,17 @@ fun LoginScreen(
                             .height(48.dp)
                     )
 
+                    if (uiState.emailError != null) {
+                        Text(
+                            text = uiState.emailError,
+                            color = Color(0xFFFF6B6B),
+                            fontSize = 12.sp,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 4.dp)
+                        )
+                    }
+
                     Spacer(modifier = Modifier.height(fieldSpacing))
 
                     LoginInputLabel(text = "Password")
@@ -214,8 +241,8 @@ fun LoginScreen(
                     Spacer(modifier = Modifier.height(6.dp))
 
                     LoginInputField(
-                        value = password,
-                        onValueChange = { password = it },
+                        value = uiState.password,
+                        onValueChange = loginViewModel::onPasswordChange,
                         placeholder = "Password",
                         visualTransformation = if (passwordVisible) {
                             VisualTransformation.None
@@ -228,8 +255,7 @@ fun LoginScreen(
                         ),
                         keyboardActions = KeyboardActions(
                             onDone = {
-                                focusManager.clearFocus()
-                                onLoginClick(email, password)
+                                validateAndLogin()
                             }
                         ),
                         leadingContent = {
@@ -262,6 +288,17 @@ fun LoginScreen(
                             .height(48.dp)
                     )
 
+                    if (uiState.passwordError != null) {
+                        Text(
+                            text = uiState.passwordError,
+                            color = Color(0xFFFF6B6B),
+                            fontSize = 12.sp,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 4.dp)
+                        )
+                    }
+
                     Spacer(modifier = Modifier.height(8.dp))
 
                     Box(modifier = Modifier.fillMaxWidth()) {
@@ -287,11 +324,9 @@ fun LoginScreen(
                     Spacer(modifier = Modifier.weight(0.95f))
                 }
 
-                // زر Login في نفس مستوى زر Onboarding 3
                 LoginPrimaryButton(
                     onClick = {
-                        focusManager.clearFocus()
-                        onLoginClick(email, password)
+                        validateAndLogin()
                     },
                     modifier = Modifier
                         .align(Alignment.TopCenter)
@@ -301,7 +336,6 @@ fun LoginScreen(
                         .height(48.dp)
                 )
 
-                // Footer أسفل الشاشة
                 Box(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
@@ -404,13 +438,18 @@ private fun LoginInputField(
     val interactionSource = remember {
         MutableInteractionSource()
     }
-
+    val isFocused by interactionSource.collectIsFocusedAsState()
 
     val shape = RoundedCornerShape(12.dp)
 
     val containerModifier = modifier
         .clip(shape)
         .background(InputFieldBackground)
+        .border(
+            width = 1.dp,
+            color = if (isFocused) Turquoise else Color.Transparent,
+            shape = shape
+        )
         .padding(
             start = 14.dp,
             end = if (trailingContent != null) 6.dp else 14.dp

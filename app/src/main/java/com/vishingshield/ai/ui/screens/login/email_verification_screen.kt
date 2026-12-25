@@ -245,7 +245,7 @@ fun VerifyCodeScreen(
                     Spacer(modifier = Modifier.weight(1.35f))
                 }
 
-                // Verify Code button positioned at the exact same vertical offset as Log in in login_screen.kt
+                // Verify Code button positioned at the exact same vertical offset as Log in login_screen.kt
                 VerifyCodePrimaryButton(
                     onClick = {
                         focusManager.clearFocus()

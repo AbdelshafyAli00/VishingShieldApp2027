@@ -29,9 +29,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -63,6 +63,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.vishingshield.ai.R
 import com.vishingshield.ai.ui.theme.HeadlineColor
 import com.vishingshield.ai.ui.theme.InputFieldBackground
@@ -70,22 +71,19 @@ import com.vishingshield.ai.ui.theme.NavyBackground
 import com.vishingshield.ai.ui.theme.Turquoise
 import com.vishingshield.ai.ui.theme.VishingShieldTheme
 import com.vishingshield.ai.ui.theme.White
-
+import com.vishingshield.ai.viewmodel.ResetPasswordViewModel
+import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 @Composable
 fun ResetPasswordScreen(
     modifier: Modifier = Modifier,
+    resetPasswordViewModel: ResetPasswordViewModel = viewModel(),
     onResetPasswordClick: (
         newPassword: String,
         confirmNewPassword: String
     ) -> Unit = { _, _ -> }
 ) {
-    var newPassword by rememberSaveable {
-        mutableStateOf("")
-    }
-
-    var confirmNewPassword by rememberSaveable {
-        mutableStateOf("")
-    }
+    val uiState = resetPasswordViewModel.uiState
 
     var newPasswordVisible by rememberSaveable {
         mutableStateOf(false)
@@ -95,32 +93,17 @@ fun ResetPasswordScreen(
         mutableStateOf(false)
     }
 
-    var errorMessage by rememberSaveable {
-        mutableStateOf<String?>(null)
-    }
-
     val focusManager = LocalFocusManager.current
     val density = LocalDensity.current
 
     val validateAndSubmit = {
         focusManager.clearFocus()
 
-        when {
-            newPassword.isBlank() || confirmNewPassword.isBlank() -> {
-                errorMessage = "Please fill in both password fields."
-            }
-
-            newPassword != confirmNewPassword -> {
-                errorMessage = "Passwords do not match."
-            }
-
-            else -> {
-                errorMessage = null
-                onResetPasswordClick(
-                    newPassword,
-                    confirmNewPassword
-                )
-            }
+        if (resetPasswordViewModel.validateResetPassword()) {
+            onResetPasswordClick(
+                uiState.newPassword,
+                uiState.confirmNewPassword
+            )
         }
     }
 
@@ -281,12 +264,9 @@ fun ResetPasswordScreen(
                     Spacer(modifier = Modifier.height(6.dp))
 
                     ResetPasswordInputField(
-                        value = newPassword,
+                        value = uiState.newPassword,
                         onValueChange = {
-                            newPassword = it
-                            if (errorMessage != null) {
-                                errorMessage = null
-                            }
+                            resetPasswordViewModel.onNewPasswordChange(it)
                         },
                         placeholder = "New Password",
                         visualTransformation = if (newPasswordVisible) {
@@ -342,12 +322,10 @@ fun ResetPasswordScreen(
                     Spacer(modifier = Modifier.height(6.dp))
 
                     ResetPasswordInputField(
-                        value = confirmNewPassword,
+                        value = uiState.confirmNewPassword,
                         onValueChange = {
-                            confirmNewPassword = it
-                            if (errorMessage != null) {
-                                errorMessage = null
-                            }
+                            resetPasswordViewModel
+                                .onConfirmNewPasswordChange(it)
                         },
                         placeholder = "Confirm New Password",
                         visualTransformation =
@@ -391,13 +369,13 @@ fun ResetPasswordScreen(
                             .height(48.dp)
                     )
 
-                    if (errorMessage != null) {
+                    if (uiState.errorMessage != null) {
                         Spacer(
                             modifier = Modifier.height(8.dp)
                         )
 
                         Text(
-                            text = errorMessage.orEmpty(),
+                            text = uiState.errorMessage,
                             style = MaterialTheme.typography.bodyMedium.copy(
                                 fontSize = 14.sp,
                                 lineHeight = 18.sp,
@@ -510,11 +488,18 @@ private fun ResetPasswordInputField(
         MutableInteractionSource()
     }
 
+    val isFocused by interactionSource.collectIsFocusedAsState()
+
     val shape = RoundedCornerShape(12.dp)
 
     val containerModifier = modifier
         .clip(shape)
         .background(InputFieldBackground)
+        .border(
+            width = 1.dp,
+            color = if (isFocused) Turquoise else Color.Transparent,
+            shape = shape
+        )
         .padding(
             start = 14.dp,
             end = if (trailingContent != null) 6.dp else 14.dp

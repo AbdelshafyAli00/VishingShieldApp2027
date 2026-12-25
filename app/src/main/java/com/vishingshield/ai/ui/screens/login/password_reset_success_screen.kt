@@ -1,4 +1,3 @@
-
 package com.vishingshield.ai.ui.screens.login
 
 import androidx.compose.foundation.Image
@@ -22,16 +21,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.vishingshield.ai.R
@@ -40,7 +36,7 @@ import com.vishingshield.ai.ui.theme.NavyBackground
 import com.vishingshield.ai.ui.theme.Turquoise
 import com.vishingshield.ai.ui.theme.VishingShieldTheme
 import com.vishingshield.ai.ui.theme.White
-import androidx.compose.ui.graphics.graphicsLayer
+
 @Composable
 fun PasswordResetSuccessScreen(
     modifier: Modifier = Modifier,
@@ -98,7 +94,6 @@ fun PasswordResetSuccessScreen(
             val fieldSpacing =
                 (screenHeight * 0.022f).coerceIn(12.dp, 20.dp)
 
-            // Same brand header position as LoginScreen
             val brandHeaderHeight =
                 logoSize + 10.dp +
                         with(density) { 28.sp.toDp() } +
@@ -138,7 +133,6 @@ fun PasswordResetSuccessScreen(
             val topSpacerHeight =
                 loginWeightedSpace * (1.25f / 3.20f)
 
-            // Slightly larger success logo
             val successLogoSize =
                 (screenHeight * 0.165f).coerceIn(108.dp, 160.dp)
 
@@ -159,9 +153,7 @@ fun PasswordResetSuccessScreen(
                         modifier = Modifier.height(topSpacerHeight)
                     )
 
-                    SuccessBrandHeader(
-                        logoSize = logoSize
-                    )
+                    // Removed Vishing Shield logo and brand text.
 
                     Spacer(
                         modifier = Modifier.weight(0.75f)
@@ -180,8 +172,6 @@ fun PasswordResetSuccessScreen(
                                 scaleY = 1.4f
                             )
                     )
-
-
 
                     Spacer(
                         modifier = Modifier.height(successLogoToTitleGap)
@@ -229,64 +219,6 @@ fun PasswordResetSuccessScreen(
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun SuccessBrandHeader(
-    logoSize: Dp,
-    modifier: Modifier = Modifier
-) {
-    Column(
-        modifier = modifier,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-
-        Image(
-            painter = painterResource(
-                id = R.drawable.vishing_shield_logo
-            ),
-            contentDescription = "Vishing Shield Logo",
-            contentScale = ContentScale.Fit,
-            modifier = Modifier.size(logoSize)
-        )
-
-        Spacer(
-            modifier = Modifier.height(10.dp)
-        )
-
-        Text(
-            text = buildAnnotatedString {
-                withStyle(SpanStyle(color = White)) {
-                    append("Vishing ")
-                }
-
-                withStyle(SpanStyle(color = Turquoise)) {
-                    append("Shield")
-                }
-            },
-            style = MaterialTheme.typography.headlineMedium.copy(
-                fontSize = 24.sp,
-                lineHeight = 28.sp,
-                fontWeight = FontWeight.Bold
-            ),
-            textAlign = TextAlign.Center
-        )
-
-        Spacer(
-            modifier = Modifier.height(4.dp)
-        )
-
-        Text(
-            text = "Detect, Block, Stay Safe.",
-            style = MaterialTheme.typography.bodyMedium.copy(
-                fontSize = 16.sp,
-                lineHeight = 19.sp,
-                fontWeight = FontWeight.Normal
-            ),
-            color = HeadlineColor,
-            textAlign = TextAlign.Center
-        )
     }
 }
 

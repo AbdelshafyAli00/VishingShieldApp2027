@@ -28,11 +28,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -53,6 +49,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.vishingshield.ai.R
 import com.vishingshield.ai.ui.theme.HeadlineColor
 import com.vishingshield.ai.ui.theme.InputFieldBackground
@@ -60,19 +57,30 @@ import com.vishingshield.ai.ui.theme.NavyBackground
 import com.vishingshield.ai.ui.theme.Turquoise
 import com.vishingshield.ai.ui.theme.VishingShieldTheme
 import com.vishingshield.ai.ui.theme.White
-
+import com.vishingshield.ai.viewmodel.ForgetPasswordViewModel
+import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.ui.graphics.Color
+import androidx.compose.runtime.getValue
 @Composable
 fun ForgetPasswordScreen(
     modifier: Modifier = Modifier,
+    forgetPasswordViewModel: ForgetPasswordViewModel = viewModel(),
     onSendResetCodeClick: (email: String) -> Unit = {},
     onLoginClick: () -> Unit = {}
 ) {
-    var email by rememberSaveable {
-        mutableStateOf("")
-    }
+    val uiState = forgetPasswordViewModel.uiState
 
     val focusManager = LocalFocusManager.current
     val density = LocalDensity.current
+
+    val validateAndSubmit = {
+        focusManager.clearFocus()
+
+        if (forgetPasswordViewModel.validateEmail()) {
+            onSendResetCodeClick(uiState.email.trim())
+        }
+    }
 
     VishingShieldTheme {
         BoxWithConstraints(
@@ -110,7 +118,8 @@ fun ForgetPasswordScreen(
                         48.dp
 
             val remainingHeight =
-                (screenHeight - fixedHeightBeforeButton).coerceAtLeast(0.dp)
+                (screenHeight - fixedHeightBeforeButton)
+                    .coerceAtLeast(0.dp)
 
             val bottomSpacerHeight =
                 remainingHeight * (0.7f / 2.9f)
@@ -127,7 +136,7 @@ fun ForgetPasswordScreen(
             val footerTopGap =
                 (bottomSpacerHeight * 0.18f).coerceIn(8.dp, 14.dp)
 
-            // Match LoginScreen's exact vertical positions for Logo, Title, Email label, and Email input
+            // Match LoginScreen's exact vertical positions
             val brandHeaderHeight =
                 logoSize +
                         10.dp +
@@ -161,7 +170,8 @@ fun ForgetPasswordScreen(
                         loginPasswordAndForgotHeight
 
             val loginWeightedSpace =
-                (buttonTop - loginFixedContentHeight).coerceAtLeast(0.dp)
+                (buttonTop - loginFixedContentHeight)
+                    .coerceAtLeast(0.dp)
 
             val topSpacerHeight =
                 loginWeightedSpace * (1.25f / 3.20f)
@@ -172,7 +182,7 @@ fun ForgetPasswordScreen(
             val loginDescToEmailGap =
                 loginWeightedSpace * (0.45f / 3.20f)
 
-            // Subtract the 2nd description line height so Email label & field stay aligned with LoginScreen
+            // Keep Email field aligned with LoginScreen
             val extraDescriptionLineHeight =
                 with(density) { 19.sp.toDp() }
 
@@ -240,9 +250,9 @@ fun ForgetPasswordScreen(
                     )
 
                     ForgetPasswordInputField(
-                        value = email,
+                        value = uiState.email,
                         onValueChange = {
-                            email = it
+                            forgetPasswordViewModel.onEmailChange(it)
                         },
                         placeholder = "Enter your Email",
                         keyboardOptions = KeyboardOptions(
@@ -251,8 +261,7 @@ fun ForgetPasswordScreen(
                         ),
                         keyboardActions = KeyboardActions(
                             onDone = {
-                                focusManager.clearFocus()
-                                onSendResetCodeClick(email)
+                                validateAndSubmit()
                             }
                         ),
                         modifier = Modifier
@@ -261,12 +270,9 @@ fun ForgetPasswordScreen(
                     )
                 }
 
-                // Send Reset Code button in the exact same position as LoginScreen's button
+                // Send Reset Code button - same original position
                 ForgetPasswordPrimaryButton(
-                    onClick = {
-                        focusManager.clearFocus()
-                        onSendResetCodeClick(email)
-                    },
+                    onClick = validateAndSubmit,
                     modifier = Modifier
                         .align(Alignment.TopCenter)
                         .offset(y = buttonTop)
@@ -275,7 +281,7 @@ fun ForgetPasswordScreen(
                         .height(48.dp)
                 )
 
-                // Footer below the button in the exact same position as LoginScreen's footer
+                // Footer - same original position
                 Box(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
@@ -386,11 +392,18 @@ private fun ForgetPasswordInputField(
         MutableInteractionSource()
     }
 
+    val isFocused by interactionSource.collectIsFocusedAsState()
+
     val shape = RoundedCornerShape(12.dp)
 
     val containerModifier = modifier
         .clip(shape)
         .background(InputFieldBackground)
+        .border(
+            width = 1.dp,
+            color = if (isFocused) Turquoise else Color.Transparent,
+            shape = shape
+        )
         .padding(
             start = 14.dp,
             end = if (trailingContent != null) 6.dp else 14.dp

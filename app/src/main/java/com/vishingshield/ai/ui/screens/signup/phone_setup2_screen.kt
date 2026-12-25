@@ -1,3 +1,4 @@
+
 package com.vishingshield.ai.ui.screens.signup
 
 import androidx.compose.foundation.Canvas
@@ -34,7 +35,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -68,6 +69,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.vishingshield.ai.R
 import com.vishingshield.ai.ui.theme.HeadlineColor
 import com.vishingshield.ai.ui.theme.InputFieldBackground
@@ -75,8 +77,9 @@ import com.vishingshield.ai.ui.theme.NavyBackground
 import com.vishingshield.ai.ui.theme.Turquoise
 import com.vishingshield.ai.ui.theme.VishingShieldTheme
 import com.vishingshield.ai.ui.theme.White
-import androidx.compose.runtime.mutableIntStateOf
-
+import com.vishingshield.ai.viewmodel.PhoneSetup2ViewModel
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 private const val PHONE_SETUP2_SIM_OPTION = "SIM"
 private const val PHONE_SETUP2_ESIM_OPTION = "eSIM"
 
@@ -84,11 +87,14 @@ private const val PHONE_SETUP2_ESIM_OPTION = "eSIM"
 fun PhoneSetup2Screen(
     modifier: Modifier = Modifier,
     onAddNumberClick: (phoneNumber: String, selectedType: String) -> Unit = { _, _ -> },
-    onSkipClick: () -> Unit = {}
+    onSkipClick: () -> Unit = {},
+    phoneSetup2ViewModel: PhoneSetup2ViewModel = viewModel()
 ) {
-    var phoneNumber by remember { mutableStateOf("") }
-    var selectedType by remember { mutableStateOf("") }
-    var descriptionLineCount by remember { mutableIntStateOf(3) }
+    val uiState = phoneSetup2ViewModel.uiState
+
+    var descriptionLineCount by remember {
+        mutableIntStateOf(3)
+    }
 
     val focusManager = LocalFocusManager.current
     val density = LocalDensity.current
@@ -167,9 +173,14 @@ fun PhoneSetup2Screen(
             val loginWeightedSpace =
                 (buttonTop - loginColumnFixedHeight).coerceAtLeast(0.dp)
 
-            val topSpacerHeight = loginWeightedSpace * (1.25f / 3.20f)
-            val brandToHeadingGap = loginWeightedSpace * (0.55f / 3.20f)
-            val subtitleToFieldGap = loginWeightedSpace * (0.45f / 3.20f)
+            val topSpacerHeight =
+                loginWeightedSpace * (1.25f / 3.20f)
+
+            val brandToHeadingGap =
+                loginWeightedSpace * (0.55f / 3.20f)
+
+            val subtitleToFieldGap =
+                loginWeightedSpace * (0.45f / 3.20f)
 
             val brandHeaderHeight = with(density) {
                 logoSize + 10.dp + 28.sp.toDp() + 4.dp + 19.sp.toDp()
@@ -180,22 +191,32 @@ fun PhoneSetup2Screen(
             val setup2BrandToHeadingGap =
                 (brandToHeadingGap - 20.dp).coerceAtLeast(20.dp)
 
-            val extraDescriptionLines = (descriptionLineCount - 1).coerceAtLeast(0)
+            val extraDescriptionLines =
+                (descriptionLineCount - 1).coerceAtLeast(0)
+
             val descriptionToFieldGap = with(density) {
-                (subtitleToFieldGap + (brandToHeadingGap - setup2BrandToHeadingGap) -
-                        19.sp.toDp() * extraDescriptionLines).coerceAtLeast(16.dp)
+                (
+                        subtitleToFieldGap +
+                                (brandToHeadingGap - setup2BrandToHeadingGap) -
+                                19.sp.toDp() * extraDescriptionLines
+                        ).coerceAtLeast(16.dp)
             }
 
             val buttonGap = 14.dp
-            val addButtonTop = (buttonTop - buttonGap - 48.dp).coerceAtLeast(0.dp)
+
+            val addButtonTop =
+                (buttonTop - buttonGap - 48.dp).coerceAtLeast(0.dp)
 
             val imeBottom = with(density) {
                 WindowInsets.ime.getBottom(this).toDp()
             }
+
             val formViewportHeight =
-                (minOf(addButtonTop, screenHeight - imeBottom) - formTop).coerceAtLeast(0.dp)
+                (minOf(addButtonTop, screenHeight - imeBottom) - formTop)
+                    .coerceAtLeast(0.dp)
 
             Box(modifier = Modifier.fillMaxSize()) {
+
                 PhoneSetup2BrandHeader(
                     logoSize = logoSize,
                     modifier = Modifier
@@ -215,7 +236,10 @@ fun PhoneSetup2Screen(
                         .padding(horizontal = 24.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Spacer(modifier = Modifier.height(setup2BrandToHeadingGap))
+
+                    Spacer(
+                        modifier = Modifier.height(setup2BrandToHeadingGap)
+                    )
 
                     Text(
                         text = "Add Another Number",
@@ -244,16 +268,20 @@ fun PhoneSetup2Screen(
                         }
                     )
 
-                    Spacer(modifier = Modifier.height(descriptionToFieldGap))
+                    Spacer(
+                        modifier = Modifier.height(descriptionToFieldGap)
+                    )
 
-                    PhoneSetup2InputLabel(text = "Phone Number")
+                    PhoneSetup2InputLabel(
+                        text = "Phone Number"
+                    )
 
                     Spacer(modifier = Modifier.height(6.dp))
 
                     PhoneSetup2PhoneInputField(
-                        value = phoneNumber,
+                        value = uiState.phoneNumber,
                         onValueChange = { input ->
-                            phoneNumber = input.filter { it.isDigit() }
+                            phoneSetup2ViewModel.onPhoneNumberChange(input)
                         },
                         onDone = {
                             focusManager.clearFocus()
@@ -263,9 +291,22 @@ fun PhoneSetup2Screen(
                             .height(48.dp)
                     )
 
+                    uiState.phoneNumberError?.let { error ->
+                        Text(
+                            text = error,
+                            color = Color(0xFFFF6B6B),
+                            fontSize = 12.sp,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 4.dp)
+                        )
+                    }
+
                     Spacer(modifier = Modifier.height(fieldSpacing))
 
-                    PhoneSetup2InputLabel(text = "SIM Type")
+                    PhoneSetup2InputLabel(
+                        text = "SIM Type"
+                    )
 
                     Spacer(modifier = Modifier.height(6.dp))
 
@@ -276,12 +317,20 @@ fun PhoneSetup2Screen(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
+
                         PhoneSetup2SimOptionCard(
                             label = PHONE_SETUP2_SIM_OPTION,
-                            selected = selectedType == PHONE_SETUP2_SIM_OPTION,
-                            onClick = { selectedType = PHONE_SETUP2_SIM_OPTION },
+                            selected = uiState.selectedType ==
+                                    PHONE_SETUP2_SIM_OPTION,
+                            onClick = {
+                                phoneSetup2ViewModel.onSimTypeChange(
+                                    PHONE_SETUP2_SIM_OPTION
+                                )
+                            },
                             icon = {
-                                PhoneSetup2SimCardIcon(modifier = Modifier.size(18.dp))
+                                PhoneSetup2SimCardIcon(
+                                    modifier = Modifier.size(18.dp)
+                                )
                             },
                             modifier = Modifier
                                 .weight(1f)
@@ -290,14 +339,32 @@ fun PhoneSetup2Screen(
 
                         PhoneSetup2SimOptionCard(
                             label = PHONE_SETUP2_ESIM_OPTION,
-                            selected = selectedType == PHONE_SETUP2_ESIM_OPTION,
-                            onClick = { selectedType = PHONE_SETUP2_ESIM_OPTION },
+                            selected = uiState.selectedType ==
+                                    PHONE_SETUP2_ESIM_OPTION,
+                            onClick = {
+                                phoneSetup2ViewModel.onSimTypeChange(
+                                    PHONE_SETUP2_ESIM_OPTION
+                                )
+                            },
                             icon = {
-                                PhoneSetup2ESimDocumentIcon(modifier = Modifier.size(18.dp))
+                                PhoneSetup2ESimDocumentIcon(
+                                    modifier = Modifier.size(18.dp)
+                                )
                             },
                             modifier = Modifier
                                 .weight(1f)
                                 .height(48.dp)
+                        )
+                    }
+
+                    uiState.selectedTypeError?.let { error ->
+                        Text(
+                            text = error,
+                            color = Color(0xFFFF6B6B),
+                            fontSize = 12.sp,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 4.dp)
                         )
                     }
 
@@ -308,7 +375,13 @@ fun PhoneSetup2Screen(
                     text = "Add Number",
                     onClick = {
                         focusManager.clearFocus()
-                        onAddNumberClick(phoneNumber, selectedType)
+
+                        if (phoneSetup2ViewModel.validatePhoneSetup()) {
+                            onAddNumberClick(
+                                uiState.phoneNumber,
+                                uiState.selectedType
+                            )
+                        }
                     },
                     modifier = Modifier
                         .align(Alignment.TopCenter)
@@ -322,6 +395,7 @@ fun PhoneSetup2Screen(
                     text = "Skip",
                     onClick = {
                         focusManager.clearFocus()
+                        phoneSetup2ViewModel.skipPhoneSetup()
                         onSkipClick()
                     },
                     modifier = Modifier
@@ -410,6 +484,12 @@ private fun PhoneSetup2PhoneInputField(
     onDone: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val interactionSource = remember {
+        MutableInteractionSource()
+    }
+
+    val isFocused by interactionSource.collectIsFocusedAsState()
+
     val shape = RoundedCornerShape(12.dp)
 
     BasicTextField(
@@ -423,6 +503,7 @@ private fun PhoneSetup2PhoneInputField(
             fontWeight = FontWeight.Medium
         ),
         cursorBrush = SolidColor(Turquoise),
+        interactionSource = interactionSource,
         keyboardOptions = KeyboardOptions(
             keyboardType = KeyboardType.Number,
             imeAction = ImeAction.Done
@@ -433,6 +514,11 @@ private fun PhoneSetup2PhoneInputField(
         modifier = modifier
             .clip(shape)
             .background(InputFieldBackground)
+            .border(
+                width = 1.dp,
+                color = if (isFocused) Turquoise else Color.Transparent,
+                shape = shape
+            )
             .padding(horizontal = 14.dp),
         decorationBox = { innerTextField ->
             Row(
@@ -567,7 +653,9 @@ private fun PhoneSetup2PrimaryButton(
 }
 
 @Composable
-private fun PhoneSetup2EgyptFlagIcon(modifier: Modifier = Modifier) {
+private fun PhoneSetup2EgyptFlagIcon(
+    modifier: Modifier = Modifier
+) {
     Canvas(modifier = modifier.clip(RoundedCornerShape(2.dp))) {
         val w = size.width
         val h = size.height
@@ -601,7 +689,9 @@ private fun PhoneSetup2EgyptFlagIcon(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun PhoneSetup2SimCardIcon(modifier: Modifier = Modifier) {
+private fun PhoneSetup2SimCardIcon(
+    modifier: Modifier = Modifier
+) {
     Canvas(modifier = modifier) {
         val w = size.width
         val h = size.height
@@ -615,7 +705,10 @@ private fun PhoneSetup2SimCardIcon(modifier: Modifier = Modifier) {
             close()
         }
 
-        drawPath(path = cardPath, color = White)
+        drawPath(
+            path = cardPath,
+            color = White
+        )
 
         val chipLeft = w * 0.30f
         val chipTop = h * 0.44f
@@ -648,7 +741,9 @@ private fun PhoneSetup2SimCardIcon(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun PhoneSetup2ESimDocumentIcon(modifier: Modifier = Modifier) {
+private fun PhoneSetup2ESimDocumentIcon(
+    modifier: Modifier = Modifier
+) {
     Canvas(modifier = modifier) {
         val w = size.width
         val h = size.height
@@ -666,7 +761,10 @@ private fun PhoneSetup2ESimDocumentIcon(modifier: Modifier = Modifier) {
         drawPath(
             path = docPath,
             color = White,
-            style = Stroke(width = stroke, join = StrokeJoin.Round)
+            style = Stroke(
+                width = stroke,
+                join = StrokeJoin.Round
+            )
         )
 
         drawLine(
