@@ -14,8 +14,6 @@ import androidx.compose.material.icons.outlined.AdminPanelSettings
 import androidx.compose.material.icons.outlined.CloudQueue
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material.icons.outlined.GppGood
-import androidx.compose.material.icons.outlined.PhoneAndroid
 import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,7 +22,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -46,8 +43,8 @@ import com.vishingshield.ai.ui.theme.TextSizes
 /*
  ============================================================
  صفحة Privacy and security:
-   - كارت ملخص بيعكس الحالة الحقيقية (Offline mode شغال = البيانات على الموبايل).
-   - "Your data": صف بيفتح Offline mode، وصف بيفتح Permissions، وصف معلومة (Stored on this device).
+   - كارت ملخص: التحليل بيتم على الـ Backend والـ AI Service.
+   - "Your data": صف بيفتح Permissions، وصف معلومة (Stored on this device).
    - "Legal": Privacy policy بتفتح رابط في المتصفح (بتظهر بس لو الرابط اتحط في strings_privacy.xml).
    - زرار Delete my data (أحمر) بنافذة تأكيد، بيمسح بيانات المستخدم من الموبايل.
  الصفحة stateless: الحالة جاية من بره والأحداث بتروح لبره.
@@ -55,9 +52,8 @@ import com.vishingshield.ai.ui.theme.TextSizes
  */
 @Composable
 fun PrivacyScreen(
-    isOfflineMode: Boolean,
     onBack: () -> Unit = {},
-    onOpenPage: (SettingsPage) -> Unit = {},   // Offline mode و Permissions بيفتحوا صفحاتهم
+    onOpenPage: (SettingsPage) -> Unit = {},   // Permissions بتفتح صفحتها
     onDeleteData: () -> Unit = {}
 ) {
     val uriHandler = LocalUriHandler.current
@@ -84,37 +80,17 @@ fun PrivacyScreen(
                 .padding(bottom = Dimens.SectionGap),
             verticalArrangement = Arrangement.spacedBy(Dimens.CardInnerGap)
         ) {
-            // القفل مش خطر، فالكارت رمادي مش أحمر (زي صفحة Offline mode)
-            if (isOfflineMode) {
-                SummaryCard(
-                    icon = Icons.Outlined.GppGood,
-                    accent = AppColors.Teal,
-                    background = AppColors.ProtectedCard,
-                    title = stringResource(R.string.privacy_hero_on),
-                    subtitle = stringResource(R.string.privacy_hero_on_sub)
-                )
-            } else {
-                SummaryCard(
-                    icon = Icons.Outlined.CloudQueue,
-                    accent = AppColors.TextSecondary,
-                    background = Color.White.copy(alpha = 0.06f),
-                    title = stringResource(R.string.privacy_hero_off),
-                    subtitle = stringResource(R.string.privacy_hero_off_sub)
-                )
-            }
+            SummaryCard(
+                icon = Icons.Outlined.CloudQueue,
+                accent = AppColors.Teal,
+                background = AppColors.ProtectedCard,
+                title = stringResource(R.string.privacy_hero_on),
+                subtitle = stringResource(R.string.privacy_hero_on_sub)
+            )
 
             SettingsGroup(
                 title = stringResource(R.string.privacy_group_data),
                 items = listOf(
-                    SettingsItem.Link(
-                        icon = Icons.Outlined.PhoneAndroid,
-                        title = stringResource(R.string.privacy_analysis),
-                        description = stringResource(R.string.privacy_analysis_desc),
-                        value = stringResource(
-                            if (isOfflineMode) R.string.settings_value_on else R.string.settings_value_off
-                        ),
-                        onClick = { onOpenPage(SettingsPage.OfflineMode) }
-                    ),
                     SettingsItem.Link(
                         icon = Icons.Outlined.AdminPanelSettings,
                         title = stringResource(R.string.settings_permissions),
@@ -180,11 +156,5 @@ fun PrivacyScreen(
 @Preview(showBackground = true, widthDp = 412, heightDp = 917)
 @Composable
 private fun PrivacyOnPreview() {
-    PrivacyScreen(isOfflineMode = true)
-}
-
-@Preview(showBackground = true, widthDp = 412, heightDp = 917)
-@Composable
-private fun PrivacyOffPreview() {
-    PrivacyScreen(isOfflineMode = false)
+    PrivacyScreen()
 }

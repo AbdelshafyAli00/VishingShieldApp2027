@@ -23,7 +23,6 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Palette
-import androidx.compose.material.icons.outlined.WifiOff
 import androidx.compose.material.icons.outlined.Security
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -64,7 +63,6 @@ import androidx.compose.runtime.setValue
 @Composable
 fun SettingsScreen(
     isCallProtectionOn: Boolean = true,        // نفس حالة كارت Protected في Home
-    isOfflineMode: Boolean = true,
     profile: UserProfile = sampleProfile,      // بيانات الكارت اللي فوق
     onOpenPage: (SettingsPage) -> Unit = {},   // الصفوف اللي ليها صفحة بتفتحها من هنا
     onProfileClick: () -> Unit = {},           // الكارت اللي فوق بيفتح صفحة البروفايل
@@ -94,14 +92,6 @@ fun SettingsScreen(
                             if (isCallProtectionOn) R.string.settings_value_on else R.string.settings_value_off
                         ),
                         onClick = { onOpenPage(SettingsPage.CallProtection) }
-                    ),
-                    SettingsItem.Link(
-                        icon = Icons.Outlined.WifiOff,
-                        title = stringResource(R.string.settings_offline_mode),
-                        value = stringResource(
-                            if (isOfflineMode) R.string.settings_value_on else R.string.settings_value_off
-                        ),
-                        onClick = { onOpenPage(SettingsPage.OfflineMode) }
                     ),
                     SettingsItem.Link(
                         icon = Icons.Outlined.AdminPanelSettings,

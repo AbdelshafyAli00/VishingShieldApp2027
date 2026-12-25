@@ -21,7 +21,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Call
-import androidx.compose.material.icons.filled.WifiOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -63,7 +62,6 @@ import com.vishingshield.ai.ui.components.TurnOffProtectionDialog
 fun HomeScreen(
     calls: List<CallRecord> = sampleCalls,
     isProtected: Boolean = true,  // حالة الحماية (هنربطها بحالة حقيقية بعدين)
-    isOfflineMode: Boolean = true,   // حالة Offline mode (من Settings)
     onViewAll: () -> Unit = {},   // بتتنادى لما تدوسي View All (MainActivity بتفتح بيها تاب Calls)
     onProfileClick: () -> Unit = {},   // أيقونة البروفايل فوق
     onProtectionClick: () -> Unit = {},   // بتتنادى لما تدوسي كارت الحماية
@@ -104,7 +102,7 @@ fun HomeScreen(
             )
         }
         item { Spacer(Modifier.height(4.dp)) }
-        item { FeaturesCard(isProtected = isProtected, isOfflineMode = isOfflineMode) }
+        item { FeaturesCard(isProtected = isProtected) }
         item { RecentActivityTitle(onViewAll = onViewAll) }
 
         // نعرض آخر 4 مكالمات بس في الصفحة الرئيسية، والباقي من "View All"
@@ -249,15 +247,7 @@ fun ProtectionShield(
 }
 
 @Composable
-fun FeaturesCard(isProtected: Boolean = true, isOfflineMode: Boolean = true) {
-    // لو الحماية مقفولة مفيش تحليل بيحصل أصلاً، فالكارتين لازم يبينوا كده
-    val offlineStatusRes = when {
-        !isOfflineMode -> R.string.feature_offline_status_off   // المفتاح مقفول من Settings
-        !isProtected -> R.string.feature_paused                 // المفتاح شغال بس الحماية مقفولة
-        else -> R.string.feature_offline_status
-    }
-    val offlineIsOn = isOfflineMode && isProtected
-
+fun FeaturesCard(isProtected: Boolean = true) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -273,13 +263,6 @@ fun FeaturesCard(isProtected: Boolean = true, isOfflineMode: Boolean = true) {
             ),
             // أخضر لو شغال، ورمادي لو مقفول
             statusColor = if (isProtected) AppColors.Teal else AppColors.TextSecondary
-        )
-
-        FeatureRow(
-            icon = Icons.Default.WifiOff,
-            title = stringResource(R.string.feature_offline_mode),
-            statusText = stringResource(offlineStatusRes),
-            statusColor = if (offlineIsOn) AppColors.Teal else AppColors.TextSecondary
         )
     }
 }

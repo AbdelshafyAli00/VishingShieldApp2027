@@ -1,21 +1,14 @@
 <resources>
-    <!-- صفحة Privacy and security (عنوانها settings_privacy_security الموجود) -->
-    <string name="privacy_hero_on">Your data stays on this device</string>
-    <string name="privacy_hero_on_sub">Calls are analyzed on your phone</string>
-    <string name="privacy_hero_off">Analysis may use servers</string>
-    <string name="privacy_hero_off_sub">Enable Offline mode for local analysis</string>
-
+    <!--  صفحة Privacy and security (عنوانها settings_privacy_security الموجود)  -->
+    <string name="privacy_hero_on">Your recordings are analyzed online</string>
+    <string name="privacy_hero_on_sub">The data needed for analysis is sent to our server and AI service</string>
     <string name="privacy_group_data">Your data</string>
-    <string name="privacy_analysis">Analysis on device</string>
-    <string name="privacy_analysis_desc">Offline mode</string>
     <string name="privacy_permissions_desc">Choose what the app can access</string>
     <string name="privacy_stored">Stored on this device</string>
     <string name="privacy_stored_desc">Profile, blocked numbers and settings</string>
-
     <string name="privacy_group_legal">Legal</string>
     <string name="privacy_policy">Privacy policy</string>
-    <string name="privacy_policy_desc">How your data is handled</string>
-
+    <string name="privacy_policy_desc">What we send, store and delete</string>
     <string name="privacy_policy_url" translatable="false">https://example.com/privacy</string>
     <string name="privacy_delete">Delete my data</string>
     <string name="privacy_delete_hint">Removes your profile, blocked numbers, analysis history and settings from this phone.</string>

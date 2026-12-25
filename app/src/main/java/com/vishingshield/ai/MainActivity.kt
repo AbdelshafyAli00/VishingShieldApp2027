@@ -57,7 +57,6 @@ import com.vishingshield.ai.ui.screens.settings.SettingsScreen
 import com.vishingshield.ai.ui.theme.AppColors
 import com.vishingshield.ai.ui.theme.VishingShieldApp2027Theme
 import com.vishingshield.ai.ui.screens.callprotection.CallProtectionScreen
-import com.vishingshield.ai.ui.screens.offlinemode.OfflineModeScreen
 import com.vishingshield.ai.ui.screens.permissions.PermissionsScreen
 import com.vishingshield.ai.ui.screens.privacy.PrivacyScreen
 import com.vishingshield.ai.ui.screens.settings.SettingsPage
@@ -69,7 +68,6 @@ import com.vishingshield.ai.ui.screens.recording.AnalyzingScreen
 import com.vishingshield.ai.ui.screens.recording.ResultScreen
 import com.vishingshield.ai.ui.screens.recording.HistoryScreen
 import com.vishingshield.ai.ui.screens.recording.RecordingFile
-import com.vishingshield.ai.ui.screens.recording.DEMO_SCORE
 import com.vishingshield.ai.data.AnalysisHistoryStore
 import com.vishingshield.ai.data.AnalysisRecord
 import androidx.compose.runtime.remember
@@ -137,7 +135,7 @@ private fun MainScreen(
     // وصفحة جديدة بتتضاف في SettingsPage وفي when تحت.
     var settingsPage by rememberSaveable { mutableStateOf<SettingsPage?>(null) }
 
-    // الصفحة اللي فتحتنا (مثلاً Privacy بتفتح Offline mode): Back بيرجّع لها بدل Settings.
+    // الصفحة اللي فتحتنا (مثلاً Privacy بتفتح Permissions): Back بيرجّع لها بدل Settings.
     // null = جينا من Settings نفسها.
     var settingsOrigin by rememberSaveable { mutableStateOf<SettingsPage?>(null) }
     val closeSettingsPage = {
@@ -156,6 +154,7 @@ private fun MainScreen(
     val analyses by historyStore.records.collectAsStateWithLifecycle(initialValue = emptyList())
     val scope = rememberCoroutineScope()
     var openedAnalysisId by rememberSaveable { mutableStateOf<String?>(null) }
+    var latestAnalysisId by rememberSaveable { mutableStateOf<String?>(null) }
 
     val closeRecordingPage: () -> Unit = {
         when (recordingPage) {
@@ -255,16 +254,10 @@ private fun MainScreen(
                         onTurnOff = { viewModel.setProtection(false) },
                         onDetectionChange = viewModel::updateDetection
                     )
-                    SettingsPage.OfflineMode -> OfflineModeScreen(
-                        isOfflineMode = uiState.isOfflineMode,
-                        onBack = closeSettingsPage,
-                        onOfflineModeChange = viewModel::setOfflineMode
-                    )
                     SettingsPage.Permissions -> PermissionsScreen(
                         onBack = closeSettingsPage
                     )
                     SettingsPage.Privacy -> PrivacyScreen(
-                        isOfflineMode = uiState.isOfflineMode,
                         onBack = closeSettingsPage,
                         onOpenPage = {
                             settingsOrigin = SettingsPage.Privacy
@@ -296,39 +289,47 @@ private fun MainScreen(
                         uri = recordingUri.orEmpty(),
                         onBack = closeRecordingPage,
                         onViewResult = { recordingPage = RecordingPage.Result },
-                        onFinished = { file ->
+                        onFinished = { file, response ->
+                            val id = java.util.UUID.randomUUID().toString()
+                            openedAnalysisId = null
+                            latestAnalysisId = id
                             scope.launch {
                                 historyStore.add(
                                     AnalysisRecord(
+                                        id = id,
                                         uri = recordingUri.orEmpty(),
                                         name = file.name,
                                         durationMs = file.durationMs,
                                         sizeBytes = file.sizeBytes,
-                                        score = DEMO_SCORE,
-                                        patterns = if (DEMO_SCORE >= 40) 3 else 0
+                                        score = response.score,
+                                        patterns = response.findings.size,
+                                        response = response
                                     )
                                 )
                             }
                         }
                     )
-                    RecordingPage.Result -> ResultScreen(
-                        uri = recordingUri.orEmpty(),
-                        onBack = closeRecordingPage,
-                        onDone = {
-                            recordingPage = null
-                            recordingUri = null
-                        },
-                        onAnalyzeAnother = {
-                            recordingUri = null
-                            recordingPage = RecordingPage.Upload
-                        }
-                    )
+                    RecordingPage.Result -> analyses.firstOrNull { it.id == latestAnalysisId }?.let { latest ->
+                        ResultScreen(
+                            response = latest.response,
+                            uri = recordingUri.orEmpty(),
+                            onBack = closeRecordingPage,
+                            onDone = {
+                                recordingPage = null
+                                recordingUri = null
+                            },
+                            onAnalyzeAnother = {
+                                recordingUri = null
+                                recordingPage = RecordingPage.Upload
+                            }
+                        )
+                    } ?: Unit
                     RecordingPage.History -> {
                         val opened = analyses.firstOrNull { it.id == openedAnalysisId }
                         if (opened != null) {
                             ResultScreen(
                                 uri = opened.uri,
-                                score = opened.score,
+                                response = opened.response,
                                 savedFile = RecordingFile(opened.name, opened.sizeBytes, opened.durationMs),
                                 onBack = { openedAnalysisId = null },
                                 onDone = { openedAnalysisId = null },
@@ -392,7 +393,6 @@ private fun MainScreen(
                                 0 -> HomeScreen(
                                     calls = uiState.calls,
                                     isProtected = uiState.isProtected,
-                                    isOfflineMode = uiState.isOfflineMode,
                                     analysisCount = analyses.size,
                                     onViewAll = { selectedTab = 1 },   // View All يفتح Calls
                                     onProfileClick = { showProfile = true },
@@ -415,7 +415,6 @@ private fun MainScreen(
                                 )
                                 3 -> SettingsScreen(
                                     isCallProtectionOn = uiState.isProtected,
-                                    isOfflineMode = uiState.isOfflineMode,
                                     onOpenPage = {
                                         settingsOrigin = null
                                         settingsPage = it

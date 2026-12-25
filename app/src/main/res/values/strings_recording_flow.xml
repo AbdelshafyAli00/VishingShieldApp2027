@@ -1,4 +1,3 @@
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="recording_screen_title">Analyze a recording</string>
     <string name="recording_choose_title">Choose a recording</string>
@@ -10,31 +9,31 @@
     <string name="recording_play">Play</string>
     <string name="recording_pause">Pause</string>
     <string name="recording_play_error">This file can\'t be played</string>
-    <string name="recording_privacy">Analyzed on your device, never shared</string>
+    <string name="recording_privacy">Sent to our server and AI service for analysis</string>
     <string name="recording_start">Start analysis</string>
-
     <string name="analysis_title">Analyzing</string>
     <string name="analysis_complete">Analysis complete</string>
-    <string name="analysis_status_transcribing">Transcribing speech…</string>
-    <string name="analysis_status_detecting">Detecting scam patterns…</string>
+    <string name="analysis_status_transcribing">Uploading recording…</string>
+    <string name="analysis_status_detecting">Waiting for the analysis result…</string>
     <string name="analysis_status_reporting">Preparing results…</string>
-    <string name="analysis_step_transcribe">Transcribe</string>
-    <string name="analysis_step_detect">Detect</string>
+    <string name="analysis_step_transcribe">Upload</string>
+    <string name="analysis_step_detect">Analyze</string>
     <string name="analysis_step_report">Report</string>
     <string name="analysis_live_transcript">Live transcript</string>
     <string name="analysis_transcript">Transcript</string>
     <string name="analysis_patterns_found">Patterns found: %1$d</string>
-    <string name="analysis_demo_note">Demo: this transcript is sample data, not your recording</string>
     <string name="analysis_tag_impersonation">Impersonation</string>
     <string name="analysis_tag_pressure">Pressure</string>
     <string name="analysis_tag_code">Code request</string>
     <string name="analysis_cancel">Cancel analysis</string>
     <string name="analysis_view_result">View result</string>
-
-    <string name="analysis_demo_line_1">أهلاً يا فندم، أنا كريم من قسم الأمان في البنك.</string>
-    <string name="analysis_demo_line_2">لاحظنا عملية مشبوهة على حسابك.</string>
-    <string name="analysis_demo_line_3">عشان نوقفها لازم تتصرف حالاً.</string>
-    <string name="analysis_demo_line_4">بعتلك كود على الموبايل، قولهولي عشان ألغي التحويل.</string>
-
     <string name="recording_result_title">Analysis results</string>
+    <string name="analysis_online">Internet connected</string>
+    <string name="analysis_offline">No internet connection</string>
+    <string name="analysis_failed">Analysis stopped. Check your connection and try again.</string>
+    <string name="analysis_retry">Try again</string>
+    <string name="analysis_timeout">The server took too long to respond. Try again.</string>
+    <string name="analysis_server_error">Something went wrong on our side. Try again later.</string>
+    <string name="analysis_tag_other">Suspicious phrase</string>
+    <string name="analysis_stopped">Analysis stopped</string>
 </resources>

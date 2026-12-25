@@ -33,8 +33,6 @@ interface MessagesRepository {
 interface ProtectionRepository {
     val isProtected: Flow<Boolean>
     suspend fun setProtected(value: Boolean)
-    val isOfflineMode: Flow<Boolean>
-    suspend fun setOfflineMode(value: Boolean)
 }
 
 // النسخة التجريبية: بتحفظ قرارات المستخدم في الذاكرة بس، وبنفس منطق نسخة الموبايل (UserChoices)
@@ -67,9 +65,4 @@ class FakeProtectionRepository(initial: Boolean = true) : ProtectionRepository {
         state.value = value
     }
 
-    private val offlineState = MutableStateFlow(true)
-    override val isOfflineMode: Flow<Boolean> = offlineState
-    override suspend fun setOfflineMode(value: Boolean) {
-        offlineState.value = value
-    }
 }

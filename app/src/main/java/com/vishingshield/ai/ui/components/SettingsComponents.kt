@@ -24,7 +24,6 @@ import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Palette
-import androidx.compose.material.icons.outlined.WifiOff
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Switch
@@ -447,7 +446,6 @@ private fun SettingsGroupPreview() {
             title = "Protection",
             items = listOf(
                 SettingsItem.Link(Icons.Outlined.GppGood, "Call protection", value = "On"),
-                SettingsItem.Toggle(Icons.Outlined.WifiOff, "Offline mode", checked = true, onCheckedChange = {}),
                 SettingsItem.Link(Icons.Outlined.Lock, "Privacy and security")
             )
         )

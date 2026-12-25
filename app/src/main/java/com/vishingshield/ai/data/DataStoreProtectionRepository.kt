@@ -28,7 +28,6 @@ class DataStoreProtectionRepository(context: Context) : ProtectionRepository {
 
     private object Keys {
         val IS_PROTECTED = booleanPreferencesKey("is_protected")
-        val IS_OFFLINE_MODE = booleanPreferencesKey("is_offline_mode")
     }
 
     // لو حصل خطأ في قراءة الملف، نرجع للقيم الافتراضية بدل ما التطبيق يقفل
@@ -42,9 +41,5 @@ class DataStoreProtectionRepository(context: Context) : ProtectionRepository {
         dataStore.edit { it[Keys.IS_PROTECTED] = value }
     }
 
-    override val isOfflineMode: Flow<Boolean> = safeData.map { it[Keys.IS_OFFLINE_MODE] ?: true }
 
-    override suspend fun setOfflineMode(value: Boolean) {
-        dataStore.edit { it[Keys.IS_OFFLINE_MODE] = value }
-    }
 }

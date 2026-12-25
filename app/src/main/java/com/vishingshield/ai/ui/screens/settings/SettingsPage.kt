@@ -10,7 +10,7 @@ package com.vishingshield.ai.ui.screens.settings
  */
 enum class SettingsPage {
     CallProtection,
-    OfflineMode,
+
     Permissions,
     Privacy,
     About,

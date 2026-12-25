@@ -24,6 +24,7 @@ data class AnalysisRecord(
     val sizeBytes: Long,
     val score: Int,
     val patterns: Int,
+    val response: AnalysisResponse = AnalysisResponse(score),
     val timestamp: Long = System.currentTimeMillis()
 )
 
@@ -64,6 +65,7 @@ class AnalysisHistoryStore(context: Context) {
                     .put("sizeBytes", it.sizeBytes)
                     .put("score", it.score)
                     .put("patterns", it.patterns)
+                    .put("response", it.response.toJson())
                     .put("timestamp", it.timestamp)
             )
         }
@@ -84,6 +86,8 @@ class AnalysisHistoryStore(context: Context) {
                     sizeBytes = o.getLong("sizeBytes"),
                     score = o.getInt("score"),
                     patterns = o.getInt("patterns"),
+                    response = o.optJSONObject("response")?.let(AnalysisResponse::fromJson)
+                        ?: AnalysisResponse(o.getInt("score"), isDemo = true),
                     timestamp = o.getLong("timestamp")
                 )
             }.sortedByDescending { it.timestamp }

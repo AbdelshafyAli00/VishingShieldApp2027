@@ -41,15 +41,15 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.vishingshield.ai.R
+import com.vishingshield.ai.data.AnalysisResponse
+import com.vishingshield.ai.data.Finding
+import com.vishingshield.ai.data.FindingType
 import com.vishingshield.ai.ui.components.DetailHeader
 import com.vishingshield.ai.ui.theme.AppColors
 import com.vishingshield.ai.ui.theme.Dimens
 import com.vishingshield.ai.ui.theme.TextSizes
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-
-// رقم الخطر التجريبي. غيريه لـ 12 عشان تشوفي شكل Low risk، أو 55 لـ Medium
-internal const val DEMO_SCORE = 82
 
 // عند 40 يبقى Medium، وعند 70 يبقى High
 private enum class RiskLevel(val titleRes: Int, val summaryRes: Int, val color: Color) {
@@ -64,29 +64,17 @@ private fun riskLevelFor(score: Int): RiskLevel = when {
     else -> RiskLevel.Low
 }
 
-// at = مكان الجملة في التسجيل (من 0 لـ 1)
-private data class Finding(
-    val icon: ImageVector,
-    val titleRes: Int,
-    val quoteRes: Int,
-    val whyRes: Int,
-    val at: Float
-)
-
-// داتا المحاكاة. لما نربط الباك اند، ده اللي هيتبدل
-private val demoFindings = listOf(
-    Finding(Icons.Default.AccountBalance, R.string.analysis_tag_impersonation,
-        R.string.result_impersonation_quote, R.string.result_impersonation_why, 0.06f),
-    Finding(Icons.Default.AccessTime, R.string.analysis_tag_pressure,
-        R.string.result_pressure_quote, R.string.result_pressure_why, 0.39f),
-    Finding(Icons.Default.VpnKey, R.string.analysis_tag_code,
-        R.string.result_code_quote, R.string.result_code_why, 0.63f)
-)
+private val FindingType.icon: ImageVector
+    get() = when (this) {
+        FindingType.Impersonation -> Icons.Default.AccountBalance
+        FindingType.Pressure -> Icons.Default.AccessTime
+        else -> Icons.Default.VpnKey
+    }
 
 @Composable
 fun ResultScreen(
     uri: String,
-    score: Int = DEMO_SCORE,
+    response: AnalysisResponse,
     savedFile: RecordingFile? = null,   // بيانات التحليل المحفوظ، لو فاتحينه من History
     onBack: () -> Unit,
     onDone: () -> Unit,
@@ -129,8 +117,9 @@ fun ResultScreen(
         }
     }
 
+    val score = response.score
     val level = riskLevelFor(score)
-    val findings = if (level == RiskLevel.Low) emptyList() else demoFindings
+    val findings = response.findings
 
     Column(
         modifier = Modifier
@@ -173,6 +162,8 @@ fun ResultScreen(
                         )
                     }
                 }
+            }
+            if (level != RiskLevel.Low) {
                 SectionLabel(R.string.result_do_now)
                 ResultCard {
                     Advice(1, R.string.result_do_1)
@@ -196,12 +187,6 @@ fun ResultScreen(
                 )
             }
 
-            Text(
-                stringResource(R.string.result_demo_note),
-                color = AppColors.TextSecondary,
-                fontSize = TextSizes.Caption,
-                modifier = Modifier.padding(vertical = 16.dp)
-            )
         }
 
         Column(
@@ -360,13 +345,13 @@ private fun FindingRow(
                 .background(AppColors.DangerCard),
             contentAlignment = Alignment.Center
         ) {
-            Icon(finding.icon, contentDescription = null, tint = AppColors.DangerText)
+            Icon(finding.type.icon, contentDescription = null, tint = AppColors.DangerText)
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    stringResource(finding.titleRes),
+                    stringResource(finding.type.titleRes),
                     color = AppColors.TextPrimary,
                     fontSize = TextSizes.Empty,
                     fontWeight = FontWeight.SemiBold,
@@ -399,7 +384,7 @@ private fun FindingRow(
             }
             Spacer(Modifier.height(4.dp))
             Text(
-                stringResource(finding.quoteRes),
+                finding.quote,
                 color = AppColors.TextPrimary,
                 style = TextStyle(textDirection = TextDirection.Rtl),
                 fontSize = TextSizes.Body,
@@ -412,7 +397,7 @@ private fun FindingRow(
             )
             Spacer(Modifier.height(4.dp))
             Text(
-                stringResource(finding.whyRes),
+                finding.reason,
                 color = AppColors.TextSecondary,
                 fontSize = TextSizes.Caption
             )

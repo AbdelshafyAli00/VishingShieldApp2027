@@ -19,7 +19,7 @@ import org.junit.Rule
 import org.junit.Test
 
 /*
- اختبارات الـ ViewModel: التحميل الأول، وتشغيل/قفل الحماية، ومفتاح Offline mode.
+ اختبارات الـ ViewModel: التحميل الأول، تشغيل/قفل الحماية.
  بنستخدم داتا ثابتة بدل الـ sample data عشان النتيجة تبقى معروفة.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -67,7 +67,6 @@ class MainViewModelTest {
         assertEquals(testCalls, state.calls)
         assertEquals(testMessages, state.messages)
         assertTrue(state.isProtected)
-        assertTrue(state.isOfflineMode)
     }
 
     @Test
@@ -85,32 +84,5 @@ class MainViewModelTest {
         assertTrue(viewModel.uiState.value.isProtected)
     }
 
-    @Test
-    fun setOfflineMode_updatesState() = runTest {
-        val viewModel = createViewModel()
-        startCollecting(viewModel)
-        advanceUntilIdle()
 
-        viewModel.setOfflineMode(false)
-        advanceUntilIdle()
-        assertFalse(viewModel.uiState.value.isOfflineMode)
-
-        viewModel.setOfflineMode(true)
-        advanceUntilIdle()
-        assertTrue(viewModel.uiState.value.isOfflineMode)
-    }
-
-    @Test
-    fun protectionAndOfflineMode_areIndependent() = runTest {
-        val viewModel = createViewModel()
-        startCollecting(viewModel)
-        advanceUntilIdle()
-
-        viewModel.toggleProtection()
-        advanceUntilIdle()
-
-        // قفل الحماية ما يغيّرش حالة Offline mode
-        assertFalse(viewModel.uiState.value.isProtected)
-        assertTrue(viewModel.uiState.value.isOfflineMode)
-    }
 }

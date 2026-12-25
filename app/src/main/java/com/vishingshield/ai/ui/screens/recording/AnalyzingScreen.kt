@@ -1,6 +1,12 @@
 package com.vishingshield.ai.ui.screens.recording
 
+import android.app.Activity
 import android.net.Uri
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.vishingshield.ai.data.AnalysisError
+import com.vishingshield.ai.data.AnalysisResponse
+import com.vishingshield.ai.data.FindingType
+import com.vishingshield.ai.data.TranscriptSegment
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -35,55 +41,53 @@ import com.vishingshield.ai.ui.theme.AppColors
 import com.vishingshield.ai.ui.theme.Dimens
 import com.vishingshield.ai.ui.theme.TextSizes
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
-// سطر في النص التجريبي. at = مكانه في التسجيل (من 0 لـ 1)، و tagRes = null لو مش مشبوه
-private data class DemoLine(val at: Float, val textRes: Int, val tagRes: Int?)
-
-// داتا المحاكاة. لما نوصل التحليل الحقيقي، ده اللي هيتبدل
-private val demoLines = listOf(
-    DemoLine(0.06f, R.string.analysis_demo_line_1, R.string.analysis_tag_impersonation),
-    DemoLine(0.23f, R.string.analysis_demo_line_2, null),
-    DemoLine(0.39f, R.string.analysis_demo_line_3, R.string.analysis_tag_pressure),
-    DemoLine(0.63f, R.string.analysis_demo_line_4, R.string.analysis_tag_code)
-)
-
-private const val SIMULATION_STEP_MS = 100L   // 100 خطوة = حوالي 10 ثواني
+internal val FindingType.titleRes: Int
+    get() = when (this) {
+        FindingType.Impersonation -> R.string.analysis_tag_impersonation
+        FindingType.Pressure -> R.string.analysis_tag_pressure
+        FindingType.CodeRequest -> R.string.analysis_tag_code
+        FindingType.Other -> R.string.analysis_tag_other
+    }
 
 @Composable
 fun AnalyzingScreen(
     uri: String,
     onBack: () -> Unit,
     onViewResult: () -> Unit,
-    onFinished: (RecordingFile) -> Unit
+    onFinished: (RecordingFile, AnalysisResponse) -> Unit
 ) {
     val context = LocalContext.current
     val file by produceState(initialValue = RecordingFile(), uri) {
         value = withContext(Dispatchers.IO) { readRecordingFile(context, Uri.parse(uri)) }
     }
 
-    var percent by rememberSaveable { mutableIntStateOf(0) }
-    LaunchedEffect(Unit) {
-        while (percent < 100) {
-            delay(SIMULATION_STEP_MS)
-            percent++
+    val analysis: AnalysisViewModel = viewModel()
+    val state by analysis.state.collectAsState()
+    LaunchedEffect(uri) { analysis.start(uri) }
+    // الخروج من الشاشة (مش لف الموبايل) بيلغي التحليل
+    DisposableEffect(uri) {
+        onDispose {
+            if ((context as? Activity)?.isChangingConfigurations != true) analysis.reset()
         }
     }
+    val percent = state.percent
+    val error = state.error
 
     val progress = percent / 100f
-    val done = percent >= 100
+    val done = state.done
 
     // أول ما التحليل يخلص نبلغ مرة واحدة بس، عشان يتحفظ في History
     var saved by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(done, file) {
         if (done && !saved && file.name.isNotEmpty()) {
             saved = true
-            onFinished(file)
+            onFinished(file, checkNotNull(state.response))
         }
     }
-    val visibleLines = demoLines.filter { done || it.at <= progress }
-    val patterns = visibleLines.count { it.tagRes != null }
+    val visibleLines = state.transcript
+    val patterns = visibleLines.count { it.type != null }
 
     Column(
         modifier = Modifier
@@ -104,13 +108,32 @@ fun AnalyzingScreen(
                 .padding(horizontal = Dimens.ScreenHorizontal),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            ProgressCard(file = file, percent = percent)
-            TranscriptCard(lines = visibleLines, patterns = patterns, done = done, durationMs = file.durationMs)
             Text(
-                stringResource(R.string.analysis_demo_note),
-                color = AppColors.TextSecondary,
+                stringResource(
+                    if (error == AnalysisError.NoConnection) R.string.analysis_offline
+                    else R.string.analysis_online
+                ),
+                color = if (error == AnalysisError.NoConnection) AppColors.DangerText else AppColors.Teal,
                 fontSize = TextSizes.Caption
             )
+            if (error != null) {
+                Text(
+                    stringResource(
+                        when (error) {
+                            AnalysisError.NoConnection -> R.string.analysis_failed
+                            AnalysisError.Timeout -> R.string.analysis_timeout
+                            AnalysisError.Server -> R.string.analysis_server_error
+                        }
+                    ),
+                    color = AppColors.TextPrimary,
+                    fontSize = TextSizes.Body
+                )
+                TextButton(onClick = { analysis.retry(uri) }) {
+                    Text(stringResource(R.string.analysis_retry), color = AppColors.Teal)
+                }
+            }
+            ProgressCard(file = file, percent = percent, lines = visibleLines, failed = error != null)
+            TranscriptCard(lines = visibleLines, patterns = patterns, done = done, durationMs = file.durationMs)
         }
 
         val buttonModifier = Modifier
@@ -153,12 +176,13 @@ fun AnalyzingScreen(
 }
 
 @Composable
-private fun ProgressCard(file: RecordingFile, percent: Int) {
+private fun ProgressCard(file: RecordingFile, percent: Int, lines: List<TranscriptSegment>, failed: Boolean) {
     val progress = percent / 100f
     val statusRes = when {
+        failed -> R.string.analysis_stopped   // التحليل وقف بسبب خطأ
         percent >= 100 -> R.string.analysis_complete
         percent >= 85 -> R.string.analysis_status_reporting
-        percent >= 40 -> R.string.analysis_status_detecting
+        percent >= 30 -> R.string.analysis_status_detecting
         else -> R.string.analysis_status_transcribing
     }
 
@@ -193,8 +217,8 @@ private fun ProgressCard(file: RecordingFile, percent: Int) {
                 .fillMaxWidth()
                 .height(56.dp),
             colorAt = { position ->
-                val suspicious = demoLines.any {
-                    it.tagRes != null && position >= it.at && position < it.at + 0.07f
+                val suspicious = lines.any {
+                    it.type != null && position >= it.at && position < it.at + 0.07f
                 }
                 when {
                     position >= progress -> AppColors.TextSecondary.copy(alpha = 0.2f)
@@ -245,17 +269,17 @@ private fun ProgressCard(file: RecordingFile, percent: Int) {
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Step(R.string.analysis_step_transcribe, percent, start = 0, end = 40)
-            Step(R.string.analysis_step_detect, percent, start = 40, end = 85)
-            Step(R.string.analysis_step_report, percent, start = 85, end = 100)
+            Step(R.string.analysis_step_transcribe, percent, start = 0, end = 30, failed = failed)
+            Step(R.string.analysis_step_detect, percent, start = 30, end = 85, failed = failed)
+            Step(R.string.analysis_step_report, percent, start = 85, end = 100, failed = failed)
         }
     }
 }
 
 @Composable
-private fun Step(labelRes: Int, percent: Int, start: Int, end: Int) {
+private fun Step(labelRes: Int, percent: Int, start: Int, end: Int, failed: Boolean) {
     val done = percent >= end
-    val active = !done && percent >= start
+    val active = !failed && !done && percent >= start
     Row(verticalAlignment = Alignment.CenterVertically) {
         when {
             done -> Box(
@@ -298,7 +322,7 @@ private fun Step(labelRes: Int, percent: Int, start: Int, end: Int) {
 }
 
 @Composable
-private fun TranscriptCard(lines: List<DemoLine>, patterns: Int, done: Boolean, durationMs: Long) {
+private fun TranscriptCard(lines: List<TranscriptSegment>, patterns: Int, done: Boolean, durationMs: Long) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -339,8 +363,8 @@ private fun TranscriptCard(lines: List<DemoLine>, patterns: Int, done: Boolean, 
 }
 
 @Composable
-private fun TranscriptLine(line: DemoLine, time: String) {
-    val suspicious = line.tagRes != null
+private fun TranscriptLine(line: TranscriptSegment, time: String) {
+    val suspicious = line.type != null
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -358,13 +382,13 @@ private fun TranscriptLine(line: DemoLine, time: String) {
         Column(Modifier.padding(horizontal = 10.dp, vertical = 9.dp)) {
             Text(time, color = AppColors.TextSecondary, fontSize = TextSizes.Caption)
             Text(
-                stringResource(line.textRes),
+                line.text,
                 color = AppColors.TextPrimary,
                 fontSize = TextSizes.Chip
             )
-            line.tagRes?.let {
+            line.type?.let {
                 Text(
-                    stringResource(it),
+                    stringResource(it.titleRes),
                     color = AppColors.DangerText,
                     fontSize = TextSizes.Caption,
                     fontWeight = FontWeight.SemiBold

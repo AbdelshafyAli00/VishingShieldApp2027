@@ -43,7 +43,6 @@ data class MainUiState(
     val calls: List<CallRecord> = emptyList(),
     val messages: List<MessageRecord> = emptyList(),
     val isProtected: Boolean = true,
-    val isOfflineMode: Boolean = true,
     val profile: UserProfile = emptyProfile,
     val detection: DetectionSettings = DetectionSettings()
 )
@@ -67,15 +66,13 @@ class MainViewModel(
         callsRepository.calls,
         messagesRepository.messages,
         protectionRepository.isProtected,
-        protectionRepository.isOfflineMode,
         profileAndDetection
-    ) { calls, messages, isProtected, isOfflineMode, (profile, detection) ->
+    ) { calls, messages, isProtected, (profile, detection) ->
         MainUiState(
             isLoading = false,
             calls = calls,
             messages = messages,
             isProtected = isProtected,
-            isOfflineMode = isOfflineMode,
             profile = profile,
             detection = detection
         )
@@ -131,7 +128,6 @@ class MainViewModel(
         }
     }
 
-    // بتحفظ حالة مفتاح Offline mode (صفحة Settings)
     // تشغيل / قفل الحماية صراحةً (صفحة Call protection). القفل بيتأكد منه المستخدم قبل ما نوصل هنا.
     fun setProtection(value: Boolean) {
         viewModelScope.launch {
@@ -153,17 +149,12 @@ class MainViewModel(
         }
     }
 
-    fun setOfflineMode(value: Boolean) {
-        viewModelScope.launch {
-            protectionRepository.setOfflineMode(value)
-        }
-    }
 }
 
 /*
  الـ ViewModel محتاجة Context عشان الحفظ الدائم (DataStore)،
  فبنستخدم Factory بتعملها وتدّيها النسخ اللي بتحفظ على الموبايل:
- الحماية وOffline mode، وقرارات المستخدم على المكالمات (حظر / "مش نصب").
+ الحماية، وقرارات المستخدم على المكالمات (حظر / "مش نصب").
  المكالمات نفسها والرسايل لسه تجريبية.
  */
 class MainViewModelFactory(private val context: Context) : ViewModelProvider.Factory {
