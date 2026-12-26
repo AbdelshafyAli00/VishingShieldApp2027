@@ -13,7 +13,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.vishingshield.ai.model.DayGroup
 import com.vishingshield.ai.ui.theme.AppColors
 import com.vishingshield.ai.ui.theme.Dimens
@@ -68,8 +67,7 @@ fun DayGroupHeader(group: DayGroup, modifier: Modifier = Modifier) {
         text = group.displayName().uppercase(),
         color = AppColors.TextSecondary,
         fontSize = TextSizes.SectionHeader,
-        fontWeight = FontWeight.SemiBold,
-        letterSpacing = 0.5.sp,
+        fontWeight = FontWeight.Medium,
         modifier = modifier
             .fillMaxWidth()
             .background(AppColors.Background)   // لازم خلفية وإلا الكروت تبان من ورا العنوان

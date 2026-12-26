@@ -51,6 +51,7 @@ import com.vishingshield.ai.model.UserProfile
 import com.vishingshield.ai.model.formatBirthDate
 import com.vishingshield.ai.ui.components.ProfileAvatar
 import com.vishingshield.ai.model.sampleProfile
+import com.vishingshield.ai.ui.components.GroupTitle
 import com.vishingshield.ai.ui.theme.AppColors
 import com.vishingshield.ai.ui.theme.Dimens
 import com.vishingshield.ai.ui.theme.TextSizes
@@ -283,13 +284,8 @@ private fun StatCard(value: Int, labelRes: Int, modifier: Modifier = Modifier) {
 // ------------------------------------------------------------
 @Composable
 private fun PersonalInfoSection(profile: UserProfile, onEdit: () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            text = stringResource(R.string.profile_personal_information),
-            color = AppColors.TextSecondary,
-            fontSize = TextSizes.Body,
-            modifier = Modifier.padding(start = 4.dp)
-        )
+    Column {
+        GroupTitle(stringResource(R.string.profile_personal_information))
         Column(
             modifier = Modifier
                 .fillMaxWidth()

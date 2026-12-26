@@ -1,12 +1,9 @@
 package com.vishingshield.ai.ui.screens.about
 
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Row
-import androidx.compose.material.icons.automirrored.outlined.OpenInNew
-import androidx.compose.material.icons.outlined.Checklist
-import androidx.compose.material.icons.outlined.Contacts
-import androidx.compose.material3.Icon
-import androidx.compose.ui.graphics.vector.ImageVector
+import android.widget.Toast
+import androidx.compose.material.icons.filled.Gavel
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Email
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -44,8 +41,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.vishingshield.ai.R
 import com.vishingshield.ai.ui.components.DetailHeader
+import com.vishingshield.ai.ui.components.SettingsGroup
+import com.vishingshield.ai.ui.components.SettingsItem
 import com.vishingshield.ai.ui.theme.AppColors
 import com.vishingshield.ai.ui.theme.Dimens
 import com.vishingshield.ai.ui.theme.TextSizes
@@ -73,8 +73,15 @@ fun AboutScreen(onBack: () -> Unit = {}) {
             .getOrNull().orEmpty()
     }
 
+    val policyUrl = stringResource(R.string.privacy_policy_url)
     val termsUrl = stringResource(R.string.terms_url)
     val supportEmail = stringResource(R.string.support_email)
+    val privacyTitle = stringResource(R.string.about_privacy)
+    val privacyDesc = stringResource(R.string.about_privacy_desc)
+    val termsTitle = stringResource(R.string.about_terms)
+    val termsDesc = stringResource(R.string.about_terms_desc)
+    val contactTitle = stringResource(R.string.about_contact)
+    val contactDesc = stringResource(R.string.about_contact_desc)
 
     Column(
         modifier = Modifier
@@ -99,7 +106,7 @@ fun AboutScreen(onBack: () -> Unit = {}) {
                         .fillMaxWidth()
                         .padding(horizontal = Dimens.ScreenHorizontal),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Image(
                         painter = painterResource(R.drawable.about_logo),
@@ -126,7 +133,8 @@ fun AboutScreen(onBack: () -> Unit = {}) {
                     Text(
                         text = stringResource(R.string.about_tagline),
                         color = AppColors.TextSecondary,
-                        fontSize = TextSizes.SectionTitle
+                        fontSize = TextSizes.Body,
+                        fontWeight = FontWeight.Medium
                     )
 
                     if (versionName.isNotBlank()) {
@@ -146,27 +154,51 @@ fun AboutScreen(onBack: () -> Unit = {}) {
                     Text(
                         text = stringResource(R.string.about_description),
                         color = AppColors.TextSecondary,
-                        fontSize = TextSizes.Body,
+                        fontSize = TextSizes.Caption,
+                        lineHeight = 18.sp,
                         textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(horizontal = 8.dp)
+                        modifier = Modifier.padding(horizontal = 16.dp)
                     )
 
-                    Text(
-                        text = stringResource(R.string.about_group_info),
-                        color = AppColors.TextSecondary,
-                        fontSize = TextSizes.SectionTitle,
-                        modifier = Modifier.fillMaxWidth().padding(top = 16.dp)
+                    // نفس مكون صفحة Help and support: كارت واحد والصفوف جواه بخطوط فاصلة
+                    SettingsGroup(
+                        title = stringResource(R.string.about_group_info),
+                        modifier = Modifier.padding(top = 14.dp),
+                        items = buildList {
+                            // الصف ظاهر دايماً. لحد ما رابط السياسة يتحط بنعرض رسالة
+                            add(SettingsItem.Link(
+                                icon = Icons.Filled.Lock,
+                                title = privacyTitle,
+                                description = privacyDesc,
+                                external = true,
+                                onClick = {
+                                    if (policyUrl.isNotBlank()) {
+                                        runCatching { uriHandler.openUri(policyUrl) }
+                                    } else {
+                                        Toast.makeText(context, R.string.about_privacy_soon, Toast.LENGTH_SHORT).show()
+                                    }
+                                }
+                            ))
+                            if (termsUrl.isNotBlank()) {
+                                add(SettingsItem.Link(
+                                    icon = Icons.Filled.Gavel,
+                                    title = termsTitle,
+                                    description = termsDesc,
+                                    external = true,
+                                    onClick = { runCatching { uriHandler.openUri(termsUrl) } }
+                                ))
+                            }
+                            if (supportEmail.isNotBlank()) {
+                                add(SettingsItem.Link(
+                                    icon = Icons.Filled.Email,
+                                    title = contactTitle,
+                                    description = contactDesc,
+                                    external = true,
+                                    onClick = { runCatching { uriHandler.openUri("mailto:$supportEmail") } }
+                                ))
+                            }
+                        }
                     )
-                    if (termsUrl.isNotBlank()) {
-                        AboutLink(Icons.Outlined.Checklist, R.string.about_terms, R.string.about_terms_desc) {
-                            runCatching { uriHandler.openUri(termsUrl) }
-                        }
-                    }
-                    if (supportEmail.isNotBlank()) {
-                        AboutLink(Icons.Outlined.Contacts, R.string.about_contact, R.string.about_contact_desc) {
-                            runCatching { uriHandler.openUri("mailto:$supportEmail") }
-                        }
-                    }
                 }
 
                 // الموجة وتحتها حقوق النشر (في آخر الصفحة، مش فوق أي حاجة)
@@ -196,27 +228,6 @@ fun AboutScreen(onBack: () -> Unit = {}) {
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun AboutLink(icon: ImageVector, titleRes: Int, descRes: Int, onClick: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.CardRadius))
-            .background(AppColors.Card)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp)
-    ) {
-        Icon(icon, contentDescription = null, tint = AppColors.Teal)
-        Column(modifier = Modifier.weight(1f)) {
-            Text(stringResource(titleRes), color = AppColors.TextPrimary, fontSize = TextSizes.Title, fontWeight = FontWeight.SemiBold)
-            Text(stringResource(descRes), color = AppColors.TextSecondary, fontSize = TextSizes.Caption)
-        }
-        Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null, tint = AppColors.TextSecondary)
     }
 }
 

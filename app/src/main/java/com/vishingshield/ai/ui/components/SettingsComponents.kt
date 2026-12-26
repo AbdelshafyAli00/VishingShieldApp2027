@@ -52,11 +52,11 @@ import androidx.compose.ui.draw.alpha
  ============================================================
  */
 
-// أبعاد خاصة بالصفوف دي بس
-private val RowMinHeight = 52.dp      // أقل ارتفاع للصف (مريح للضغط بالصباع)
-private val IconSlot = 28.dp          // خانة الأيقونة ثابتة العرض، عشان كل النصوص تبدأ من نفس النقطة
-private val IconGlyph = 24.dp         // حجم الأيقونة نفسها
-private val IconTextGap = 14.dp       // المسافة بين الأيقونة والنص
+// أبعاد الصفوف دي (وكروت About بتستخدمها كمان عشان تطلع بنفس الشكل)
+internal val RowMinHeight = 52.dp      // أقل ارتفاع للصف (مريح للضغط بالصباع)
+internal val IconSlot = 28.dp          // خانة الأيقونة ثابتة العرض، عشان كل النصوص تبدأ من نفس النقطة
+internal val IconGlyph = 24.dp         // حجم الأيقونة نفسها
+internal val IconTextGap = 14.dp       // المسافة بين الأيقونة والنص
 
 // بنوع الصف: Link = بيفتح صفحة (وممكن يعرض قيمة زي English)، Toggle = مفتاح تشغيل
 sealed interface SettingsItem {
@@ -110,6 +110,18 @@ sealed interface SettingsItem {
 // حالة الصلاحية: مسموحة / لسه / اتمنعت من النظام
 enum class PermissionStatus { Allowed, NotAllowed, Blocked }
 
+// العنوان الصغير اللي فوق الكروت: شكل واحد في كل الصفحات
+@Composable
+fun GroupTitle(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text = text,
+        color = AppColors.TextSecondary,
+        fontSize = TextSizes.SectionHeader,
+        fontWeight = FontWeight.Medium,
+        modifier = modifier.padding(start = 4.dp, bottom = 6.dp)
+    )
+}
+
 // مجموعة: عنوان صغير فوق + كارت واحد فيه الصفوف بخطوط فاصلة رفيعة
 @Composable
 fun SettingsGroup(
@@ -120,13 +132,7 @@ fun SettingsGroup(
     Column(modifier = modifier.fillMaxWidth()) {
         // العنوان اختياري: لو فاضي الكارت بيظهر من غير عنوان فوقه
         if (title.isNotBlank()) {
-            Text(
-                text = title,
-                color = AppColors.TextSecondary,
-                fontSize = TextSizes.SectionHeader,
-                fontWeight = FontWeight.Medium,
-                modifier = Modifier.padding(start = 4.dp, bottom = 6.dp)
-            )
+            GroupTitle(title)
         }
 
         Column(

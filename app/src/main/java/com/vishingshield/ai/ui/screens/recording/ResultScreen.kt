@@ -45,6 +45,7 @@ import com.vishingshield.ai.data.AnalysisResponse
 import com.vishingshield.ai.data.Finding
 import com.vishingshield.ai.data.FindingType
 import com.vishingshield.ai.ui.components.DetailHeader
+import com.vishingshield.ai.ui.components.GroupTitle
 import com.vishingshield.ai.ui.theme.AppColors
 import com.vishingshield.ai.ui.theme.Dimens
 import com.vishingshield.ai.ui.theme.TextSizes
@@ -236,13 +237,7 @@ private fun ResultCard(content: @Composable ColumnScope.() -> Unit) {
 
 @Composable
 private fun SectionLabel(textRes: Int) {
-    Text(
-        stringResource(textRes),
-        color = AppColors.TextSecondary,
-        fontSize = TextSizes.SectionHeader,
-        fontWeight = FontWeight.SemiBold,
-        modifier = Modifier.padding(top = 18.dp, bottom = 8.dp)
-    )
+    GroupTitle(stringResource(textRes), Modifier.padding(top = 18.dp))
 }
 
 @Composable
