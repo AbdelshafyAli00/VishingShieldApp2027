@@ -1,4 +1,5 @@
 package com.vishingshield.ai.data
+import com.vishingshield.ai.ui.theme.AppColors
 
 import java.io.IOException
 import java.net.SocketTimeoutException

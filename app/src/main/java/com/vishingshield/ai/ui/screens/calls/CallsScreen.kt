@@ -1,9 +1,5 @@
 package com.vishingshield.ai.ui.screens.calls
 
-import androidx.compose.ui.platform.LocalContext
-import com.vishingshield.ai.data.NumberLookupProvider
-import java.io.IOException
-import kotlinx.coroutines.delay
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -29,11 +25,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.vishingshield.ai.R
+import com.vishingshield.ai.data.NumberLookupProvider
 import com.vishingshield.ai.model.CallRecord
 import com.vishingshield.ai.model.Reputation
 import com.vishingshield.ai.model.group
@@ -47,6 +45,8 @@ import com.vishingshield.ai.ui.components.ProfileButton
 import com.vishingshield.ai.ui.components.ScreenContainer
 import com.vishingshield.ai.ui.theme.AppColors
 import com.vishingshield.ai.ui.theme.Dimens
+import kotlinx.coroutines.delay
+import java.io.IOException
 
 // ============================================================
 // 1) الفلاتر اللي فوق (All, Safe, Suspicious, Unknown)
@@ -188,8 +188,8 @@ private fun SearchField(
         shape = RoundedCornerShape(Dimens.CardRadius),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
         colors = TextFieldDefaults.colors(
-            focusedContainerColor = AppColors.Card,
-            unfocusedContainerColor = AppColors.Card,
+            focusedContainerColor = AppColors.InputBackground,
+            unfocusedContainerColor = AppColors.InputBackground,
             focusedTextColor = AppColors.TextPrimary,
             unfocusedTextColor = AppColors.TextPrimary,
             cursorColor = AppColors.Teal,

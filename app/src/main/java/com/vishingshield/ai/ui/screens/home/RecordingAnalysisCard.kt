@@ -21,7 +21,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -80,7 +79,7 @@ private fun RecordingRow(
             modifier = Modifier
                 .size(Dimens.LeadingIconSize)
                 .clip(RoundedCornerShape(Dimens.TileRadius))
-                .background(Color.White.copy(alpha = 0.12f)),
+                .background(AppColors.Overlay.copy(alpha = 0.12f)),
             contentAlignment = Alignment.Center
         ) {
             Icon(icon, contentDescription = null, tint = AppColors.Teal)

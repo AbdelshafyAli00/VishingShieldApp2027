@@ -149,7 +149,7 @@ fun SettingsGroup(
                             start = Dimens.CardPaddingHorizontal + IconSlot + IconTextGap
                         ),
                         thickness = 0.5.dp,
-                        color = AppColors.Background.copy(alpha = 0.6f)
+                        color = AppColors.Inset.copy(alpha = 0.6f)
                     )
                 }
                 when (item) {
@@ -428,7 +428,7 @@ private fun SettingsToggleRow(item: SettingsItem.Toggle) {
                 checkedTrackColor = AppColors.Teal,
                 checkedBorderColor = AppColors.Teal,
                 uncheckedThumbColor = AppColors.TextSecondary,
-                uncheckedTrackColor = AppColors.Background,
+                uncheckedTrackColor = AppColors.Inset,
                 uncheckedBorderColor = AppColors.TextSecondary.copy(alpha = 0.5f)
             )
         )

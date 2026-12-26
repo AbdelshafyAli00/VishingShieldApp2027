@@ -17,7 +17,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.vishingshield.ai.ui.theme.AppColors
@@ -59,7 +58,7 @@ fun <T> FilterChipRow(
                     .then(if (scrollable) Modifier else Modifier.weight(1f))
                     .height(Dimens.ChipHeight)
                     .clip(RoundedCornerShape(50))
-                    .background(if (isSelected) Color.White else AppColors.Card)
+                    .background(if (isSelected) AppColors.Overlay else AppColors.Card)
                     .clickable { onSelect(item) }
                     .padding(horizontal = if (scrollable) 16.dp else 4.dp),
                 contentAlignment = Alignment.Center

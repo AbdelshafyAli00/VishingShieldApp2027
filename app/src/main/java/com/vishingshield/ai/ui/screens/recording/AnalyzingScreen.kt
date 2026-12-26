@@ -212,6 +212,9 @@ private fun ProgressCard(file: RecordingFile, percent: Int, lines: List<Transcri
 
         Spacer(Modifier.height(14.dp))
 
+        val pendingColor = AppColors.TextSecondary.copy(alpha = 0.2f)
+        val dangerColor = AppColors.DangerText
+        val doneColor = AppColors.Teal
         Waveform(
             modifier = Modifier
                 .fillMaxWidth()
@@ -221,9 +224,9 @@ private fun ProgressCard(file: RecordingFile, percent: Int, lines: List<Transcri
                     it.type != null && position >= it.at && position < it.at + 0.07f
                 }
                 when {
-                    position >= progress -> AppColors.TextSecondary.copy(alpha = 0.2f)
-                    suspicious -> AppColors.DangerText
-                    else -> AppColors.Teal
+                    position >= progress -> pendingColor
+                    suspicious -> dangerColor
+                    else -> doneColor
                 }
             }
         )
@@ -252,7 +255,7 @@ private fun ProgressCard(file: RecordingFile, percent: Int, lines: List<Transcri
                 .fillMaxWidth()
                 .height(6.dp)
                 .clip(CircleShape)
-                .background(AppColors.Background)
+                .background(AppColors.Inset)
         ) {
             Box(
                 Modifier

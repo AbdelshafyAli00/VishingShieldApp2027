@@ -1,4 +1,5 @@
 package com.vishingshield.ai.model
+import com.vishingshield.ai.ui.theme.AppColors
 
 /*
  الحالة الفعلية للحماية: اختيار المستخدم (محفوظ في DataStore) + صلاحية Call Log.

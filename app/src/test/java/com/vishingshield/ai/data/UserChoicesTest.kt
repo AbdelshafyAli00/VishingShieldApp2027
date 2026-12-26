@@ -1,4 +1,5 @@
 package com.vishingshield.ai.data
+import com.vishingshield.ai.ui.theme.AppColors
 
 import com.vishingshield.ai.model.CallRecord
 import com.vishingshield.ai.model.ScamReason

@@ -40,8 +40,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
@@ -51,6 +51,7 @@ import com.vishingshield.ai.R
 import com.vishingshield.ai.model.UserProfile
 import com.vishingshield.ai.model.formatBirthDate
 import com.vishingshield.ai.model.sampleProfile
+import com.vishingshield.ai.ui.components.DetailHeader
 import com.vishingshield.ai.ui.components.ProfileAvatar
 import com.vishingshield.ai.ui.theme.AppColors
 import com.vishingshield.ai.ui.theme.Dimens
@@ -58,7 +59,6 @@ import com.vishingshield.ai.ui.theme.TextSizes
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
-import com.vishingshield.ai.ui.components.DetailHeader
 
 /*
  ============================================================
@@ -309,9 +309,9 @@ private fun ProfileField(
             focusedTextColor = AppColors.TextPrimary,
             unfocusedTextColor = AppColors.TextPrimary,
             errorTextColor = AppColors.TextPrimary,
-            focusedContainerColor = AppColors.Card,
-            unfocusedContainerColor = AppColors.Card,
-            errorContainerColor = AppColors.Card,
+            focusedContainerColor = AppColors.InputBackground,
+            unfocusedContainerColor = AppColors.InputBackground,
+            errorContainerColor = AppColors.InputBackground,
             focusedBorderColor = AppColors.Teal,
             unfocusedBorderColor = AppColors.TextSecondary.copy(alpha = 0.4f),
             errorBorderColor = AppColors.DangerText,

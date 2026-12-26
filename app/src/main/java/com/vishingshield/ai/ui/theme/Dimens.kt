@@ -1,4 +1,5 @@
 package com.vishingshield.ai.ui.theme
+import com.vishingshield.ai.ui.theme.AppColors
 
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp

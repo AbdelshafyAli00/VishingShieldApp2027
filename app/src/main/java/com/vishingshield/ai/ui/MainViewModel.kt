@@ -1,4 +1,5 @@
 package com.vishingshield.ai.ui
+import com.vishingshield.ai.ui.theme.AppColors
 
 import android.content.Context
 import androidx.lifecycle.ViewModel

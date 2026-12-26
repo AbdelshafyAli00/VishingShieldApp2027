@@ -1,4 +1,5 @@
 package com.vishingshield.ai.model
+import com.vishingshield.ai.ui.theme.AppColors
 
 import org.junit.Assert.assertEquals
 import org.junit.Test

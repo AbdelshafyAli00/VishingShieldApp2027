@@ -5,7 +5,19 @@ import android.net.Uri
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -16,12 +28,22 @@ import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.VpnKey
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -53,11 +75,18 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 // عند 40 يبقى Medium، وعند 70 يبقى High
-private enum class RiskLevel(val titleRes: Int, val summaryRes: Int, val color: Color) {
-    Low(R.string.result_low, R.string.result_low_summary, AppColors.Teal),
-    Medium(R.string.result_medium, R.string.result_medium_summary, AppColors.Warning),
-    High(R.string.result_high, R.string.result_high_summary, AppColors.DangerText)
+private enum class RiskLevel(val titleRes: Int, val summaryRes: Int) {
+    Low(R.string.result_low, R.string.result_low_summary),
+    Medium(R.string.result_medium, R.string.result_medium_summary),
+    High(R.string.result_high, R.string.result_high_summary)
 }
+
+private val RiskLevel.color: Color
+    @Composable get() = when (this) {
+        RiskLevel.Low -> AppColors.Teal
+        RiskLevel.Medium -> AppColors.Warning
+        RiskLevel.High -> AppColors.DangerText
+    }
 
 private fun riskLevelFor(score: Int): RiskLevel = when {
     score >= 70 -> RiskLevel.High
@@ -251,17 +280,19 @@ private fun SummaryCard(score: Int, level: RiskLevel, file: RecordingFile, findi
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(104.dp), contentAlignment = Alignment.Center) {
+                val trackColor = AppColors.Inset
+                val scoreColor = level.color
                 Canvas(Modifier.fillMaxSize()) {
                     val width = 9.dp.toPx()
                     val topLeft = Offset(width / 2, width / 2)
                     val arcSize = Size(size.width - width, size.height - width)
                     drawArc(
-                        color = AppColors.Background,
+                        color = trackColor,
                         startAngle = 0f, sweepAngle = 360f, useCenter = false,
                         topLeft = topLeft, size = arcSize, style = Stroke(width)
                     )
                     drawArc(
-                        color = level.color,
+                        color = scoreColor,
                         startAngle = -90f, sweepAngle = 360f * score / 100f, useCenter = false,
                         topLeft = topLeft, size = arcSize, style = Stroke(width, cap = StrokeCap.Round)
                     )
@@ -312,13 +343,15 @@ private fun SummaryCard(score: Int, level: RiskLevel, file: RecordingFile, findi
 
         Spacer(Modifier.height(14.dp))
 
+        val suspiciousColor = level.color
+        val normalColor = AppColors.TextSecondary.copy(alpha = 0.27f)
         Waveform(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(48.dp),
             colorAt = { position ->
                 val suspicious = findings.any { position >= it.at && position < it.at + 0.07f }
-                if (suspicious) level.color else AppColors.TextSecondary.copy(alpha = 0.27f)
+                if (suspicious) suspiciousColor else normalColor
             }
         )
     }
@@ -387,7 +420,7 @@ private fun FindingRow(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(10.dp))
-                    .background(AppColors.Background.copy(alpha = 0.55f))
+                    .background(AppColors.Inset.copy(alpha = 0.55f))
                     .padding(horizontal = 10.dp, vertical = 7.dp)
             )
             Spacer(Modifier.height(4.dp))

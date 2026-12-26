@@ -1,4 +1,5 @@
 package com.vishingshield.ai.model
+import com.vishingshield.ai.ui.theme.AppColors
 /*
  نوع الرسالة: بيحدد الأيقونة واللون، وهل تتحسب "Security Alert".
  لو ضفتي نوع جديد، ضيفيه هنا وفي MessageListItem (شكله) بس.

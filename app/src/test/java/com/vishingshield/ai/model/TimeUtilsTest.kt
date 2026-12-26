@@ -1,4 +1,5 @@
 package com.vishingshield.ai.model
+import com.vishingshield.ai.ui.theme.AppColors
 
 import java.time.LocalDateTime
 import java.time.ZoneId

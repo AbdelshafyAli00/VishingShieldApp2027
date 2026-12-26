@@ -67,7 +67,7 @@ import com.vishingshield.ai.ui.screens.profile.EditProfileScreen
 import com.vishingshield.ai.ui.screens.profile.ProfileScreen
 import com.vishingshield.ai.ui.screens.settings.SettingsScreen
 import com.vishingshield.ai.ui.theme.AppColors
-import com.vishingshield.ai.ui.theme.VishingShieldApp2027Theme
+import com.vishingshield.ai.ui.theme.VishingShieldTheme
 import com.vishingshield.ai.ui.screens.callprotection.CallProtectionScreen
 import com.vishingshield.ai.ui.screens.permissions.PermissionsScreen
 import com.vishingshield.ai.ui.screens.privacy.PrivacyScreen
@@ -91,15 +91,19 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // نثبّت أيقونات شريط الحالة والتنقل فاتحة (Dark style) لأن خلفية التطبيق كحلي غامق دايمًا،
-        // وإلا الساعة والبطارية هتبقى سودا ومش باينة لو الموبايل على الـ Light mode.
-        enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
-        )
+        // غيريها لـ false عشان التطبيق يشتغل Light
+        val darkTheme = false
+
+        // أيقونات شريط الحالة والتنقل: فاتحة في الـ Dark وغامقة في الـ Light
+        val barStyle = if (darkTheme) {
+            SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+        } else {
+            SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
+        }
+        enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
 
         setContent {
-            VishingShieldApp2027Theme {
+            VishingShieldTheme(darkTheme = darkTheme) {
                 MainScreen()
             }
         }

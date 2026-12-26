@@ -16,7 +16,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.vishingshield.ai.ui.theme.AppColors
 import com.vishingshield.ai.ui.theme.Dimens
@@ -37,7 +36,7 @@ fun InfoNote(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(Dimens.CardRadius))
-            .background(if (isWarning) AppColors.Warning.copy(alpha = 0.12f) else Color.White.copy(alpha = 0.06f))
+            .background(if (isWarning) AppColors.Warning.copy(alpha = 0.12f) else AppColors.Overlay.copy(alpha = 0.06f))
             .padding(Dimens.CardPaddingHorizontal),
         verticalAlignment = Alignment.Top
     ) {

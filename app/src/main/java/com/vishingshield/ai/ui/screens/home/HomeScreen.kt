@@ -199,7 +199,7 @@ fun ProtectionStatusCard(
                 checkedTrackColor = AppColors.Teal,
                 checkedBorderColor = AppColors.Teal,
                 uncheckedThumbColor = AppColors.TextPrimary,
-                uncheckedTrackColor = AppColors.Background,
+                uncheckedTrackColor = AppColors.Inset,
                 uncheckedBorderColor = AppColors.DangerText
             )
         )
@@ -211,7 +211,7 @@ fun ProtectionShield(
     isProtected: Boolean,
     modifier: Modifier = Modifier
 ) {
-    val lineColor = if (isProtected) Color.White.copy(alpha = 0.85f) else AppColors.DangerText
+    val lineColor = if (isProtected) AppColors.Overlay.copy(alpha = 0.85f) else AppColors.DangerText
 
     Canvas(modifier = modifier) {
         val w = size.width
@@ -301,7 +301,7 @@ fun FeatureRow(
             modifier = Modifier
                 .size(Dimens.LeadingIconSize)
                 .clip(RoundedCornerShape(Dimens.TileRadius))
-                .background(Color.White.copy(alpha = 0.12f)),
+                .background(AppColors.Overlay.copy(alpha = 0.12f)),
             contentAlignment = Alignment.Center
         ) {
             Icon(

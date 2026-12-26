@@ -1,4 +1,5 @@
 package com.vishingshield.ai.model
+import com.vishingshield.ai.ui.theme.AppColors
 
 /*
  توحيد شكل الرقم عشان "+20 101 234 5678" و"01012345678" يتعاملوا كرقم واحد.

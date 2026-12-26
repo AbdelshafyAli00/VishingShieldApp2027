@@ -1,4 +1,5 @@
 package com.vishingshield.ai.ui.screens.recording
+import com.vishingshield.ai.ui.theme.AppColors
 
 import android.content.Context
 import android.media.MediaMetadataRetriever

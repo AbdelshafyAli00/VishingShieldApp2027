@@ -71,6 +71,7 @@ fun CallType.displayName(): String = stringResource(
 
 data class ReputationStyle(val icon: ImageVector, val color: Color)
 
+@Composable
 fun Reputation.style(): ReputationStyle = when (this) {
     Reputation.Safe -> ReputationStyle(Icons.Filled.GppGood, AppColors.Teal)
     Reputation.Suspicious -> ReputationStyle(Icons.Filled.GppMaybe, AppColors.DangerText)

@@ -15,9 +15,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.GppGood
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.GppMaybe
+import androidx.compose.material.icons.filled.GraphicEq
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -36,8 +36,8 @@ import com.vishingshield.ai.model.MessageType
 import com.vishingshield.ai.model.millisAgo
 import com.vishingshield.ai.model.timeLabel
 import com.vishingshield.ai.ui.theme.AppColors
-import com.vishingshield.ai.ui.theme.TextSizes
 import com.vishingshield.ai.ui.theme.Dimens
+import com.vishingshield.ai.ui.theme.TextSizes
 
 /*
  ============================================================
@@ -54,6 +54,7 @@ private data class MessageStyle(
     val dotColor: Color     // النقطة الصغيرة قبل النص
 )
 
+@Composable
 private fun MessageType.style(): MessageStyle = when (this) {
     MessageType.Analysis -> MessageStyle(
         icon = Icons.Filled.GraphicEq,
@@ -69,7 +70,7 @@ private fun MessageType.style(): MessageStyle = when (this) {
     )
     MessageType.NumberUpdate -> MessageStyle(
         icon = Icons.Filled.Info,
-        tileColor = AppColors.Background,
+        tileColor = AppColors.Inset,
         iconTint = AppColors.Teal,
         dotColor = AppColors.TextSecondary
     )

@@ -2,5 +2,5 @@
 <resources>
     <!-- لون خلفية التطبيق (نفس AppColors.Background، لازم يفضلوا واحد).
          بيظهر أول ما التطبيق يفتح قبل ما الشاشة تترسم، فمفيش وميض أبيض. -->
-    <color name="app_background">#FF16213E</color>
+    <color name="app_background">#FF18253F</color>
 </resources>

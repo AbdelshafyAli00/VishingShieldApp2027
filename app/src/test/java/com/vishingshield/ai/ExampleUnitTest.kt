@@ -1,4 +1,5 @@
 package com.vishingshield.ai
+import com.vishingshield.ai.ui.theme.AppColors
 
 import org.junit.Test
 
