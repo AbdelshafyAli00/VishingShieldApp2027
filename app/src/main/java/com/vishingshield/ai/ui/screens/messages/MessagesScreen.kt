@@ -10,6 +10,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.vishingshield.ai.model.MessageRecord
+import com.vishingshield.ai.model.MessageType
 import com.vishingshield.ai.model.group
 import com.vishingshield.ai.model.sampleMessages
 import com.vishingshield.ai.ui.components.DayGroupedList
@@ -23,7 +24,7 @@ import androidx.compose.ui.res.stringResource
 import com.vishingshield.ai.R
 
 // ============================================================
-// 1) الفلاتر اللي فوق (All, Unread, Security Alerts)
+// 1) الفلاتر اللي فوق (All, Unread, Numbers, Recordings)
 // matches = الشرط اللي بيحدد الرسالة تظهر في الفلتر ده ولا لأ
 // ============================================================
 private enum class MessageFilter(
@@ -32,7 +33,8 @@ private enum class MessageFilter(
 ) {
     All(R.string.filter_all, { true }),
     Unread(R.string.filter_unread, { !it.isRead }),
-    SecurityAlerts(R.string.filter_security_alerts, { it.type.isSecurityAlert })
+    Numbers(R.string.filter_numbers, { it.type != MessageType.Analysis && it.type != MessageType.Privacy }),
+    Recordings(R.string.filter_recordings, { it.type == MessageType.Analysis })
 }
 
 // ============================================================
@@ -77,7 +79,8 @@ fun MessagesScreen(
                         when (selectedFilter) {
                             MessageFilter.All -> R.string.empty_messages_all
                             MessageFilter.Unread -> R.string.empty_messages_unread
-                            MessageFilter.SecurityAlerts -> R.string.empty_messages_alerts
+                            MessageFilter.Numbers -> R.string.empty_messages_numbers
+                            MessageFilter.Recordings -> R.string.empty_messages_recordings
                         }
                     )
                 )

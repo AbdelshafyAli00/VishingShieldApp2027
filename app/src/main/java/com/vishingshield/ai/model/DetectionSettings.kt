@@ -1,17 +1,15 @@
 package com.vishingshield.ai.model
 
 /*
- الفئات اللي التطبيق بيفحصها في المكالمات (صفحة Call protection).
- كلها شغالة افتراضياً. لو المستخدم قفلها كلها والحماية شغالة، الصفحة بتنبّهه إن مفيش فحص.
- لحد ما يتوصل تحليل حقيقي للمكالمات، الإعدادات دي بتتحفظ بس.
+ إعدادات فحص الأرقام (صفحة Call protection). كلها شغالة افتراضياً.
+ لحد ما تتربط قراءة سجل المكالمات وقاعدة السمعة، الإعدادات دي بتتحفظ بس.
  */
 data class DetectionSettings(
-    val suspiciousPatterns: Boolean = true,   // سلوك شائع في مكالمات النصب
-    val urgentMoney: Boolean = true,          // ضغط لدفع فلوس بسرعة
-    val otpRequests: Boolean = true,          // طلب أكواد (OTP / PIN) أو بيانات كارت
-    val impersonation: Boolean = true         // انتحال شخصية بنك أو شركة
+    val callHistory: Boolean = true,        // فحص سجل المكالمات
+    val reputation: Boolean = true,         // البحث عن سمعة الرقم
+    val suspiciousAlerts: Boolean = true    // تنبيه للأرقام المشبوهة
 ) {
-    // في فئة واحدة على الأقل شغالة؟
-    val anyEnabled: Boolean
-        get() = suspiciousPatterns || urgentMoney || otpRequests || impersonation
+    // فحص الأرقام محتاج الاتنين مع بعض
+    val checksNumbers: Boolean
+        get() = callHistory && reputation
 }

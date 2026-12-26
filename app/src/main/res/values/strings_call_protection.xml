@@ -1,20 +1,20 @@
 <resources>
     <!--  صفحة Call protection  -->
-    <string name="protection_title">Call protection</string>
-    <string name="protection_on">Protection is on</string>
-    <string name="protection_off">Protection is off</string>
-    <string name="protection_on_sub">Your calls are monitored for suspicious activity.</string>
-    <string name="protection_off_sub">Turn on to detect scam calls</string>
-    <string name="protection_no_checks">No checks are selected</string>
+    <string name="protection_title">Call Protection</string>
+    <string name="protection_on">Call Protection is on</string>
+    <string name="protection_off">Call Protection is off</string>
+    <string name="protection_on_sub">Your call history is checked for suspicious numbers.</string>
+    <string name="protection_off_sub">Turn on to check numbers in your call history</string>
+    <string name="protection_no_checks">Number checking is turned off</string>
+    <string name="protection_needs_permission_sub">Allow call log access to start checking</string>
+    <string name="protection_allow_call_log">Allow call log access</string>
     <string name="protection_turn_off">Turn off protection</string>
-    <string name="protection_what_we_check">What we check</string>
-    <string name="protection_patterns">Suspicious call patterns</string>
-    <string name="protection_patterns_desc">Behavior common in scam calls</string>
-    <string name="protection_money">Urgent money requests</string>
-    <string name="protection_money_desc">Pressure to pay or transfer quickly</string>
-    <string name="protection_otp">OTP and PIN requests</string>
-    <string name="protection_otp_desc">Asking for codes or card details</string>
-    <string name="protection_impersonation">Impersonation</string>
-    <string name="protection_impersonation_desc">Pretending to be a bank or company</string>
-    <string name="protection_note">Recordings you submit are checked on our server for known scam signals. If one looks risky, we tell you why.</string>
+    <string name="protection_what_we_check">Number protection</string>
+    <string name="protection_history">Call History Checking</string>
+    <string name="protection_history_desc">Get numbers from your call history</string>
+    <string name="protection_reputation">Number Reputation Checking</string>
+    <string name="protection_reputation_desc">Look up each number\'s reputation</string>
+    <string name="protection_suspicious">Suspicious Number Alerts</string>
+    <string name="protection_suspicious_desc">Notify me about suspicious numbers</string>
+    <string name="protection_note">How it works: numbers in your call history are compared with a reputation database.</string>
 </resources>

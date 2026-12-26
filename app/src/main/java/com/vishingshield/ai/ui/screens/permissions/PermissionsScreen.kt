@@ -35,7 +35,6 @@ import androidx.compose.material.icons.outlined.GppBad
 import androidx.compose.material.icons.outlined.GppGood
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Notifications
-import androidx.compose.material.icons.outlined.Sms
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -78,7 +77,8 @@ import com.vishingshield.ai.ui.theme.TextSizes
    PermissionsScreen  = بتسأل النظام عن الحالة وتطلب الصلاحيات (محتاجة Context).
    PermissionsContent = بترسم الشكل بس من الحالات اللي بتاخدها (عشان الـ Preview والاختبار).
 
- الضغط على الصف (الصلاحية المسموحة صف للعرض بس، لأن أندرويد مش بيسمح للتطبيق يسحبها):
+ الضغط على الصف:
+   - Allowed        → بيفتح الإعدادات (منها بس تقدر تقفل الصلاحية).
    - لسه مش مسموحة → بيطلب الصلاحية من النظام.
    - Blocked        → بيفتح إعدادات التطبيق.
  ولو المستخدم عايز يسحب صلاحية، فيه رابط "Manage in phone settings" تحت الكارت.
@@ -89,12 +89,10 @@ import com.vishingshield.ai.ui.theme.TextSizes
 
 // الصلاحيات الحقيقية اللي ورا كل صف
 private val PhonePermissions = listOf(
-    Manifest.permission.READ_PHONE_STATE,
     Manifest.permission.READ_CALL_LOG
 )
-private val SmsPermissions = listOf(Manifest.permission.READ_SMS)
 
-private enum class PermissionKind { Phone, Notifications, Sms }
+private enum class PermissionKind { Phone, Notifications }
 
 @Composable
 fun PermissionsScreen(onBack: () -> Unit = {}) {
@@ -105,7 +103,6 @@ fun PermissionsScreen(onBack: () -> Unit = {}) {
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { refresh++ }
 
     val phoneAllowed = remember(refresh) { context.allGranted(PhonePermissions) }
-    val smsAllowed = remember(refresh) { context.allGranted(SmsPermissions) }
     val notificationsAllowed = remember(refresh) {
         NotificationManagerCompat.from(context).areNotificationsEnabled()
     }
@@ -113,7 +110,6 @@ fun PermissionsScreen(onBack: () -> Unit = {}) {
     // Blocked = اتطلبت قبل كده، ومش مسموحة، والنظام مش هيعرض الطلب تاني.
     // السجل محفوظ على الموبايل، فالحالة بتفضل صح حتى لو الصفحة اتقفلت واتفتحت تاني.
     val phoneBlocked = remember(refresh) { context.isBlocked(PermissionKind.Phone, PhonePermissions) }
-    val smsBlocked = remember(refresh) { context.isBlocked(PermissionKind.Sms, SmsPermissions) }
     val notificationsBlocked = remember(refresh) {
         context.isBlocked(PermissionKind.Notifications, listOf(Manifest.permission.POST_NOTIFICATIONS))
     }
@@ -146,16 +142,14 @@ fun PermissionsScreen(onBack: () -> Unit = {}) {
 
     val phoneStatus = statusOf(phoneAllowed, phoneBlocked)
     val notificationsStatus = statusOf(notificationsAllowed, notificationsBlocked)
-    val smsStatus = statusOf(smsAllowed, smsBlocked)
 
     PermissionsContent(
         phone = phoneStatus,
         notifications = notificationsStatus,
-        sms = smsStatus,
         onBack = onBack,
         onPhoneClick = {
             if (phoneStatus == PermissionStatus.NotAllowed) request(PermissionKind.Phone, PhonePermissions)
-            else context.openAppSettings()   // Blocked
+            else context.openAppSettings()   // Allowed أو Blocked
         },
         onNotificationsClick = {
             when {
@@ -166,10 +160,6 @@ fun PermissionsScreen(onBack: () -> Unit = {}) {
                 else -> context.openNotificationSettings()
             }
         },
-        onSmsClick = {
-            if (smsStatus == PermissionStatus.NotAllowed) request(PermissionKind.Sms, SmsPermissions)
-            else context.openAppSettings()
-        },
         onOpenSettings = { context.openAppSettings() }
     )
 }
@@ -178,11 +168,9 @@ fun PermissionsScreen(onBack: () -> Unit = {}) {
 fun PermissionsContent(
     phone: PermissionStatus,
     notifications: PermissionStatus,
-    sms: PermissionStatus,
     onBack: () -> Unit = {},
     onPhoneClick: () -> Unit = {},
     onNotificationsClick: () -> Unit = {},
-    onSmsClick: () -> Unit = {},
     onOpenSettings: () -> Unit = {}
 ) {
     val allowedText = stringResource(R.string.perm_status_allowed)
@@ -249,29 +237,19 @@ fun PermissionsContent(
                         statusText = if (notifications == PermissionStatus.Blocked) blockedText else allowedText,
                         actionText = allowText,
                         onClick = onNotificationsClick
-                    ),
-                    SettingsItem.Permission(
-                        icon = Icons.Outlined.Sms,
-                        title = stringResource(R.string.perm_sms),
-                        description = stringResource(R.string.perm_sms_desc),
-                        tag = stringResource(R.string.perm_tag_optional),
-                        tagColor = AppColors.TextSecondary,
-                        status = sms,
-                        statusText = if (sms == PermissionStatus.Blocked) blockedText else allowedText,
-                        actionText = allowText,
-                        onClick = onSmsClick
                     )
                 )
             )
 
             // كارت "Open settings" بيظهر بس لو في صلاحية اتمنعت فعلاً، وإلا رابط هادي لإعدادات النظام
-            if (listOf(phone, notifications, sms).any { it == PermissionStatus.Blocked }) {
+            if (listOf(phone, notifications).any { it == PermissionStatus.Blocked }) {
                 BlockedCard(onOpenSettings = onOpenSettings)
             } else {
                 ManageLink(onClick = onOpenSettings)
             }
 
             InfoNote(text = stringResource(R.string.perm_local_note))
+
         }
     }
 }
@@ -423,7 +401,6 @@ private fun PermissionsAllowedPreview() {
     PermissionsContent(
         phone = PermissionStatus.Allowed,
         notifications = PermissionStatus.Allowed,
-        sms = PermissionStatus.NotAllowed
     )
 }
 
@@ -433,7 +410,6 @@ private fun PermissionsNeededPreview() {
     PermissionsContent(
         phone = PermissionStatus.NotAllowed,
         notifications = PermissionStatus.NotAllowed,
-        sms = PermissionStatus.NotAllowed
     )
 }
 
@@ -443,6 +419,5 @@ private fun PermissionsBlockedPreview() {
     PermissionsContent(
         phone = PermissionStatus.Blocked,
         notifications = PermissionStatus.NotAllowed,
-        sms = PermissionStatus.NotAllowed
     )
 }

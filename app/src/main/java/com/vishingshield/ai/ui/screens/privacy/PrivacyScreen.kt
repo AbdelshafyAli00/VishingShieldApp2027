@@ -11,7 +11,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AdminPanelSettings
-import androidx.compose.material.icons.outlined.CloudQueue
+import androidx.compose.material.icons.outlined.PrivacyTip
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Storage
@@ -32,6 +32,7 @@ import com.vishingshield.ai.R
 import com.vishingshield.ai.ui.components.DangerConfirmDialog
 import com.vishingshield.ai.ui.components.DangerOutlinedButton
 import com.vishingshield.ai.ui.components.DetailHeader
+import com.vishingshield.ai.ui.components.InfoNote
 import com.vishingshield.ai.ui.components.SettingsGroup
 import com.vishingshield.ai.ui.components.SettingsItem
 import com.vishingshield.ai.ui.components.SummaryCard
@@ -43,7 +44,7 @@ import com.vishingshield.ai.ui.theme.TextSizes
 /*
  ============================================================
  صفحة Privacy and security:
-   - كارت ملخص: التحليل بيتم على الـ Backend والـ AI Service.
+   - كارت ملخص: التحليل في النسخة دي تجريبي (محاكاة) ومفيش رفع لأي Server.
    - "Your data": صف بيفتح Permissions، وصف معلومة (Stored on this device).
    - "Legal": Privacy policy بتفتح رابط في المتصفح (بتظهر بس لو الرابط اتحط في strings_privacy.xml).
    - زرار Delete my data (أحمر) بنافذة تأكيد، بيمسح بيانات المستخدم من الموبايل.
@@ -81,12 +82,14 @@ fun PrivacyScreen(
             verticalArrangement = Arrangement.spacedBy(Dimens.CardInnerGap)
         ) {
             SummaryCard(
-                icon = Icons.Outlined.CloudQueue,
+                icon = Icons.Outlined.PrivacyTip,
                 accent = AppColors.Teal,
                 background = AppColors.ProtectedCard,
                 title = stringResource(R.string.privacy_hero_on),
                 subtitle = stringResource(R.string.privacy_hero_on_sub)
             )
+
+            InfoNote(text = stringResource(R.string.privacy_note))
 
             SettingsGroup(
                 title = stringResource(R.string.privacy_group_data),

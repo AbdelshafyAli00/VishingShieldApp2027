@@ -10,32 +10,24 @@ class DetectionSettingsTest {
     @Test
     fun defaults_haveEveryCheckOn() {
         val settings = DetectionSettings()
-        assertTrue(settings.suspiciousPatterns)
-        assertTrue(settings.urgentMoney)
-        assertTrue(settings.otpRequests)
-        assertTrue(settings.impersonation)
-        assertTrue(settings.anyEnabled)
+        assertTrue(settings.callHistory)
+        assertTrue(settings.reputation)
+        assertTrue(settings.suspiciousAlerts)
+        assertTrue(settings.checksNumbers)
     }
 
     @Test
-    fun anyEnabled_isFalseOnlyWhenEveryCheckIsOff() {
-        val allOff = DetectionSettings(
-            suspiciousPatterns = false,
-            urgentMoney = false,
-            otpRequests = false,
-            impersonation = false
-        )
-        assertFalse(allOff.anyEnabled)
-        assertTrue(allOff.copy(otpRequests = true).anyEnabled)
-        assertTrue(allOff.copy(impersonation = true).anyEnabled)
+    fun checksNumbers_needsHistoryAndReputation() {
+        assertFalse(DetectionSettings(callHistory = false).checksNumbers)
+        assertFalse(DetectionSettings(reputation = false).checksNumbers)
+        assertTrue(DetectionSettings(suspiciousAlerts = false).checksNumbers)
     }
 
     @Test
     fun changingOneCheck_doesNotTouchTheOthers() {
-        val updated = DetectionSettings().copy(urgentMoney = false)
-        assertEquals(false, updated.urgentMoney)
-        assertTrue(updated.suspiciousPatterns)
-        assertTrue(updated.otpRequests)
-        assertTrue(updated.impersonation)
+        val updated = DetectionSettings().copy(reputation = false)
+        assertEquals(false, updated.reputation)
+        assertTrue(updated.callHistory)
+        assertTrue(updated.suspiciousAlerts)
     }
 }

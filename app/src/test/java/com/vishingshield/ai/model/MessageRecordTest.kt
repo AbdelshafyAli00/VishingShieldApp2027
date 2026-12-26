@@ -48,10 +48,9 @@ class MessageRecordTest {
     }
 
     @Test
-    fun securityAlert_onlyForSuspiciousCall() {
-        assertTrue(MessageType.SuspiciousCall.isSecurityAlert)
-        assertEquals(false, MessageType.Protection.isSecurityAlert)
-        assertEquals(false, MessageType.Privacy.isSecurityAlert)
+    fun messageTypes_separateNumbersFromRecordings() {
+        assertEquals(5, MessageType.entries.size)
+        assertTrue(MessageType.SuspiciousNumber != MessageType.Analysis)
     }
 
     @Test

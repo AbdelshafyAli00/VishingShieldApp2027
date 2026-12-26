@@ -73,6 +73,20 @@ class CallActionsTest {
     }
 
     @Test
+    fun manuallyAddedNumber_isBlockedAndCanBeRemoved() = runTest {
+        val viewModel = createViewModel()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+
+        viewModel.setCallBlocked("+201012345678", true)
+        advanceUntilIdle()
+        assertTrue("+201012345678" in viewModel.uiState.value.blockedNumbers)
+
+        viewModel.setCallBlocked("+201012345678", false)
+        advanceUntilIdle()
+        assertFalse("+201012345678" in viewModel.uiState.value.blockedNumbers)
+    }
+
+    @Test
     fun unblockingCall_returnsItToSuspicious() = runTest {
         val viewModel = createViewModel()
         startCollecting(viewModel)

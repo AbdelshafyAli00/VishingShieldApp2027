@@ -52,6 +52,8 @@ class DataStoreCallsRepository(
         base.map(choices::applyTo)
     }
 
+    override val blockedNumbers: Flow<Set<String>> = safeData.map { it.toChoices().blockedNumbers(base) }
+
     override suspend fun setBlocked(number: String, blocked: Boolean) {
         update { it.withBlocked(number, blocked) }
     }

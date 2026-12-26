@@ -68,7 +68,9 @@ fun HomeScreen(
     onCallClick: (CallRecord) -> Unit = {},   // بتتنادى لما تدوسي على مكالمة (بتفتح التفاصيل)
     analysisCount: Int = 0,   // عدد التسجيلات اللي اتحللت (هنربطه لما نعمل History)
     onAnalyzeRecording: () -> Unit = {},
-    onAnalysisHistory: () -> Unit = {}
+    onAnalysisHistory: () -> Unit = {},
+    isChecking: Boolean = isProtected,   // الحماية شغالة وفحص الأرقام مفعّل
+    needsPermission: Boolean = false   // المستخدم شغّلها بس صلاحية Call Log مش مسموحة
 ) {
     // نافذة "تقفلي الحماية؟" (بتظهر بس لما الحماية شغالة وإنتي بتقفليها)
     var showTurnOffDialog by rememberSaveable { mutableStateOf(false) }
@@ -87,6 +89,8 @@ fun HomeScreen(
         item {
             ProtectionStatusCard(
                 isProtected = isProtected,
+                isChecking = isChecking,
+                needsPermission = needsPermission,
                 onClick = {
                     // تشغيل الحماية بضغطة واحدة، لكن قفلها لازم تأكيد (عشان ما تتقفلش بالغلط)
                     if (isProtected) showTurnOffDialog = true else onProtectionClick()
@@ -102,7 +106,7 @@ fun HomeScreen(
             )
         }
         item { Spacer(Modifier.height(4.dp)) }
-        item { FeaturesCard(isProtected = isProtected) }
+        item { FeaturesCard(isProtected = isChecking, onClick = onViewAll) }
         item { RecentActivityTitle(onViewAll = onViewAll) }
 
         // نعرض آخر 4 مكالمات بس في الصفحة الرئيسية، والباقي من "View All"
@@ -138,7 +142,12 @@ private fun HomeHeader(onProfileClick: () -> Unit) {
 }
 
 @Composable
-fun ProtectionStatusCard(isProtected: Boolean, onClick: () -> Unit = {}) {
+fun ProtectionStatusCard(
+    isProtected: Boolean,
+    onClick: () -> Unit = {},
+    isChecking: Boolean = isProtected,
+    needsPermission: Boolean = false
+) {
     val cardColor = if (isProtected) AppColors.ProtectedCard else AppColors.DangerCard
     val borderColor = if (isProtected) AppColors.Teal else AppColors.DangerText
 
@@ -161,14 +170,20 @@ fun ProtectionStatusCard(isProtected: Boolean, onClick: () -> Unit = {}) {
 
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = stringResource(if (isProtected) R.string.home_protected else R.string.home_not_protected),
+                text = stringResource(R.string.home_call_protection),
                 color = AppColors.TextPrimary,
                 fontSize = TextSizes.CardTitle,
                 fontWeight = FontWeight.Bold
             )
 
             Text(
-                text = stringResource(if (isProtected) R.string.home_device_safe else R.string.home_turn_on_protection),
+                text = stringResource(
+                    when {
+                        needsPermission -> R.string.home_needs_permission
+                        isChecking -> R.string.home_checking_on
+                        else -> R.string.home_checking_off
+                    }
+                ),
                 color = AppColors.TextPrimary,
                 fontSize = TextSizes.Body
             )
@@ -247,19 +262,20 @@ fun ProtectionShield(
 }
 
 @Composable
-fun FeaturesCard(isProtected: Boolean = true) {
+fun FeaturesCard(isProtected: Boolean = true, onClick: () -> Unit = {}) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(Dimens.CardRadius))
             .background(AppColors.Card)
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(vertical = Dimens.ListSpacing)
     ) {
         FeatureRow(
             icon = Icons.Default.Call,
-            title = stringResource(R.string.feature_call_analysis),
+            title = stringResource(R.string.title_call_history),
             statusText = stringResource(
-                if (isProtected) R.string.feature_active else R.string.feature_call_analysis_off
+                if (isProtected) R.string.feature_active else R.string.feature_off
             ),
             // أخضر لو شغال، ورمادي لو مقفول
             statusColor = if (isProtected) AppColors.Teal else AppColors.TextSecondary

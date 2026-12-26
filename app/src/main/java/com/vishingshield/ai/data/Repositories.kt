@@ -18,6 +18,8 @@ import kotlinx.coroutines.flow.update
 
 interface CallsRepository {
     val calls: Flow<List<CallRecord>>
+    // كل الأرقام المحظورة، ومنها اللي المستخدم ضافها بإيده (مش موجودة في المكالمات)
+    val blockedNumbers: Flow<Set<String>>
     // بتحظر الرقم أو تفك الحظر عنه (زرار Block Number في صفحة تفاصيل المكالمة)
     suspend fun setBlocked(number: String, blocked: Boolean)
     // "This is not a scam": المكالمة بتتعامل كآمنة، والتحليل الأصلي بيفضل محفوظ
@@ -40,6 +42,7 @@ class FakeCallsRepository(private val base: List<CallRecord> = sampleCalls) : Ca
     private val choices = MutableStateFlow(UserChoices())
 
     override val calls: Flow<List<CallRecord>> = choices.map { c -> base.map(c::applyTo) }
+    override val blockedNumbers: Flow<Set<String>> = choices.map { it.blockedNumbers(base) }
 
     override suspend fun setBlocked(number: String, blocked: Boolean) {
         choices.update { it.withBlocked(number, blocked) }

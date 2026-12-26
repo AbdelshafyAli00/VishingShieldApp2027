@@ -291,11 +291,8 @@ private fun SettingsPermissionRow(item: SettingsItem.Permission) {
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = RowMinHeight)
-            // الصلاحية المسموحة صف للعرض بس (أندرويد مش بيسمح للتطبيق يسحبها)
-            .then(
-                if (item.status == PermissionStatus.Allowed) Modifier
-                else Modifier.clickable(role = Role.Button, onClick = item.onClick)
-            )
+            // الصف دايماً بيتداس: أول مرة بيطلب الصلاحية، وبعد كدا بيفتح الإعدادات
+            .clickable(role = Role.Button, onClick = item.onClick)
             .padding(
                 horizontal = Dimens.CardPaddingHorizontal,
                 vertical = Dimens.CardPaddingVertical

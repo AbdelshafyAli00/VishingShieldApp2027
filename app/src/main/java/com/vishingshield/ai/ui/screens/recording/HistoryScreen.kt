@@ -2,6 +2,7 @@ package com.vishingshield.ai.ui.screens.recording
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -185,7 +186,8 @@ private fun EmptyHistory(onAnalyze: () -> Unit) {
                 Icons.Default.History,
                 contentDescription = null,
                 tint = AppColors.Teal,
-                modifier = Modifier.size(40.dp)
+                // سهم أيقونة History بيخلي دايرة الساعة تبان مزحزحة يمين، فبنعوضها
+                modifier = Modifier.offset(x = (-2).dp).size(40.dp)
             )
         }
         Spacer(Modifier.height(24.dp))

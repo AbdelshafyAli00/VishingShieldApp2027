@@ -16,7 +16,7 @@ import org.junit.Rule
 import org.junit.Test
 
 /*
- اختبارات صفحة Call protection: تشغيل/قفل الحماية صراحةً، وتعديل الفئات الأربعة.
+ اختبارات صفحة Call protection: تشغيل/قفل الحماية صراحةً، وتعديل خيارات الفحص الأربعة.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class DetectionActionsTest {
@@ -50,14 +50,13 @@ class DetectionActionsTest {
         startCollecting(viewModel)
         advanceUntilIdle()
 
-        viewModel.updateDetection { it.copy(otpRequests = false) }
+        viewModel.updateDetection { it.copy(suspiciousAlerts = false) }
         advanceUntilIdle()
 
         val detection = viewModel.uiState.value.detection
-        assertFalse(detection.otpRequests)
-        assertTrue(detection.suspiciousPatterns)
-        assertTrue(detection.urgentMoney)
-        assertTrue(detection.impersonation)
+        assertFalse(detection.suspiciousAlerts)
+        assertTrue(detection.callHistory)
+        assertTrue(detection.reputation)
     }
 
     @Test
@@ -66,13 +65,13 @@ class DetectionActionsTest {
         startCollecting(viewModel)
         advanceUntilIdle()
 
-        viewModel.updateDetection { it.copy(urgentMoney = false) }
-        viewModel.updateDetection { it.copy(impersonation = false) }
+        viewModel.updateDetection { it.copy(reputation = false) }
+        viewModel.updateDetection { it.copy(suspiciousAlerts = false) }
         advanceUntilIdle()
 
         val detection = viewModel.uiState.value.detection
-        assertFalse(detection.urgentMoney)
-        assertFalse(detection.impersonation)
+        assertFalse(detection.reputation)
+        assertFalse(detection.suspiciousAlerts)
     }
 
     @Test

@@ -72,6 +72,7 @@ import com.vishingshield.ai.ui.components.DetailHeader
 fun ProfileScreen(
     profile: UserProfile = sampleProfile,
     stats: CallStats = CallStats(),
+    analysisScores: List<Int> = emptyList(),
     isProtected: Boolean = true,
     onBack: () -> Unit = {},
     onEdit: () -> Unit = {},          // زرار Edit وأي صف: بيفتح صفحة تعديل البيانات
@@ -108,6 +109,7 @@ fun ProfileScreen(
         ) {
             ProfileHeroCard(profile = profile, isProtected = isProtected, onChangePhoto = onChangePhoto)
             StatsRow(stats = stats)
+            AnalysisStatsRow(scores = analysisScores)
             PersonalInfoSection(profile = profile, onEdit = onEdit)
         }
 
@@ -227,10 +229,26 @@ private fun ProfileHeroCard(
 // ------------------------------------------------------------
 @Composable
 private fun StatsRow(stats: CallStats) {
+    Text(stringResource(R.string.profile_group_numbers), color = AppColors.TextPrimary, fontSize = TextSizes.Body)
     Row(horizontalArrangement = Arrangement.spacedBy(Dimens.ListSpacing)) {
-        StatCard(stats.analyzed, R.string.profile_stat_calls, Modifier.weight(1f))
-        StatCard(stats.scams, R.string.profile_stat_scams, Modifier.weight(1f))
+        StatCard(stats.checked, R.string.profile_stat_calls, Modifier.weight(1f))
+        StatCard(stats.suspicious, R.string.profile_stat_scams, Modifier.weight(1f))
         StatCard(stats.blocked, R.string.profile_stat_blocked, Modifier.weight(1f))
+    }
+}
+
+// نفس حدود شاشة النتيجة: 70 وأكتر High، و40 وأكتر Medium
+@Composable
+private fun AnalysisStatsRow(scores: List<Int>) {
+    Text(
+        stringResource(R.string.profile_group_analysis, scores.size),
+        color = AppColors.TextPrimary,
+        fontSize = TextSizes.Body
+    )
+    Row(horizontalArrangement = Arrangement.spacedBy(Dimens.ListSpacing)) {
+        StatCard(scores.count { it < 40 }, R.string.result_low, Modifier.weight(1f))
+        StatCard(scores.count { it in 40..69 }, R.string.result_medium, Modifier.weight(1f))
+        StatCard(scores.count { it >= 70 }, R.string.result_high, Modifier.weight(1f))
     }
 }
 

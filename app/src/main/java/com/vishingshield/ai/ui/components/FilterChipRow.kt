@@ -1,5 +1,8 @@
 package com.vishingshield.ai.ui.components
 
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -34,11 +37,13 @@ fun <T> FilterChipRow(
     selected: T,
     label: @Composable (T) -> String,
     onSelect: (T) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    scrollable: Boolean = false   // true لما الفلاتر كتير ومش هتكفي في عرض الشاشة
 ) {
     Row(
         modifier = modifier
             .fillMaxWidth()
+            .then(if (scrollable) Modifier.horizontalScroll(rememberScrollState()) else Modifier)
             .padding(
                 start = Dimens.ScreenHorizontal,
                 end = Dimens.ScreenHorizontal,
@@ -51,12 +56,12 @@ fun <T> FilterChipRow(
             val isSelected = item == selected
             Box(
                 modifier = Modifier
-                    .weight(1f)
+                    .then(if (scrollable) Modifier else Modifier.weight(1f))
                     .height(Dimens.ChipHeight)
                     .clip(RoundedCornerShape(50))
                     .background(if (isSelected) Color.White else AppColors.Card)
                     .clickable { onSelect(item) }
-                    .padding(horizontal = 4.dp),
+                    .padding(horizontal = if (scrollable) 16.dp else 4.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Text(

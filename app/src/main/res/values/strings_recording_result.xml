@@ -1,5 +1,5 @@
 <resources>
-    <string name="result_title">Analysis result</string>
+    <string name="result_title">Analysis Result</string>
     <string name="result_out_of">/ 100</string>
     <string name="result_high">High risk</string>
     <string name="result_medium">Medium risk</string>

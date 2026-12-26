@@ -42,6 +42,7 @@ data class MainUiState(
     val isLoading: Boolean = true,
     val calls: List<CallRecord> = emptyList(),
     val messages: List<MessageRecord> = emptyList(),
+    val blockedNumbers: Set<String> = emptySet(),
     val isProtected: Boolean = true,
     val profile: UserProfile = emptyProfile,
     val detection: DetectionSettings = DetectionSettings()
@@ -62,16 +63,22 @@ class MainViewModel(
         detectionRepository.detection
     ) { profile, detection -> profile to detection }
 
-    val uiState: StateFlow<MainUiState> = combine(
+    private val callsAndBlocked = combine(
         callsRepository.calls,
+        callsRepository.blockedNumbers
+    ) { calls, blocked -> calls to blocked }
+
+    val uiState: StateFlow<MainUiState> = combine(
+        callsAndBlocked,
         messagesRepository.messages,
         protectionRepository.isProtected,
         profileAndDetection
-    ) { calls, messages, isProtected, (profile, detection) ->
+    ) { (calls, blockedNumbers), messages, isProtected, (profile, detection) ->
         MainUiState(
             isLoading = false,
             calls = calls,
             messages = messages,
+            blockedNumbers = blockedNumbers,
             isProtected = isProtected,
             profile = profile,
             detection = detection

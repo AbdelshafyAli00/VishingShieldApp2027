@@ -1,5 +1,7 @@
 package com.vishingshield.ai
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -38,10 +40,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import com.vishingshield.ai.model.ProtectionState
+import com.vishingshield.ai.model.protectionState
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.vishingshield.ai.data.NumberReportStore
+import com.vishingshield.ai.call.callBlockingRequestIntent
+import com.vishingshield.ai.call.isCallBlockingEnabled
+import com.vishingshield.ai.ui.screens.blocked.BlockedNumbersScreen
 import com.vishingshield.ai.model.CallRecord
 import com.vishingshield.ai.model.CallStatus
+import com.vishingshield.ai.model.MessageType
 import com.vishingshield.ai.model.stats
 import com.vishingshield.ai.model.status
 import com.vishingshield.ai.ui.MainViewModel
@@ -119,6 +131,31 @@ private fun MainScreen(
     // الداتا من الـ ViewModel، والشاشات بتاخدها جاهزة
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
+    // صلاحية Call Log الفعلية. بنقراها تاني كل ما نرجع للتطبيق (من نافذة الطلب أو من الإعدادات)
+    val permissionContext = LocalContext.current
+    fun readCallLogGranted() = ContextCompat.checkSelfPermission(
+        permissionContext, Manifest.permission.READ_CALL_LOG
+    ) == PackageManager.PERMISSION_GRANTED
+    var hasCallLogPermission by remember { mutableStateOf(readCallLogGranted()) }
+    var isBlockingEnabled by remember { mutableStateOf(permissionContext.isCallBlockingEnabled()) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        hasCallLogPermission = readCallLogGranted()
+        isBlockingEnabled = permissionContext.isCallBlockingEnabled()
+    }
+
+    val blockingRoleLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { isBlockingEnabled = permissionContext.isCallBlockingEnabled() }
+    val enableBlocking = {
+        val intent = permissionContext.callBlockingRequestIntent()
+        if (intent != null) blockingRoleLauncher.launch(intent)
+        else Toast.makeText(permissionContext, R.string.blocking_unsupported, Toast.LENGTH_LONG).show()
+    }
+
+    val protection = protectionState(uiState.isProtected, hasCallLogPermission)
+    val isProtectionActive = protection == ProtectionState.On
+    val isChecking = isProtectionActive && uiState.detection.checksNumbers
+
     // rememberSaveable: التاب المختار ما يضيعش لو الشاشة اتلفت
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
 
@@ -153,6 +190,8 @@ private fun MainScreen(
     val historyStore = remember { AnalysisHistoryStore(appContext) }
     val analyses by historyStore.records.collectAsStateWithLifecycle(initialValue = emptyList())
     val scope = rememberCoroutineScope()
+    val reportStore = remember { NumberReportStore(appContext) }
+    val reportedNumbers by reportStore.reported.collectAsStateWithLifecycle(initialValue = emptySet())
     var openedAnalysisId by rememberSaveable { mutableStateOf<String?>(null) }
     var latestAnalysisId by rememberSaveable { mutableStateOf<String?>(null) }
 
@@ -239,18 +278,38 @@ private fun MainScreen(
                 ProfileScreen(
                     profile = uiState.profile,
                     stats = uiState.calls.stats(),
-                    isProtected = uiState.isProtected,
+                    analysisScores = analyses.map { it.score },
+                    isProtected = isChecking,
                     onBack = { showProfile = false },
                     onEdit = { showEditProfile = true },
                     onChangePhoto = pickPhoto
                 )
             } else if (settingsPage != null) {
                 when (settingsPage) {
+                    SettingsPage.BlockedNumbers -> BlockedNumbersScreen(
+                        calls = uiState.calls,
+                        blockedNumbers = uiState.blockedNumbers,
+                        blockingEnabled = isBlockingEnabled,
+                        onEnableBlocking = enableBlocking,
+                        onBack = closeSettingsPage,
+                        onBlock = {
+                            viewModel.setCallBlocked(number = it, blocked = true)
+                            if (!isBlockingEnabled) enableBlocking()
+                        },
+                        onUnblock = { viewModel.setCallBlocked(number = it, blocked = false) }
+                    )
                     SettingsPage.CallProtection -> CallProtectionScreen(
-                        isProtected = uiState.isProtected,
+                        state = protection,
                         detection = uiState.detection,
                         onBack = closeSettingsPage,
-                        onTurnOn = { viewModel.setProtection(true) },
+                        onTurnOn = {
+                            viewModel.setProtection(true)
+                            // من غير الصلاحية الحماية مش هتشتغل، فنودّي المستخدم يسمح بيها
+                            if (!hasCallLogPermission) {
+                                settingsOrigin = SettingsPage.CallProtection
+                                settingsPage = SettingsPage.Permissions
+                            }
+                        },
                         onTurnOff = { viewModel.setProtection(false) },
                         onDetectionChange = viewModel::updateDetection
                     )
@@ -360,13 +419,12 @@ private fun MainScreen(
                     call = selectedCall,
                     onBack = { selectedCallKey = null },
                     onBlockToggle = {
-                        viewModel.setCallBlocked(
-                            number = selectedCall.number,
-                            blocked = selectedCall.status != CallStatus.Blocked
-                        )
+                        val block = selectedCall.status != CallStatus.Blocked
+                        viewModel.setCallBlocked(number = selectedCall.number, blocked = block)
+                        if (block && !isBlockingEnabled) enableBlocking()
                     },
-                    onMarkSafe = { viewModel.markCallSafe(selectedCall.number) },
-                    onUndoSafe = { viewModel.undoCallSafe(selectedCall.number) }
+                    isReported = selectedCall.number in reportedNumbers,
+                    onReport = { scope.launch { reportStore.report(selectedCall.number) } }
                 )
             } else {
                 // الجديدة بتبدأ تظهر فوراً (من غير delay) والقديمة بتختفي في نفس الوقت،
@@ -392,11 +450,20 @@ private fun MainScreen(
                             when (tab) {
                                 0 -> HomeScreen(
                                     calls = uiState.calls,
-                                    isProtected = uiState.isProtected,
+                                    isProtected = isProtectionActive,
+                                    needsPermission = protection == ProtectionState.NeedsPermission,
                                     analysisCount = analyses.size,
+                                    isChecking = isChecking,
                                     onViewAll = { selectedTab = 1 },   // View All يفتح Calls
                                     onProfileClick = { showProfile = true },
-                                    onProtectionClick = viewModel::toggleProtection,
+                                    onProtectionClick = {
+                                        // مستني الصلاحية: الاختيار "شغال" أصلاً، فما نعملش toggle (كان هيقفلها)
+                                        if (protection != ProtectionState.NeedsPermission) viewModel.toggleProtection()
+                                        if (protection != ProtectionState.On && !hasCallLogPermission) {
+                                            settingsOrigin = null
+                                            settingsPage = SettingsPage.Permissions
+                                        }
+                                    },
                                     onCallClick = { selectedCallKey = it.key() },
                                     onAnalyzeRecording = { recordingPage = RecordingPage.Upload },
                                     onAnalysisHistory = {
@@ -410,11 +477,14 @@ private fun MainScreen(
                                     onCallClick = { selectedCallKey = it.key() }
                                 )
                                 2 -> MessagesScreen(
-                                    messages = uiState.messages,
+                                    messages = uiState.messages.filter {
+                                        // رسالة "الفحص شغال" متظهرش لو الفحص مقفول
+                                        it.type != MessageType.Protection || isChecking
+                                    },
                                     onProfileClick = { showProfile = true }
                                 )
                                 3 -> SettingsScreen(
-                                    isCallProtectionOn = uiState.isProtected,
+                                    isCallProtectionOn = isProtectionActive,
                                     onOpenPage = {
                                         settingsOrigin = null
                                         settingsPage = it

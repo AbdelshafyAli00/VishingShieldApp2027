@@ -1,0 +1,23 @@
+<resources>
+    <string name="blocked_title">Blocked Numbers</string>
+    <string name="blocked_note">Calls from these numbers are rejected while call blocking is turned on.</string>
+    <string name="blocked_empty">No numbers on your blocked list</string>
+    <string name="blocked_unblock">Unblock</string>
+    <string name="report_number">Report suspicious number</string>
+    <string name="report_done">Number reported</string>
+    <string name="report_title">Report this number?</string>
+    <string name="report_message">This number will be saved to your reports.</string>
+    <string name="report_confirm">Report</string>
+    <string name="blocked_off_warning">Call blocking is off. Calls from these numbers will still ring.</string>
+    <string name="blocked_enable">Turn on call blocking</string>
+    <string name="blocked_add_hint">Phone number</string>
+    <string name="blocked_add">Block</string>
+    <string name="blocking_unsupported">Call blocking needs Android 10 or later</string>
+    <string name="alert_channel">Call alerts</string>
+    <string name="alert_high_risk">High-risk number calling</string>
+    <string name="alert_suspicious">Suspicious number calling</string>
+    <string name="alert_text">%1$s · %2$d reports</string>
+    <string name="lookup_searching">Searching…</string>
+    <string name="lookup_not_found">Number not found in the database</string>
+    <string name="lookup_failed">Search failed. Check your connection.</string>
+</resources>

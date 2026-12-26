@@ -26,10 +26,9 @@ class DataStoreDetectionRepository(context: Context) : DetectionRepository {
     private val dataStore = context.applicationContext.detectionDataStore
 
     private object Keys {
-        val PATTERNS = booleanPreferencesKey("suspicious_patterns")
-        val URGENT_MONEY = booleanPreferencesKey("urgent_money")
-        val OTP = booleanPreferencesKey("otp_requests")
-        val IMPERSONATION = booleanPreferencesKey("impersonation")
+        val CALL_HISTORY = booleanPreferencesKey("call_history_checking")
+        val REPUTATION = booleanPreferencesKey("reputation_checking")
+        val SUSPICIOUS_ALERTS = booleanPreferencesKey("suspicious_alerts")
     }
 
     // لو حصل خطأ في قراءة الملف، نرجع للقيم الافتراضية بدل ما التطبيق يقفل
@@ -43,17 +42,15 @@ class DataStoreDetectionRepository(context: Context) : DetectionRepository {
     override suspend fun update(transform: (DetectionSettings) -> DetectionSettings) {
         dataStore.edit { prefs ->
             val updated = transform(prefs.toDetection())
-            prefs[Keys.PATTERNS] = updated.suspiciousPatterns
-            prefs[Keys.URGENT_MONEY] = updated.urgentMoney
-            prefs[Keys.OTP] = updated.otpRequests
-            prefs[Keys.IMPERSONATION] = updated.impersonation
+            prefs[Keys.CALL_HISTORY] = updated.callHistory
+            prefs[Keys.REPUTATION] = updated.reputation
+            prefs[Keys.SUSPICIOUS_ALERTS] = updated.suspiciousAlerts
         }
     }
 
     private fun Preferences.toDetection() = DetectionSettings(
-        suspiciousPatterns = this[Keys.PATTERNS] ?: true,
-        urgentMoney = this[Keys.URGENT_MONEY] ?: true,
-        otpRequests = this[Keys.OTP] ?: true,
-        impersonation = this[Keys.IMPERSONATION] ?: true
+        callHistory = this[Keys.CALL_HISTORY] ?: true,
+        reputation = this[Keys.REPUTATION] ?: true,
+        suspiciousAlerts = this[Keys.SUSPICIOUS_ALERTS] ?: true,
     )
 }

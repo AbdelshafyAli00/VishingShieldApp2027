@@ -17,6 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.outlined.AdminPanelSettings
+import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material.icons.outlined.ContactPhone
 import androidx.compose.material.icons.outlined.GppGood
 import androidx.compose.material.icons.outlined.Info
@@ -92,6 +93,11 @@ fun SettingsScreen(
                             if (isCallProtectionOn) R.string.settings_value_on else R.string.settings_value_off
                         ),
                         onClick = { onOpenPage(SettingsPage.CallProtection) }
+                    ),
+                    SettingsItem.Link(
+                        icon = Icons.Outlined.Block,
+                        title = stringResource(R.string.blocked_title),
+                        onClick = { onOpenPage(SettingsPage.BlockedNumbers) }
                     ),
                     SettingsItem.Link(
                         icon = Icons.Outlined.AdminPanelSettings,

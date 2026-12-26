@@ -1,5 +1,12 @@
 package com.vishingshield.ai.ui.components
 
+import androidx.compose.material.icons.filled.QuestionMark
+import com.vishingshield.ai.model.CallType
+import com.vishingshield.ai.model.Reputation
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -14,7 +21,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.GppGood
 import androidx.compose.material.icons.filled.GppMaybe
 import androidx.compose.material3.Icon
@@ -30,10 +36,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.vishingshield.ai.model.CallRecord
-import com.vishingshield.ai.model.CallStatus
 import com.vishingshield.ai.model.millisAgo
-import com.vishingshield.ai.model.status
-import com.vishingshield.ai.model.timeAgo
 import com.vishingshield.ai.ui.theme.AppColors
 import com.vishingshield.ai.ui.theme.Dimens
 import com.vishingshield.ai.ui.theme.TextSizes
@@ -43,47 +46,39 @@ import com.vishingshield.ai.R
 /*
  ============================================================
  كارت المكالمة المشترك (Home و Calls بيستخدموه).
- شكل كل حالة (Safe / Suspicious / Blocked) متعرّف هنا مرة واحدة:
+ شكل كل حالة (Safe / Suspicious / Unknown) متعرّف هنا مرة واحدة:
  لون الدايرة، والأيقونة، ولون كلمة الحالة.
  ============================================================
  */
 // اسم الحالة اللي بيظهر للمستخدم (من strings.xml). صفحة Calls بتستخدمه كمان.
 @Composable
-fun CallStatus.displayName(): String = stringResource(
+fun Reputation.displayName(): String = stringResource(
     when (this) {
-        CallStatus.Safe -> R.string.status_safe
-        CallStatus.Suspicious -> R.string.status_suspicious
-        CallStatus.Blocked -> R.string.status_blocked
+        Reputation.Safe -> R.string.status_safe
+        Reputation.Suspicious -> R.string.status_suspicious
+        Reputation.Unknown -> R.string.status_unknown
     }
 )
 
-private data class CallStyle(
-    val icon: ImageVector,
-    val circleColor: Color,   // لون الدايرة اللي فيها الأيقونة
-    val iconTint: Color,
-    val statusColor: Color    // لون كلمة الحالة (Safe / Suspicious / Blocked)
+@Composable
+fun CallType.displayName(): String = stringResource(
+    when (this) {
+        CallType.Incoming -> R.string.call_incoming
+        CallType.Outgoing -> R.string.call_outgoing
+        CallType.Missed -> R.string.call_missed
+    }
 )
 
-private fun CallStatus.style(): CallStyle = when (this) {
-    CallStatus.Safe -> CallStyle(
-        icon = Icons.Filled.GppGood,
-        circleColor = AppColors.Teal,
-        iconTint = AppColors.Background,
-        statusColor = AppColors.Teal
-    )
-    CallStatus.Suspicious -> CallStyle(
-        icon = Icons.Filled.GppMaybe,
-        circleColor = AppColors.Danger,
-        iconTint = Color.White,
-        statusColor = AppColors.DangerText
-    )
-    CallStatus.Blocked -> CallStyle(
-        icon = Icons.Filled.Block,
-        circleColor = AppColors.Warning,
-        iconTint = AppColors.Background,
-        statusColor = AppColors.Warning
-    )
+data class ReputationStyle(val icon: ImageVector, val color: Color)
+
+fun Reputation.style(): ReputationStyle = when (this) {
+    Reputation.Safe -> ReputationStyle(Icons.Filled.GppGood, AppColors.Teal)
+    Reputation.Suspicious -> ReputationStyle(Icons.Filled.GppMaybe, AppColors.DangerText)
+    Reputation.Unknown -> ReputationStyle(Icons.Filled.QuestionMark, AppColors.TextSecondary)
 }
+
+fun callDateText(timestamp: Long): String =
+    SimpleDateFormat("d MMM, h:mm a", Locale.ENGLISH).format(Date(timestamp))
 
 @Composable
 fun CallListItem(
@@ -91,9 +86,8 @@ fun CallListItem(
     modifier: Modifier = Modifier,
     onClick: () -> Unit = {}
 ) {
-    val status = call.status
-    val style = status.style()
-    val statusLabel = status.displayName()
+    val style = call.reputation.style()
+    val statusLabel = call.reputation.displayName()
 
     Row(
         modifier = modifier
@@ -109,13 +103,13 @@ fun CallListItem(
             modifier = Modifier
                 .size(Dimens.LeadingIconSize)
                 .clip(CircleShape)
-                .background(style.circleColor),
+                .background(style.color.copy(alpha = 0.18f)),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = style.icon,
                 contentDescription = statusLabel,
-                tint = style.iconTint,
+                tint = style.color,
                 modifier = Modifier.size(Dimens.LeadingGlyphSize)
             )
         }
@@ -136,28 +130,25 @@ fun CallListItem(
             Row(modifier = Modifier.padding(top = 2.dp)) {
                 Text(
                     text = statusLabel,
-                    color = style.statusColor,
+                    color = style.color,
                     fontSize = TextSizes.Body,
                     fontWeight = FontWeight.Medium
                 )
                 Text(
-                    text = " · ${call.timeAgo()}",
+                    text = " · ${call.type.displayName()}" +
+                            if (call.isBlocked) " · ${stringResource(R.string.status_blocked)}" else "",
                     color = AppColors.TextSecondary,
                     fontSize = TextSizes.Body
                 )
             }
 
             // السبب بيظهر بس لو المكالمة مشبوهة أو محظورة
-            if (status != CallStatus.Safe && !call.reason.isNullOrBlank()) {
-                Text(
-                    text = call.reason,
-                    color = AppColors.TextSecondary,
-                    fontSize = TextSizes.Caption,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(top = 2.dp)
-                )
-            }
+            Text(
+                text = callDateText(call.timestamp),
+                color = AppColors.TextSecondary,
+                fontSize = TextSizes.Caption,
+                modifier = Modifier.padding(top = 2.dp)
+            )
         }
     }
 }

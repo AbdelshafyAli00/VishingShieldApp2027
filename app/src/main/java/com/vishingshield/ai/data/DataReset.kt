@@ -31,6 +31,7 @@ class DataStoreDataResetRepository(context: Context) : DataResetRepository {
         appContext.callsDataStore.edit { it.clear() }
         appContext.settingsDataStore.edit { it.clear() }
         appContext.detectionDataStore.edit { it.clear() }
+        appContext.reportsDataStore.edit { it.clear() }
 
         // صور البروفايل المنسوخة جوه ملفات التطبيق
         withContext(Dispatchers.IO) {

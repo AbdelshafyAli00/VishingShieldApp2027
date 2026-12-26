@@ -1,5 +1,12 @@
 package com.vishingshield.ai.ui.screens.about
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material.icons.automirrored.outlined.OpenInNew
+import androidx.compose.material.icons.outlined.Checklist
+import androidx.compose.material.icons.outlined.Contacts
+import androidx.compose.material3.Icon
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -18,9 +25,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Gavel
-import androidx.compose.material.icons.outlined.MailOutline
-import androidx.compose.material.icons.outlined.PrivacyTip
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -42,8 +46,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.vishingshield.ai.R
 import com.vishingshield.ai.ui.components.DetailHeader
-import com.vishingshield.ai.ui.components.SettingsGroup
-import com.vishingshield.ai.ui.components.SettingsItem
 import com.vishingshield.ai.ui.theme.AppColors
 import com.vishingshield.ai.ui.theme.Dimens
 import com.vishingshield.ai.ui.theme.TextSizes
@@ -71,41 +73,8 @@ fun AboutScreen(onBack: () -> Unit = {}) {
             .getOrNull().orEmpty()
     }
 
-    val policyUrl = stringResource(R.string.privacy_policy_url)
     val termsUrl = stringResource(R.string.terms_url)
     val supportEmail = stringResource(R.string.support_email)
-
-    // أي صف مالوش رابط بيتشال (مفيش حاجة وهمية يدوس عليها المستخدم)
-    val items = buildList<SettingsItem> {
-        if (policyUrl.isNotBlank()) add(
-            SettingsItem.Link(
-                icon = Icons.Outlined.PrivacyTip,
-                title = stringResource(R.string.privacy_policy),
-                description = stringResource(R.string.privacy_policy_desc),
-                external = true,
-                onClick = { runCatching { uriHandler.openUri(policyUrl) } }
-            )
-        )
-        if (termsUrl.isNotBlank()) add(
-            SettingsItem.Link(
-                icon = Icons.Outlined.Gavel,
-                title = stringResource(R.string.about_terms),
-                description = stringResource(R.string.about_terms_desc),
-                external = true,
-                onClick = { runCatching { uriHandler.openUri(termsUrl) } }
-            )
-        )
-        if (supportEmail.isNotBlank()) add(
-            SettingsItem.Link(
-                icon = Icons.Outlined.MailOutline,
-                title = stringResource(R.string.about_contact),
-                description = stringResource(R.string.about_contact_desc),
-                external = true,
-                // لو مفيش تطبيق إيميل نتجاهل بدل ما التطبيق يقفل
-                onClick = { runCatching { uriHandler.openUri("mailto:$supportEmail") } }
-            )
-        )
-    }
 
     Column(
         modifier = Modifier
@@ -137,7 +106,7 @@ fun AboutScreen(onBack: () -> Unit = {}) {
                         contentDescription = stringResource(R.string.cd_app_logo),
                         modifier = Modifier
                             .padding(top = 4.dp)
-                            .size(80.dp)
+                            .size(96.dp)
                     )
 
                     // "Vishing" أبيض و"Shield" تيل
@@ -182,11 +151,21 @@ fun AboutScreen(onBack: () -> Unit = {}) {
                         modifier = Modifier.padding(horizontal = 8.dp)
                     )
 
-                    if (items.isNotEmpty()) {
-                        SettingsGroup(
-                            title = stringResource(R.string.about_group_info),
-                            items = items
-                        )
+                    Text(
+                        text = stringResource(R.string.about_group_info),
+                        color = AppColors.TextSecondary,
+                        fontSize = TextSizes.SectionTitle,
+                        modifier = Modifier.fillMaxWidth().padding(top = 16.dp)
+                    )
+                    if (termsUrl.isNotBlank()) {
+                        AboutLink(Icons.Outlined.Checklist, R.string.about_terms, R.string.about_terms_desc) {
+                            runCatching { uriHandler.openUri(termsUrl) }
+                        }
+                    }
+                    if (supportEmail.isNotBlank()) {
+                        AboutLink(Icons.Outlined.Contacts, R.string.about_contact, R.string.about_contact_desc) {
+                            runCatching { uriHandler.openUri("mailto:$supportEmail") }
+                        }
                     }
                 }
 
@@ -217,6 +196,27 @@ fun AboutScreen(onBack: () -> Unit = {}) {
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun AboutLink(icon: ImageVector, titleRes: Int, descRes: Int, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(Dimens.CardRadius))
+            .background(AppColors.Card)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Icon(icon, contentDescription = null, tint = AppColors.Teal)
+        Column(modifier = Modifier.weight(1f)) {
+            Text(stringResource(titleRes), color = AppColors.TextPrimary, fontSize = TextSizes.Title, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(descRes), color = AppColors.TextSecondary, fontSize = TextSizes.Caption)
+        }
+        Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null, tint = AppColors.TextSecondary)
     }
 }
 

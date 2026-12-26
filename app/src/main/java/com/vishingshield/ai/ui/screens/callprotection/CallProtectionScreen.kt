@@ -20,12 +20,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PowerSettingsNew
-import androidx.compose.material.icons.outlined.AccountBalance
 import androidx.compose.material.icons.outlined.GppBad
+import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.Storage
+import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.GppGood
-import androidx.compose.material.icons.outlined.Key
-import androidx.compose.material.icons.outlined.Payments
-import androidx.compose.material.icons.outlined.Timeline
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -45,6 +44,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.vishingshield.ai.R
 import com.vishingshield.ai.model.DetectionSettings
+import com.vishingshield.ai.model.ProtectionState
 import com.vishingshield.ai.ui.components.DetailHeader
 import com.vishingshield.ai.ui.components.InfoNote
 import com.vishingshield.ai.ui.components.SettingsGroup
@@ -59,17 +59,17 @@ import androidx.compose.foundation.layout.fillMaxWidth
 /*
  ============================================================
  صفحة Call protection: الدايرة في النص بحالة الحماية، وتحتها زرار تشغيل/قفل،
- وبعدها الفئات اللي التطبيق بيفحصها (4 مفاتيح).
+ وبعدها خيارات فحص الأرقام (3 مفاتيح).
  - قفل الحماية بيطلب تأكيد (نفس نافذة كارت Home).
- - لما الحماية تتقفل، مفاتيح الفئات بتبقى باهتة ومعطّلة.
- - لو الحماية شغالة وكل الفئات مقفولة، الجملة بتنبّه إن مفيش فحص.
+ - لما الحماية تتقفل، مفاتيح الفحص بتبقى باهتة ومعطّلة.
+ - لو الحماية شغالة وفحص الأرقام مقفول، الجملة بتنبّه إن مفيش فحص.
  الصفحة stateless: بتاخد الحالة من بره وتبعت الأحداث لبره (MainActivity / ViewModel).
  ============================================================
  */
 
 @Composable
 fun CallProtectionScreen(
-    isProtected: Boolean,
+    state: ProtectionState,
     detection: DetectionSettings,
     onBack: () -> Unit = {},
     onTurnOn: () -> Unit = {},
@@ -78,6 +78,8 @@ fun CallProtectionScreen(
 ) {
     // نافذة تأكيد القفل (بتفضل مفتوحة حتى لو الشاشة اتلفت)
     var showTurnOffDialog by rememberSaveable { mutableStateOf(false) }
+    val isProtected = state == ProtectionState.On
+    val needsPermission = state == ProtectionState.NeedsPermission
 
     Column(
         modifier = Modifier
@@ -96,13 +98,14 @@ fun CallProtectionScreen(
             verticalArrangement = Arrangement.spacedBy(Dimens.CardInnerGap)
         ) {
             // لو الحماية شغالة بس مفيش أي فئة مختارة، ننبّه بدل ما نقول "بيتفحص" وهو مش بيفحص حاجة
-            val noChecks = isProtected && !detection.anyEnabled
+            val noChecks = isProtected && !detection.checksNumbers
             StatusHero(
                 icon = if (isProtected) Icons.Outlined.GppGood else Icons.Outlined.GppBad,
                 accent = if (isProtected) AppColors.Teal else AppColors.DangerText,
                 title = stringResource(if (isProtected) R.string.protection_on else R.string.protection_off),
                 subtitle = stringResource(
                     when {
+                        needsPermission -> R.string.protection_needs_permission_sub
                         !isProtected -> R.string.protection_off_sub
                         noChecks -> R.string.protection_no_checks
                         else -> R.string.protection_on_sub
@@ -110,7 +113,11 @@ fun CallProtectionScreen(
                 ),
                 subtitleColor = if (noChecks) AppColors.Warning else AppColors.TextSecondary,
                 buttonText = stringResource(
-                    if (isProtected) R.string.protection_turn_off else R.string.home_turn_on_protection
+                    when (state) {
+                        ProtectionState.On -> R.string.protection_turn_off
+                        ProtectionState.NeedsPermission -> R.string.protection_allow_call_log
+                        ProtectionState.Off -> R.string.home_turn_on_protection
+                    }
                 ),
                 filledButton = !isProtected,
                 onButtonClick = if (isProtected) { { showTurnOffDialog = true } } else onTurnOn
@@ -120,43 +127,33 @@ fun CallProtectionScreen(
                 title = stringResource(R.string.protection_what_we_check),
                 items = listOf(
                     SettingsItem.Toggle(
-                        icon = Icons.Outlined.Timeline,
-                        title = stringResource(R.string.protection_patterns),
-                        description = stringResource(R.string.protection_patterns_desc),
-                        checked = detection.suspiciousPatterns,
+                        icon = Icons.Outlined.History,
+                        title = stringResource(R.string.protection_history),
+                        description = stringResource(R.string.protection_history_desc),
+                        checked = detection.callHistory,
                         enabled = isProtected,
                         onCheckedChange = { value ->
-                            onDetectionChange { it.copy(suspiciousPatterns = value) }
+                            onDetectionChange { it.copy(callHistory = value) }
                         }
                     ),
                     SettingsItem.Toggle(
-                        icon = Icons.Outlined.Payments,
-                        title = stringResource(R.string.protection_money),
-                        description = stringResource(R.string.protection_money_desc),
-                        checked = detection.urgentMoney,
-                        enabled = isProtected,
+                        icon = Icons.Outlined.Storage,
+                        title = stringResource(R.string.protection_reputation),
+                        description = stringResource(R.string.protection_reputation_desc),
+                        checked = detection.reputation,
+                        enabled = isProtected && detection.callHistory,
                         onCheckedChange = { value ->
-                            onDetectionChange { it.copy(urgentMoney = value) }
+                            onDetectionChange { it.copy(reputation = value) }
                         }
                     ),
                     SettingsItem.Toggle(
-                        icon = Icons.Outlined.Key,
-                        title = stringResource(R.string.protection_otp),
-                        description = stringResource(R.string.protection_otp_desc),
-                        checked = detection.otpRequests,
-                        enabled = isProtected,
+                        icon = Icons.Outlined.NotificationsActive,
+                        title = stringResource(R.string.protection_suspicious),
+                        description = stringResource(R.string.protection_suspicious_desc),
+                        checked = detection.suspiciousAlerts,
+                        enabled = isProtected && detection.checksNumbers,
                         onCheckedChange = { value ->
-                            onDetectionChange { it.copy(otpRequests = value) }
-                        }
-                    ),
-                    SettingsItem.Toggle(
-                        icon = Icons.Outlined.AccountBalance,
-                        title = stringResource(R.string.protection_impersonation),
-                        description = stringResource(R.string.protection_impersonation_desc),
-                        checked = detection.impersonation,
-                        enabled = isProtected,
-                        onCheckedChange = { value ->
-                            onDetectionChange { it.copy(impersonation = value) }
+                            onDetectionChange { it.copy(suspiciousAlerts = value) }
                         }
                     )
                 )
@@ -180,25 +177,30 @@ fun CallProtectionScreen(
 @Preview(showBackground = true, widthDp = 412, heightDp = 917)
 @Composable
 private fun CallProtectionOnPreview() {
-    CallProtectionScreen(isProtected = true, detection = DetectionSettings())
+    CallProtectionScreen(state = ProtectionState.On, detection = DetectionSettings())
 }
 
 @Preview(showBackground = true, widthDp = 412, heightDp = 917)
 @Composable
 private fun CallProtectionOffPreview() {
-    CallProtectionScreen(isProtected = false, detection = DetectionSettings())
+    CallProtectionScreen(state = ProtectionState.Off, detection = DetectionSettings())
+}
+
+@Preview(showBackground = true, widthDp = 412, heightDp = 917)
+@Composable
+private fun CallProtectionNeedsPermissionPreview() {
+    CallProtectionScreen(state = ProtectionState.NeedsPermission, detection = DetectionSettings())
 }
 
 @Preview(showBackground = true, widthDp = 412, heightDp = 917)
 @Composable
 private fun CallProtectionNoChecksPreview() {
     CallProtectionScreen(
-        isProtected = true,
+        state = ProtectionState.On,
         detection = DetectionSettings(
-            suspiciousPatterns = false,
-            urgentMoney = false,
-            otpRequests = false,
-            impersonation = false
+            callHistory = false,
+            reputation = false,
+            suspiciousAlerts = false
         )
     )
 }
