@@ -92,7 +92,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         // غيريها لـ false عشان التطبيق يشتغل Light
-        val darkTheme = false
+        val darkTheme = true
 
         // أيقونات شريط الحالة والتنقل: فاتحة في الـ Dark وغامقة في الـ Light
         val barStyle = if (darkTheme) {
