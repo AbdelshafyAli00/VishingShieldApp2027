@@ -1,3 +1,4 @@
+
 package com.vishingshield.ai.ui.screens.login
 
 import androidx.compose.foundation.Image
@@ -59,12 +60,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.vishingshield.ai.R
-import com.vishingshield.ai.ui.theme.HeadlineColor
-import com.vishingshield.ai.ui.theme.InputFieldBackground
-import com.vishingshield.ai.ui.theme.NavyBackground
-import com.vishingshield.ai.ui.theme.Turquoise
+import com.vishingshield.ai.ui.theme.LocalAppColors
 import com.vishingshield.ai.ui.theme.VishingShieldTheme
-import com.vishingshield.ai.ui.theme.White
 
 private const val OTP_LENGTH = 6
 
@@ -78,187 +75,191 @@ fun VerifyCodeScreen(
     // Store 6 fixed slots as a String (' ' represents an empty slot) for safe rememberSaveable persistence.
     var otpSlots by rememberSaveable { mutableStateOf(" ".repeat(OTP_LENGTH)) }
 
+    val colors = LocalAppColors.current
+
     val focusManager = LocalFocusManager.current
     val density = LocalDensity.current
 
     val maskedEmail = remember(email) { maskEmailAddress(email) }
     val otpCode = remember(otpSlots) { otpSlots.filter { it.isDigit() } }
 
-    VishingShieldTheme {
-        BoxWithConstraints(
-            modifier = modifier
-                .fillMaxSize()
-                .background(NavyBackground)
-        ) {
-            val screenWidth = maxWidth
-            val screenHeight = maxHeight
+    BoxWithConstraints(
+        modifier = modifier
+            .fillMaxSize()
+            .background(colors.background)
+    ) {
+        val screenWidth = maxWidth
+        val screenHeight = maxHeight
 
-            // Exact same button vertical position calculation as LoginScreen / PhoneSetup1Screen
-            val illustrationHeight =
-                (screenHeight * 0.34f).coerceIn(220.dp, 290.dp)
+        // Exact same button vertical position calculation as LoginScreen / PhoneSetup1Screen
+        val illustrationHeight =
+            (screenHeight * 0.34f).coerceIn(220.dp, 290.dp)
 
-            val illustrationToHeadingGap =
-                (screenHeight * 0.028f).coerceIn(16.dp, 24.dp)
+        val illustrationToHeadingGap =
+            (screenHeight * 0.028f).coerceIn(16.dp, 24.dp)
 
-            val descriptionToIndicatorsGap =
-                (screenHeight * 0.052f).coerceIn(28.dp, 46.dp)
+        val descriptionToIndicatorsGap =
+            (screenHeight * 0.052f).coerceIn(28.dp, 46.dp)
 
-            val indicatorsToButtonGap =
-                (screenHeight * 0.050f).coerceIn(26.dp, 44.dp)
+        val indicatorsToButtonGap =
+            (screenHeight * 0.050f).coerceIn(26.dp, 44.dp)
 
-            val onboardingTextHeight = with(density) {
-                23.sp.toDp() * 2 + 21.sp.toDp() * 3
-            }
+        val onboardingTextHeight = with(density) {
+            23.sp.toDp() * 2 + 21.sp.toDp() * 3
+        }
 
-            val fixedHeightBeforeButton =
-                illustrationHeight +
-                        illustrationToHeadingGap +
-                        onboardingTextHeight +
-                        14.dp +
-                        descriptionToIndicatorsGap +
-                        4.5.dp +
-                        indicatorsToButtonGap +
-                        48.dp
+        val fixedHeightBeforeButton =
+            illustrationHeight +
+                    illustrationToHeadingGap +
+                    onboardingTextHeight +
+                    14.dp +
+                    descriptionToIndicatorsGap +
+                    4.5.dp +
+                    indicatorsToButtonGap +
+                    48.dp
 
-            val remainingHeight =
-                (screenHeight - fixedHeightBeforeButton).coerceAtLeast(0.dp)
+        val remainingHeight =
+            (screenHeight - fixedHeightBeforeButton).coerceAtLeast(0.dp)
 
-            val bottomSpacerHeight =
-                remainingHeight * (0.7f / 2.9f)
+        val bottomSpacerHeight =
+            remainingHeight * (0.7f / 2.9f)
 
-            val buttonTop =
-                screenHeight - bottomSpacerHeight - 48.dp
+        val buttonTop =
+            screenHeight - bottomSpacerHeight - 48.dp
 
-            // Reference top-edge calculation from LoginScreen / PhoneSetup1Screen so the logo starts at the exact same Y
-            val referenceLogoSize =
-                (screenHeight * 0.115f).coerceIn(72.dp, 108.dp)
+        // Reference top-edge calculation from LoginScreen / PhoneSetup1Screen so the logo starts at the exact same Y
+        val referenceLogoSize =
+            (screenHeight * 0.115f).coerceIn(72.dp, 108.dp)
 
-            val fieldSpacing =
-                (screenHeight * 0.022f).coerceIn(12.dp, 20.dp)
+        val fieldSpacing =
+            (screenHeight * 0.022f).coerceIn(12.dp, 20.dp)
 
-            val loginColumnFixedHeight = with(density) {
-                referenceLogoSize +
-                        10.dp +
-                        28.sp.toDp() +
-                        4.dp +
-                        19.sp.toDp() +
-                        28.sp.toDp() +
-                        8.dp +
-                        19.sp.toDp() +
-                        19.sp.toDp() +
-                        6.dp +
-                        48.dp +
-                        fieldSpacing +
-                        19.sp.toDp() +
-                        6.dp +
-                        48.dp +
-                        8.dp +
-                        18.sp.toDp() +
-                        8.dp
-            }
+        val loginColumnFixedHeight = with(density) {
+            referenceLogoSize +
+                    10.dp +
+                    28.sp.toDp() +
+                    4.dp +
+                    19.sp.toDp() +
+                    28.sp.toDp() +
+                    8.dp +
+                    19.sp.toDp() +
+                    19.sp.toDp() +
+                    6.dp +
+                    48.dp +
+                    fieldSpacing +
+                    19.sp.toDp() +
+                    6.dp +
+                    48.dp +
+                    8.dp +
+                    18.sp.toDp() +
+                    8.dp
+        }
 
-            val loginWeightedSpace =
-                (buttonTop - loginColumnFixedHeight).coerceAtLeast(0.dp)
+        val loginWeightedSpace =
+            (buttonTop - loginColumnFixedHeight).coerceAtLeast(0.dp)
 
-            val topSpacerHeight = loginWeightedSpace * (1.25f / 3.20f)
+        val topSpacerHeight = loginWeightedSpace * (1.25f / 3.20f)
 
-            val logoSize =
-                (screenHeight * 0.12f).coerceIn(76.dp, 112.dp)
+        val logoSize =
+            (screenHeight * 0.12f).coerceIn(76.dp, 112.dp)
 
-            val otpBoxSpacing = if (screenWidth < 360.dp) 6.dp else 10.dp
+        val otpBoxSpacing = if (screenWidth < 360.dp) 6.dp else 10.dp
 
-            Box(modifier = Modifier.fillMaxSize()) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(buttonTop)
-                        .padding(horizontal = 24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Spacer(modifier = Modifier.height(topSpacerHeight))
+        Box(modifier = Modifier.fillMaxSize()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(buttonTop)
+                    .padding(horizontal = 24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Spacer(modifier = Modifier.height(topSpacerHeight))
 
-                    Image(
-                        painter = painterResource(id = R.drawable.verification_logo),
-                        contentDescription = "Email Verification Logo",
-                        contentScale = ContentScale.Fit,
-                        modifier = Modifier.size(logoSize)
-                    )
+                Image(
+                    painter = painterResource(id = R.drawable.verification_logo),
+                    contentDescription = "Email Verification Logo",
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.size(logoSize)
+                )
 
-                    Spacer(modifier = Modifier.height(14.dp))
+                Spacer(modifier = Modifier.height(14.dp))
+
+                Text(
+                    text = "Verify Your Email",
+                    style = MaterialTheme.typography.headlineMedium.copy(
+                        fontSize = 24.sp,
+                        lineHeight = 26.sp,
+                        fontWeight = FontWeight.Bold
+                    ),
+                    color = colors.textPrimary,
+                    textAlign = TextAlign.Center
+                )
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                Text(
+                    text = "We've sent a verification code to your Email",
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        fontSize = 16.sp,
+                        lineHeight = 19.sp,
+                        fontWeight = FontWeight.Medium
+                    ),
+                    color = colors.textSecondary,
+                    textAlign = TextAlign.Center
+                )
+
+                if (maskedEmail.isNotEmpty()) {
+                    Spacer(modifier = Modifier.height(8.dp))
 
                     Text(
-                        text = "Verify Your Email",
-                        style = MaterialTheme.typography.headlineMedium.copy(
-                            fontSize = 24.sp,
-                            lineHeight = 26.sp,
-                            fontWeight = FontWeight.Bold
-                        ),
-                        color = White,
-                        textAlign = TextAlign.Center
-                    )
-
-                    Spacer(modifier = Modifier.height(10.dp))
-
-                    Text(
-                        text = "We've sent a verification code to your Email",
+                        text = maskedEmail,
                         style = MaterialTheme.typography.bodyMedium.copy(
                             fontSize = 16.sp,
                             lineHeight = 19.sp,
                             fontWeight = FontWeight.Medium
                         ),
-                        color = HeadlineColor,
+                        color = colors.textSecondary,
                         textAlign = TextAlign.Center
                     )
-
-                    if (maskedEmail.isNotEmpty()) {
-                        Spacer(modifier = Modifier.height(8.dp))
-
-                        Text(
-                            text = maskedEmail,
-                            style = MaterialTheme.typography.bodyMedium.copy(
-                                fontSize = 16.sp,
-                                lineHeight = 19.sp,
-                                fontWeight = FontWeight.Medium
-                            ),
-                            color = HeadlineColor,
-                            textAlign = TextAlign.Center
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.weight(0.45f))
-
-                    VerifyOtpRow(
-                        otpSlots = otpSlots,
-                        onOtpSlotsChange = { otpSlots = it },
-                        boxSpacing = otpBoxSpacing,
-                        onDone = {
-                            focusManager.clearFocus()
-                            onVerifyClick(otpSlots.filter { it.isDigit() })
-                        },
-                        modifier = Modifier.fillMaxWidth()
-                    )
-
-                    Spacer(modifier = Modifier.height(20.dp))
-
-                    VerifyResendFooter(onResendCodeClick = onResendCodeClick)
-
-                    Spacer(modifier = Modifier.weight(1.35f))
                 }
 
-                // Verify Code button positioned at the exact same vertical offset as Log in login_screen.kt
-                VerifyCodePrimaryButton(
-                    onClick = {
+                Spacer(modifier = Modifier.weight(0.45f))
+
+                VerifyOtpRow(
+                    otpSlots = otpSlots,
+                    onOtpSlotsChange = { otpSlots = it },
+                    boxSpacing = otpBoxSpacing,
+                    onDone = {
                         focusManager.clearFocus()
-                        onVerifyClick(otpCode)
+                        if (otpCode.length == OTP_LENGTH) {
+                            onVerifyClick(otpCode)
+                        }
                     },
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .offset(y = buttonTop)
-                        .fillMaxWidth()
-                        .padding(horizontal = 24.dp)
-                        .height(48.dp)
+                    modifier = Modifier.fillMaxWidth()
                 )
+
+                Spacer(modifier = Modifier.height(20.dp))
+
+                VerifyResendFooter(onResendCodeClick = onResendCodeClick)
+
+                Spacer(modifier = Modifier.weight(1.35f))
             }
+
+            // Verify Code button positioned at the exact same vertical offset as Log in login_screen.kt
+            VerifyCodePrimaryButton(
+                onClick = {
+                    focusManager.clearFocus()
+                    if (otpCode.length == OTP_LENGTH) {
+                        onVerifyClick(otpCode)
+                    }
+                },
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .offset(y = buttonTop)
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp)
+                    .height(48.dp)
+            )
         }
     }
 }
@@ -360,6 +361,8 @@ private fun OtpDigitBox(
     onDone: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val colors = LocalAppColors.current
+
     var isFocused by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(12.dp)
     val borderWidth = if (isFocused) 1.8.dp else 1.2.dp
@@ -375,12 +378,12 @@ private fun OtpDigitBox(
         },
         singleLine = true,
         textStyle = MaterialTheme.typography.headlineMedium.copy(
-            color = White,
+            color = colors.textPrimary,
             fontSize = 20.sp,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center
         ),
-        cursorBrush = SolidColor(Turquoise),
+        cursorBrush = SolidColor(colors.primary),
         keyboardOptions = KeyboardOptions(
             keyboardType = KeyboardType.Number,
             imeAction = if (isLastBox) ImeAction.Done else ImeAction.Next
@@ -390,10 +393,10 @@ private fun OtpDigitBox(
         ),
         modifier = modifier
             .clip(shape)
-            .background(InputFieldBackground)
+            .background(colors.inputBackground)
             .border(
                 width = borderWidth,
-                color = Turquoise,
+                color = colors.primary,
                 shape = shape
             )
             .focusRequester(focusRequester)
@@ -426,6 +429,8 @@ private fun VerifyResendFooter(
     onResendCodeClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val colors = LocalAppColors.current
+
     Row(
         modifier = modifier,
         horizontalArrangement = Arrangement.Center,
@@ -438,7 +443,7 @@ private fun VerifyResendFooter(
                 lineHeight = 18.sp,
                 fontWeight = FontWeight.Medium
             ),
-            color = HeadlineColor
+            color = colors.textSecondary
         )
 
         Text(
@@ -448,7 +453,7 @@ private fun VerifyResendFooter(
                 lineHeight = 18.sp,
                 fontWeight = FontWeight.Bold
             ),
-            color = Turquoise,
+            color = colors.primary,
             modifier = Modifier
                 .clip(RoundedCornerShape(4.dp))
                 .clickable(onClick = onResendCodeClick)
@@ -462,20 +467,22 @@ private fun VerifyCodePrimaryButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val colors = LocalAppColors.current
+
     Button(
         onClick = onClick,
         modifier = modifier,
         shape = RoundedCornerShape(12.dp),
         colors = ButtonDefaults.buttonColors(
-            containerColor = Turquoise,
-            contentColor = NavyBackground
+            containerColor = colors.primary,
+            contentColor = colors.background
         ),
         contentPadding = PaddingValues(0.dp)
     ) {
         Text(
             text = "Verify Code",
             style = MaterialTheme.typography.labelLarge,
-            color = NavyBackground,
+            color = colors.background,
             textAlign = TextAlign.Center
         )
     }
@@ -508,3 +515,4 @@ private fun VerifyCodeScreenPreview() {
         )
     }
 }
+

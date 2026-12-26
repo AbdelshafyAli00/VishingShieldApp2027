@@ -4,6 +4,9 @@ package com.vishingshield.ai.ui.screens.signup
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -50,16 +53,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.vishingshield.ai.R
-import com.vishingshield.ai.ui.theme.HeadlineColor
-import com.vishingshield.ai.ui.theme.InputFieldBackground
-import com.vishingshield.ai.ui.theme.NavyBackground
-import com.vishingshield.ai.ui.theme.Turquoise
+import com.vishingshield.ai.ui.theme.LocalAppColors
 import com.vishingshield.ai.ui.theme.VishingShieldTheme
-import com.vishingshield.ai.ui.theme.White
 import com.vishingshield.ai.viewmodel.AccountInfoViewModel
-import androidx.compose.foundation.border
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsFocusedAsState
+
 @Composable
 fun AccountInfoScreen(
     modifier: Modifier = Modifier,
@@ -71,6 +68,7 @@ fun AccountInfoScreen(
         confirmPassword: String
     ) -> Unit = { _, _, _, _ -> }
 ) {
+    val colors = LocalAppColors.current
     val uiState = accountInfoViewModel.uiState
 
     var passwordVisible by remember { mutableStateOf(false) }
@@ -80,269 +78,267 @@ fun AccountInfoScreen(
     val density = LocalDensity.current
     val scrollState = rememberScrollState()
 
-    VishingShieldTheme {
-        BoxWithConstraints(
-            modifier = modifier
-                .fillMaxSize()
-                .background(NavyBackground)
-        ) {
-            val screenHeight = maxHeight
+    BoxWithConstraints(
+        modifier = modifier
+            .fillMaxSize()
+            .background(colors.background)
+    ) {
+        val screenHeight = maxHeight
 
-            val illustrationHeight =
-                (screenHeight * 0.34f).coerceIn(220.dp, 290.dp)
+        val illustrationHeight =
+            (screenHeight * 0.34f).coerceIn(220.dp, 290.dp)
 
-            val illustrationToHeadingGap =
-                (screenHeight * 0.028f).coerceIn(16.dp, 24.dp)
+        val illustrationToHeadingGap =
+            (screenHeight * 0.028f).coerceIn(16.dp, 24.dp)
 
-            val descriptionToIndicatorsGap =
-                (screenHeight * 0.052f).coerceIn(28.dp, 46.dp)
+        val descriptionToIndicatorsGap =
+            (screenHeight * 0.052f).coerceIn(28.dp, 46.dp)
 
-            val indicatorsToButtonGap =
-                (screenHeight * 0.050f).coerceIn(26.dp, 44.dp)
+        val indicatorsToButtonGap =
+            (screenHeight * 0.050f).coerceIn(26.dp, 44.dp)
 
-            val onboardingTextHeight = with(density) {
-                23.sp.toDp() * 2 + 21.sp.toDp() * 3
-            }
+        val onboardingTextHeight = with(density) {
+            23.sp.toDp() * 2 + 21.sp.toDp() * 3
+        }
 
-            val fixedHeightBeforeButton =
-                illustrationHeight +
-                        illustrationToHeadingGap +
-                        onboardingTextHeight +
-                        14.dp +
-                        descriptionToIndicatorsGap +
-                        4.5.dp +
-                        indicatorsToButtonGap +
-                        48.dp
+        val fixedHeightBeforeButton =
+            illustrationHeight +
+                    illustrationToHeadingGap +
+                    onboardingTextHeight +
+                    14.dp +
+                    descriptionToIndicatorsGap +
+                    4.5.dp +
+                    indicatorsToButtonGap +
+                    48.dp
 
-            val remainingHeight =
-                (screenHeight - fixedHeightBeforeButton).coerceAtLeast(0.dp)
+        val remainingHeight =
+            (screenHeight - fixedHeightBeforeButton).coerceAtLeast(0.dp)
 
-            val bottomSpacerHeight =
-                remainingHeight * (0.7f / 2.9f)
+        val bottomSpacerHeight =
+            remainingHeight * (0.7f / 2.9f)
 
-            // مكان الزر ثابت
-            val buttonTop =
-                screenHeight - bottomSpacerHeight - 48.dp
+        // مكان الزر ثابت
+        val buttonTop =
+            screenHeight - bottomSpacerHeight - 48.dp
 
-            val logoSize =
-                (screenHeight * 0.115f).coerceIn(72.dp, 108.dp)
+        val logoSize =
+            (screenHeight * 0.115f).coerceIn(72.dp, 108.dp)
 
-            val loginColumnFixedHeight = with(density) {
-                logoSize +
-                        10.dp +
-                        28.sp.toDp() +
-                        4.dp +
-                        19.sp.toDp() +
-                        28.sp.toDp() +
-                        8.dp +
-                        19.sp.toDp() +
-                        19.sp.toDp() +
-                        6.dp +
-                        48.dp +
-                        12.dp +
-                        19.sp.toDp() +
-                        6.dp +
-                        48.dp +
-                        8.dp +
-                        18.sp.toDp() +
-                        8.dp
-            }
+        val loginColumnFixedHeight = with(density) {
+            logoSize +
+                    10.dp +
+                    28.sp.toDp() +
+                    4.dp +
+                    19.sp.toDp() +
+                    28.sp.toDp() +
+                    8.dp +
+                    19.sp.toDp() +
+                    19.sp.toDp() +
+                    6.dp +
+                    48.dp +
+                    12.dp +
+                    19.sp.toDp() +
+                    6.dp +
+                    48.dp +
+                    8.dp +
+                    18.sp.toDp() +
+                    8.dp
+        }
 
-            val loginWeightedSpace =
-                (buttonTop - loginColumnFixedHeight).coerceAtLeast(0.dp)
+        val loginWeightedSpace =
+            (buttonTop - loginColumnFixedHeight).coerceAtLeast(0.dp)
 
-            val topSpacerHeight =
-                loginWeightedSpace * (1.25f / 3.20f)
+        val topSpacerHeight =
+            loginWeightedSpace * (1.25f / 3.20f)
 
-            val brandHeaderHeight = with(density) {
-                logoSize + 10.dp + 28.sp.toDp() + 4.dp + 19.sp.toDp()
-            }
+        val brandHeaderHeight = with(density) {
+            logoSize + 10.dp + 28.sp.toDp() + 4.dp + 19.sp.toDp()
+        }
 
-            val availableFormHeight =
-                (buttonTop - topSpacerHeight - brandHeaderHeight)
-                    .coerceAtLeast(0.dp)
+        val availableFormHeight =
+            (buttonTop - topSpacerHeight - brandHeaderHeight)
+                .coerceAtLeast(0.dp)
 
-            val errorSlotHeight = 18.dp
+        val errorSlotHeight = 18.dp
 
-            // أربع مجموعات: Name, Email, Password, Confirm Password
-            val fourGroupsHeight = with(density) {
-                (19.sp.toDp() + 6.dp + 48.dp) * 4
-            } + errorSlotHeight * 4
+        // أربع مجموعات: Name, Email, Password, Confirm Password
+        val fourGroupsHeight = with(density) {
+            (19.sp.toDp() + 6.dp + 48.dp) * 4
+        } + errorSlotHeight * 4
 
-            val remainingFormSpace =
-                (availableFormHeight - fourGroupsHeight).coerceAtLeast(0.dp)
+        val remainingFormSpace =
+            (availableFormHeight - fourGroupsHeight).coerceAtLeast(0.dp)
 
-            val baseFormToButtonGap =
-                (remainingFormSpace * 0.23f).coerceIn(24.dp, 28.dp)
+        val baseFormToButtonGap =
+            (remainingFormSpace * 0.23f).coerceIn(24.dp, 28.dp)
 
-            val baseHeaderToFormGap =
-                ((remainingFormSpace - baseFormToButtonGap) * 0.30f)
-                    .coerceIn(14.dp, 28.dp)
+        val baseHeaderToFormGap =
+            ((remainingFormSpace - baseFormToButtonGap) * 0.30f)
+                .coerceIn(14.dp, 28.dp)
 
-            val inputGroupGap =
-                ((remainingFormSpace - baseFormToButtonGap -
-                        baseHeaderToFormGap) / 3f)
-                    .coerceAtLeast(12.dp)
+        val inputGroupGap =
+            ((remainingFormSpace - baseFormToButtonGap -
+                    baseHeaderToFormGap) / 3f)
+                .coerceAtLeast(12.dp)
 
-            val headerToFormGap =
-                (baseHeaderToFormGap - 10.dp).coerceAtLeast(10.dp)
+        val headerToFormGap =
+            (baseHeaderToFormGap - 10.dp).coerceAtLeast(10.dp)
 
-            val formToButtonGap =
-                (remainingFormSpace - headerToFormGap -
-                        inputGroupGap * 3f)
-                    .coerceAtLeast(24.dp)
+        val formToButtonGap =
+            (remainingFormSpace - headerToFormGap -
+                    inputGroupGap * 3f)
+                .coerceAtLeast(24.dp)
 
-            val imeBottom = with(density) {
-                WindowInsets.ime.getBottom(this).toDp()
-            }
+        val imeBottom = with(density) {
+            WindowInsets.ime.getBottom(this).toDp()
+        }
 
-            val formViewportHeight =
-                (screenHeight - maxOf(screenHeight - buttonTop, imeBottom))
-                    .coerceAtLeast(0.dp)
+        val formViewportHeight =
+            (screenHeight - maxOf(screenHeight - buttonTop, imeBottom))
+                .coerceAtLeast(0.dp)
 
-            Box(modifier = Modifier.fillMaxSize()) {
+        Box(modifier = Modifier.fillMaxSize()) {
 
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(formViewportHeight)
-                        .verticalScroll(scrollState)
-                        .padding(horizontal = 24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Spacer(modifier = Modifier.height(topSpacerHeight))
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(formViewportHeight)
+                    .verticalScroll(scrollState)
+                    .padding(horizontal = 24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Spacer(modifier = Modifier.height(topSpacerHeight))
 
-                    AccountInfoBrandHeader(logoSize = logoSize)
+                AccountInfoBrandHeader(logoSize = logoSize)
 
-                    Spacer(modifier = Modifier.height(headerToFormGap))
+                Spacer(modifier = Modifier.height(headerToFormGap))
 
-                    AccountInfoLabeledField(
-                        label = "Name",
-                        value = uiState.name,
-                        onValueChange = accountInfoViewModel::onNameChange,
-                        errorMessage = uiState.nameError,
-                        placeholder = "Name",
-                        keyboardOptions = KeyboardOptions(
-                            capitalization = KeyboardCapitalization.Words,
-                            keyboardType = KeyboardType.Text,
-                            imeAction = ImeAction.Next
-                        ),
-                        keyboardActions = KeyboardActions(
-                            onNext = {
-                                focusManager.moveFocus(FocusDirection.Down)
-                            }
-                        )
-                    )
-
-                    Spacer(modifier = Modifier.height(inputGroupGap))
-
-                    AccountInfoLabeledField(
-                        label = "Email",
-                        value = uiState.email,
-                        onValueChange = accountInfoViewModel::onEmailChange,
-                        errorMessage = uiState.emailError,
-                        placeholder = "Email",
-                        keyboardOptions = KeyboardOptions(
-                            keyboardType = KeyboardType.Email,
-                            imeAction = ImeAction.Next
-                        ),
-                        keyboardActions = KeyboardActions(
-                            onNext = {
-                                focusManager.moveFocus(FocusDirection.Down)
-                            }
-                        )
-                    )
-
-                    Spacer(modifier = Modifier.height(inputGroupGap))
-
-                    AccountInfoLabeledField(
-                        label = "Password",
-                        value = uiState.password,
-                        onValueChange = accountInfoViewModel::onPasswordChange,
-                        errorMessage = uiState.passwordError,
-                        placeholder = "Password",
-                        keyboardOptions = KeyboardOptions(
-                            keyboardType = KeyboardType.Password,
-                            imeAction = ImeAction.Next
-                        ),
-                        keyboardActions = KeyboardActions(
-                            onNext = {
-                                focusManager.moveFocus(FocusDirection.Down)
-                            }
-                        ),
-                        visualTransformation = if (passwordVisible) {
-                            VisualTransformation.None
-                        } else {
-                            PasswordVisualTransformation()
-                        },
-                        trailingContent = {
-                            PasswordVisibilityToggle(
-                                visible = passwordVisible,
-                                onToggle = {
-                                    passwordVisible = !passwordVisible
-                                },
-                                fieldLabel = "password"
-                            )
+                AccountInfoLabeledField(
+                    label = "Name",
+                    value = uiState.name,
+                    onValueChange = accountInfoViewModel::onNameChange,
+                    errorMessage = uiState.nameError,
+                    placeholder = "Name",
+                    keyboardOptions = KeyboardOptions(
+                        capitalization = KeyboardCapitalization.Words,
+                        keyboardType = KeyboardType.Text,
+                        imeAction = ImeAction.Next
+                    ),
+                    keyboardActions = KeyboardActions(
+                        onNext = {
+                            focusManager.moveFocus(FocusDirection.Down)
                         }
                     )
-
-                    Spacer(modifier = Modifier.height(inputGroupGap))
-
-                    AccountInfoLabeledField(
-                        label = "Confirm Password",
-                        value = uiState.confirmPassword,
-                        onValueChange =
-                            accountInfoViewModel::onConfirmPasswordChange,
-                        errorMessage = uiState.confirmPasswordError,
-                        placeholder = "Confirm Password",
-                        keyboardOptions = KeyboardOptions(
-                            keyboardType = KeyboardType.Password,
-                            imeAction = ImeAction.Done
-                        ),
-                        keyboardActions = KeyboardActions(
-                            onDone = { focusManager.clearFocus() }
-                        ),
-                        visualTransformation = if (confirmPasswordVisible) {
-                            VisualTransformation.None
-                        } else {
-                            PasswordVisualTransformation()
-                        },
-                        trailingContent = {
-                            PasswordVisibilityToggle(
-                                visible = confirmPasswordVisible,
-                                onToggle = {
-                                    confirmPasswordVisible =
-                                        !confirmPasswordVisible
-                                },
-                                fieldLabel = "confirm password"
-                            )
-                        }
-                    )
-
-                    Spacer(modifier = Modifier.height(formToButtonGap))
-                }
-
-                AccountInfoPrimaryButton(
-                    onClick = {
-                        focusManager.clearFocus()
-
-                        if (accountInfoViewModel.validateAccountInfo()) {
-                            onSignUpClick(
-                                uiState.name,
-                                uiState.email,
-                                uiState.password,
-                                uiState.confirmPassword
-                            )
-                        }
-                    },
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .offset(y = buttonTop)
-                        .fillMaxWidth()
-                        .padding(horizontal = 24.dp)
-                        .height(48.dp)
                 )
+
+                Spacer(modifier = Modifier.height(inputGroupGap))
+
+                AccountInfoLabeledField(
+                    label = "Email",
+                    value = uiState.email,
+                    onValueChange = accountInfoViewModel::onEmailChange,
+                    errorMessage = uiState.emailError,
+                    placeholder = "Email",
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Email,
+                        imeAction = ImeAction.Next
+                    ),
+                    keyboardActions = KeyboardActions(
+                        onNext = {
+                            focusManager.moveFocus(FocusDirection.Down)
+                        }
+                    )
+                )
+
+                Spacer(modifier = Modifier.height(inputGroupGap))
+
+                AccountInfoLabeledField(
+                    label = "Password",
+                    value = uiState.password,
+                    onValueChange = accountInfoViewModel::onPasswordChange,
+                    errorMessage = uiState.passwordError,
+                    placeholder = "Password",
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Password,
+                        imeAction = ImeAction.Next
+                    ),
+                    keyboardActions = KeyboardActions(
+                        onNext = {
+                            focusManager.moveFocus(FocusDirection.Down)
+                        }
+                    ),
+                    visualTransformation = if (passwordVisible) {
+                        VisualTransformation.None
+                    } else {
+                        PasswordVisualTransformation()
+                    },
+                    trailingContent = {
+                        PasswordVisibilityToggle(
+                            visible = passwordVisible,
+                            onToggle = {
+                                passwordVisible = !passwordVisible
+                            },
+                            fieldLabel = "password"
+                        )
+                    }
+                )
+
+                Spacer(modifier = Modifier.height(inputGroupGap))
+
+                AccountInfoLabeledField(
+                    label = "Confirm Password",
+                    value = uiState.confirmPassword,
+                    onValueChange =
+                        accountInfoViewModel::onConfirmPasswordChange,
+                    errorMessage = uiState.confirmPasswordError,
+                    placeholder = "Confirm Password",
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Password,
+                        imeAction = ImeAction.Done
+                    ),
+                    keyboardActions = KeyboardActions(
+                        onDone = { focusManager.clearFocus() }
+                    ),
+                    visualTransformation = if (confirmPasswordVisible) {
+                        VisualTransformation.None
+                    } else {
+                        PasswordVisualTransformation()
+                    },
+                    trailingContent = {
+                        PasswordVisibilityToggle(
+                            visible = confirmPasswordVisible,
+                            onToggle = {
+                                confirmPasswordVisible =
+                                    !confirmPasswordVisible
+                            },
+                            fieldLabel = "confirm password"
+                        )
+                    }
+                )
+
+                Spacer(modifier = Modifier.height(formToButtonGap))
             }
+
+            AccountInfoPrimaryButton(
+                onClick = {
+                    focusManager.clearFocus()
+
+                    if (accountInfoViewModel.validateAccountInfo()) {
+                        onSignUpClick(
+                            uiState.name,
+                            uiState.email,
+                            uiState.password,
+                            uiState.confirmPassword
+                        )
+                    }
+                },
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .offset(y = buttonTop)
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp)
+                    .height(48.dp)
+            )
         }
     }
 }
@@ -352,6 +348,8 @@ private fun AccountInfoBrandHeader(
     logoSize: Dp,
     modifier: Modifier = Modifier
 ) {
+    val colors = LocalAppColors.current
+
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally
@@ -367,10 +365,10 @@ private fun AccountInfoBrandHeader(
 
         Text(
             text = buildAnnotatedString {
-                withStyle(SpanStyle(color = White)) {
+                withStyle(SpanStyle(color = colors.textPrimary)) {
                     append("Vishing ")
                 }
-                withStyle(SpanStyle(color = Turquoise)) {
+                withStyle(SpanStyle(color = colors.primary)) {
                     append("Shield")
                 }
             },
@@ -385,13 +383,13 @@ private fun AccountInfoBrandHeader(
         Spacer(modifier = Modifier.height(4.dp))
 
         Text(
-            text = "Detect, Block, Stay Safe.",
+            text = "Check, Report, Stay Safe.",
             style = MaterialTheme.typography.bodyMedium.copy(
                 fontSize = 16.sp,
                 lineHeight = 19.sp,
                 fontWeight = FontWeight.Normal
             ),
-            color = HeadlineColor,
+            color = colors.textSecondary,
             textAlign = TextAlign.Center
         )
     }
@@ -402,6 +400,8 @@ private fun AccountInfoInputLabel(
     text: String,
     modifier: Modifier = Modifier
 ) {
+    val colors = LocalAppColors.current
+
     Text(
         text = text,
         style = MaterialTheme.typography.bodyLarge.copy(
@@ -409,7 +409,7 @@ private fun AccountInfoInputLabel(
             lineHeight = 19.sp,
             fontWeight = FontWeight.Bold
         ),
-        color = White,
+        color = colors.textPrimary,
         modifier = modifier.fillMaxWidth()
     )
 }
@@ -453,7 +453,7 @@ private fun AccountInfoLabeledField(
         if (errorMessage != null) {
             Text(
                 text = errorMessage,
-                color = Color.Red,
+                color = Color(0xFFFF6B6B),
                 fontSize = 11.sp,
                 maxLines = 1
             )
@@ -472,6 +472,7 @@ private fun AccountInfoInputField(
     visualTransformation: VisualTransformation = VisualTransformation.None,
     trailingContent: (@Composable () -> Unit)? = null
 ) {
+    val colors = LocalAppColors.current
     val shape = RoundedCornerShape(12.dp)
     val endPadding = if (trailingContent != null) 4.dp else 14.dp
 
@@ -486,22 +487,22 @@ private fun AccountInfoInputField(
         onValueChange = onValueChange,
         singleLine = true,
         textStyle = MaterialTheme.typography.bodyLarge.copy(
-            color = White,
+            color = colors.textPrimary,
             fontSize = 14.5.sp,
             lineHeight = 19.sp,
             fontWeight = FontWeight.Medium
         ),
-        cursorBrush = SolidColor(Turquoise),
+        cursorBrush = SolidColor(colors.primary),
         interactionSource = interactionSource,
         keyboardOptions = keyboardOptions,
         keyboardActions = keyboardActions,
         visualTransformation = visualTransformation,
         modifier = modifier
             .clip(shape)
-            .background(InputFieldBackground)
+            .background(colors.inputBackground)
             .border(
                 width = 1.dp,
-                color = if (isFocused) Turquoise else Color.Transparent,
+                color = if (isFocused) colors.primary else Color.Transparent,
                 shape = shape
             )
             .padding(start = 14.dp, end = endPadding),
@@ -522,7 +523,7 @@ private fun AccountInfoInputField(
                                 lineHeight = 18.sp,
                                 fontWeight = FontWeight.Normal
                             ),
-                            color = HeadlineColor.copy(alpha = 0.85f)
+                            color = colors.textSecondary.copy(alpha = 0.85f)
                         )
                     }
 
@@ -564,6 +565,8 @@ private fun PasswordVisibilityIcon(
     visible: Boolean,
     modifier: Modifier = Modifier
 ) {
+    val colors = LocalAppColors.current
+
     Canvas(modifier = modifier) {
         val w = size.width
         val h = size.height
@@ -586,7 +589,7 @@ private fun PasswordVisibilityIcon(
 
         drawPath(
             path = eyePath,
-            color = HeadlineColor,
+            color = colors.textSecondary,
             style = Stroke(
                 width = stroke,
                 cap = StrokeCap.Round,
@@ -595,7 +598,7 @@ private fun PasswordVisibilityIcon(
         )
 
         drawCircle(
-            color = HeadlineColor,
+            color = colors.textSecondary,
             radius = w * 0.14f,
             center = Offset(w * 0.50f, h * 0.50f),
             style = Stroke(width = stroke)
@@ -603,14 +606,14 @@ private fun PasswordVisibilityIcon(
 
         if (visible) {
             drawLine(
-                color = InputFieldBackground,
+                color = colors.inputBackground,
                 start = Offset(w * 0.18f, h * 0.82f),
                 end = Offset(w * 0.82f, h * 0.18f),
                 strokeWidth = stroke * 1.9f,
                 cap = StrokeCap.Round
             )
             drawLine(
-                color = White,
+                color = colors.textPrimary,
                 start = Offset(w * 0.18f, h * 0.82f),
                 end = Offset(w * 0.82f, h * 0.18f),
                 strokeWidth = stroke,
@@ -625,20 +628,22 @@ private fun AccountInfoPrimaryButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val colors = LocalAppColors.current
+
     Button(
         onClick = onClick,
         modifier = modifier,
         shape = RoundedCornerShape(12.dp),
         colors = ButtonDefaults.buttonColors(
-            containerColor = Turquoise,
-            contentColor = NavyBackground
+            containerColor = colors.primary,
+            contentColor = colors.background
         ),
         contentPadding = PaddingValues(0.dp)
     ) {
         Text(
             text = "Sign Up",
             style = MaterialTheme.typography.labelLarge,
-            color = NavyBackground,
+            color = colors.background,
             textAlign = TextAlign.Center
         )
     }

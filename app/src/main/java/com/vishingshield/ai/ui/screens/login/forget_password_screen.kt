@@ -3,8 +3,10 @@ package com.vishingshield.ai.ui.screens.login
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -28,10 +30,12 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
@@ -51,17 +55,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.vishingshield.ai.R
-import com.vishingshield.ai.ui.theme.HeadlineColor
-import com.vishingshield.ai.ui.theme.InputFieldBackground
-import com.vishingshield.ai.ui.theme.NavyBackground
-import com.vishingshield.ai.ui.theme.Turquoise
+import com.vishingshield.ai.ui.theme.LocalAppColors
 import com.vishingshield.ai.ui.theme.VishingShieldTheme
-import com.vishingshield.ai.ui.theme.White
 import com.vishingshield.ai.viewmodel.ForgetPasswordViewModel
-import androidx.compose.foundation.border
-import androidx.compose.foundation.interaction.collectIsFocusedAsState
-import androidx.compose.ui.graphics.Color
-import androidx.compose.runtime.getValue
+
 @Composable
 fun ForgetPasswordScreen(
     modifier: Modifier = Modifier,
@@ -70,6 +67,7 @@ fun ForgetPasswordScreen(
     onLoginClick: () -> Unit = {}
 ) {
     val uiState = forgetPasswordViewModel.uiState
+    val colors = LocalAppColors.current
 
     val focusManager = LocalFocusManager.current
     val density = LocalDensity.current
@@ -82,221 +80,219 @@ fun ForgetPasswordScreen(
         }
     }
 
-    VishingShieldTheme {
-        BoxWithConstraints(
-            modifier = modifier
-                .fillMaxSize()
-                .background(NavyBackground)
-        ) {
-            val screenHeight = maxHeight
+    BoxWithConstraints(
+        modifier = modifier
+            .fillMaxSize()
+            .background(colors.background)
+    ) {
+        val screenHeight = maxHeight
 
-            // Same button & footer positioning calculations as LoginScreen / Onboarding 3
-            val illustrationHeight =
-                (screenHeight * 0.34f).coerceIn(220.dp, 290.dp)
+        // Same button & footer positioning calculations as LoginScreen / Onboarding 3
+        val illustrationHeight =
+            (screenHeight * 0.34f).coerceIn(220.dp, 290.dp)
 
-            val illustrationToHeadingGap =
-                (screenHeight * 0.028f).coerceIn(16.dp, 24.dp)
+        val illustrationToHeadingGap =
+            (screenHeight * 0.028f).coerceIn(16.dp, 24.dp)
 
-            val descriptionToIndicatorsGap =
-                (screenHeight * 0.052f).coerceIn(28.dp, 46.dp)
+        val descriptionToIndicatorsGap =
+            (screenHeight * 0.052f).coerceIn(28.dp, 46.dp)
 
-            val indicatorsToButtonGap =
-                (screenHeight * 0.050f).coerceIn(26.dp, 44.dp)
+        val indicatorsToButtonGap =
+            (screenHeight * 0.050f).coerceIn(26.dp, 44.dp)
 
-            val onboardingTextHeight = with(density) {
-                23.sp.toDp() * 2 + 21.sp.toDp() * 3
-            }
+        val onboardingTextHeight = with(density) {
+            23.sp.toDp() * 2 + 21.sp.toDp() * 3
+        }
 
-            val fixedHeightBeforeButton =
-                illustrationHeight +
-                        illustrationToHeadingGap +
-                        onboardingTextHeight +
-                        14.dp +
-                        descriptionToIndicatorsGap +
-                        4.5.dp +
-                        indicatorsToButtonGap +
-                        48.dp
+        val fixedHeightBeforeButton =
+            illustrationHeight +
+                    illustrationToHeadingGap +
+                    onboardingTextHeight +
+                    14.dp +
+                    descriptionToIndicatorsGap +
+                    4.5.dp +
+                    indicatorsToButtonGap +
+                    48.dp
 
-            val remainingHeight =
-                (screenHeight - fixedHeightBeforeButton)
-                    .coerceAtLeast(0.dp)
+        val remainingHeight =
+            (screenHeight - fixedHeightBeforeButton)
+                .coerceAtLeast(0.dp)
 
-            val bottomSpacerHeight =
-                remainingHeight * (0.7f / 2.9f)
+        val bottomSpacerHeight =
+            remainingHeight * (0.7f / 2.9f)
 
-            val buttonTop =
-                screenHeight - bottomSpacerHeight - 48.dp
+        val buttonTop =
+            screenHeight - bottomSpacerHeight - 48.dp
 
-            val logoSize =
-                (screenHeight * 0.115f).coerceIn(72.dp, 108.dp)
+        val logoSize =
+            (screenHeight * 0.115f).coerceIn(72.dp, 108.dp)
 
-            val fieldSpacing =
-                (screenHeight * 0.022f).coerceIn(12.dp, 20.dp)
+        val fieldSpacing =
+            (screenHeight * 0.022f).coerceIn(12.dp, 20.dp)
 
-            val footerTopGap =
-                (bottomSpacerHeight * 0.18f).coerceIn(8.dp, 14.dp)
+        val footerTopGap =
+            (bottomSpacerHeight * 0.18f).coerceIn(8.dp, 14.dp)
 
-            // Match LoginScreen's exact vertical positions
-            val brandHeaderHeight =
-                logoSize +
-                        10.dp +
-                        with(density) { 28.sp.toDp() } +
-                        4.dp +
-                        with(density) { 19.sp.toDp() }
+        // Match LoginScreen's exact vertical positions
+        val brandHeaderHeight =
+            logoSize +
+                    10.dp +
+                    with(density) { 28.sp.toDp() } +
+                    4.dp +
+                    with(density) { 19.sp.toDp() }
 
-            val loginTitleBlockHeight =
-                with(density) { 28.sp.toDp() } +
-                        8.dp +
-                        with(density) { 19.sp.toDp() }
+        val loginTitleBlockHeight =
+            with(density) { 28.sp.toDp() } +
+                    8.dp +
+                    with(density) { 19.sp.toDp() }
 
-            val emailSectionHeight =
-                with(density) { 19.sp.toDp() } +
-                        6.dp +
-                        48.dp
+        val emailSectionHeight =
+            with(density) { 19.sp.toDp() } +
+                    6.dp +
+                    48.dp
 
-            val loginPasswordAndForgotHeight =
-                fieldSpacing +
-                        with(density) { 19.sp.toDp() } +
-                        6.dp +
-                        48.dp +
-                        8.dp +
-                        with(density) { 18.sp.toDp() } +
-                        8.dp
+        val loginPasswordAndForgotHeight =
+            fieldSpacing +
+                    with(density) { 19.sp.toDp() } +
+                    6.dp +
+                    48.dp +
+                    8.dp +
+                    with(density) { 18.sp.toDp() } +
+                    8.dp
 
-            val loginFixedContentHeight =
-                brandHeaderHeight +
-                        loginTitleBlockHeight +
-                        emailSectionHeight +
-                        loginPasswordAndForgotHeight
+        val loginFixedContentHeight =
+            brandHeaderHeight +
+                    loginTitleBlockHeight +
+                    emailSectionHeight +
+                    loginPasswordAndForgotHeight
 
-            val loginWeightedSpace =
-                (buttonTop - loginFixedContentHeight)
-                    .coerceAtLeast(0.dp)
+        val loginWeightedSpace =
+            (buttonTop - loginFixedContentHeight)
+                .coerceAtLeast(0.dp)
 
-            val topSpacerHeight =
-                loginWeightedSpace * (1.25f / 3.20f)
+        val topSpacerHeight =
+            loginWeightedSpace * (1.25f / 3.20f)
 
-            val brandToTitleGap =
-                loginWeightedSpace * (0.55f / 3.20f)
+        val brandToTitleGap =
+            loginWeightedSpace * (0.55f / 3.20f)
 
-            val loginDescToEmailGap =
-                loginWeightedSpace * (0.45f / 3.20f)
+        val loginDescToEmailGap =
+            loginWeightedSpace * (0.45f / 3.20f)
 
-            // Keep Email field aligned with LoginScreen
-            val extraDescriptionLineHeight =
-                with(density) { 19.sp.toDp() }
+        // Keep Email field aligned with LoginScreen
+        val extraDescriptionLineHeight =
+            with(density) { 19.sp.toDp() }
 
-            val descToEmailGap =
-                (loginDescToEmailGap - extraDescriptionLineHeight)
-                    .coerceAtLeast(12.dp)
+        val descToEmailGap =
+            (loginDescToEmailGap - extraDescriptionLineHeight)
+                .coerceAtLeast(12.dp)
 
-            Box(modifier = Modifier.fillMaxSize()) {
+        Box(modifier = Modifier.fillMaxSize()) {
 
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(buttonTop)
-                        .padding(horizontal = 24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Spacer(
-                        modifier = Modifier.height(topSpacerHeight)
-                    )
-
-                    ForgetPasswordBrandHeader(
-                        logoSize = logoSize
-                    )
-
-                    Spacer(
-                        modifier = Modifier.height(brandToTitleGap)
-                    )
-
-                    Text(
-                        text = "Forget Password",
-                        style = MaterialTheme.typography.headlineMedium.copy(
-                            fontSize = 24.sp,
-                            lineHeight = 28.sp,
-                            fontWeight = FontWeight.Bold
-                        ),
-                        color = White,
-                        textAlign = TextAlign.Center
-                    )
-
-                    Spacer(
-                        modifier = Modifier.height(8.dp)
-                    )
-
-                    Text(
-                        text = "Enter your email address and we’ll send you\na code to reset your password.",
-                        style = MaterialTheme.typography.bodyMedium.copy(
-                            fontSize = 16.sp,
-                            lineHeight = 19.sp,
-                            fontWeight = FontWeight.Medium
-                        ),
-                        color = HeadlineColor,
-                        textAlign = TextAlign.Center
-                    )
-
-                    Spacer(
-                        modifier = Modifier.height(descToEmailGap)
-                    )
-
-                    ForgetPasswordInputLabel(
-                        text = "Email"
-                    )
-
-                    Spacer(
-                        modifier = Modifier.height(6.dp)
-                    )
-
-                    ForgetPasswordInputField(
-                        value = uiState.email,
-                        onValueChange = {
-                            forgetPasswordViewModel.onEmailChange(it)
-                        },
-                        placeholder = "Enter your Email",
-                        keyboardOptions = KeyboardOptions(
-                            keyboardType = KeyboardType.Email,
-                            imeAction = ImeAction.Done
-                        ),
-                        keyboardActions = KeyboardActions(
-                            onDone = {
-                                validateAndSubmit()
-                            }
-                        ),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(48.dp)
-                    )
-                }
-
-                // Send Reset Code button - same original position
-                ForgetPasswordPrimaryButton(
-                    onClick = validateAndSubmit,
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .offset(y = buttonTop)
-                        .fillMaxWidth()
-                        .padding(horizontal = 24.dp)
-                        .height(48.dp)
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(buttonTop)
+                    .padding(horizontal = 24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Spacer(
+                    modifier = Modifier.height(topSpacerHeight)
                 )
 
-                // Footer - same original position
-                Box(
+                ForgetPasswordBrandHeader(
+                    logoSize = logoSize
+                )
+
+                Spacer(
+                    modifier = Modifier.height(brandToTitleGap)
+                )
+
+                Text(
+                    text = "Forget Password",
+                    style = MaterialTheme.typography.headlineMedium.copy(
+                        fontSize = 24.sp,
+                        lineHeight = 28.sp,
+                        fontWeight = FontWeight.Bold
+                    ),
+                    color = colors.textPrimary,
+                    textAlign = TextAlign.Center
+                )
+
+                Spacer(
+                    modifier = Modifier.height(8.dp)
+                )
+
+                Text(
+                    text = "Enter your email address and we’ll send you\na code to reset your password.",
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        fontSize = 16.sp,
+                        lineHeight = 19.sp,
+                        fontWeight = FontWeight.Medium
+                    ),
+                    color = colors.textSecondary,
+                    textAlign = TextAlign.Center
+                )
+
+                Spacer(
+                    modifier = Modifier.height(descToEmailGap)
+                )
+
+                ForgetPasswordInputLabel(
+                    text = "Email"
+                )
+
+                Spacer(
+                    modifier = Modifier.height(6.dp)
+                )
+
+                ForgetPasswordInputField(
+                    value = uiState.email,
+                    onValueChange = {
+                        forgetPasswordViewModel.onEmailChange(it)
+                    },
+                    placeholder = "Enter your Email",
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Email,
+                        imeAction = ImeAction.Done
+                    ),
+                    keyboardActions = KeyboardActions(
+                        onDone = {
+                            validateAndSubmit()
+                        }
+                    ),
                     modifier = Modifier
-                        .align(Alignment.BottomCenter)
                         .fillMaxWidth()
-                        .height(bottomSpacerHeight)
-                        .padding(horizontal = 24.dp),
-                    contentAlignment = Alignment.TopCenter
-                ) {
-                    ForgetPasswordFooter(
-                        onLoginClick = onLoginClick,
-                        modifier = Modifier.padding(
-                            top = footerTopGap
-                        )
+                        .height(48.dp)
+                )
+            }
+
+            // Send Reset Code button - same original position
+            ForgetPasswordPrimaryButton(
+                onClick = validateAndSubmit,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .offset(y = buttonTop)
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp)
+                    .height(48.dp)
+            )
+
+            // Footer - same original position
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .height(bottomSpacerHeight)
+                    .padding(horizontal = 24.dp),
+                contentAlignment = Alignment.TopCenter
+            ) {
+                ForgetPasswordFooter(
+                    onLoginClick = onLoginClick,
+                    modifier = Modifier.padding(
+                        top = footerTopGap
                     )
-                }
+                )
             }
         }
     }
@@ -307,6 +303,8 @@ private fun ForgetPasswordBrandHeader(
     logoSize: Dp,
     modifier: Modifier = Modifier
 ) {
+    val colors = LocalAppColors.current
+
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally
@@ -326,11 +324,11 @@ private fun ForgetPasswordBrandHeader(
 
         Text(
             text = buildAnnotatedString {
-                withStyle(SpanStyle(color = White)) {
+                withStyle(SpanStyle(color = colors.textPrimary)) {
                     append("Vishing ")
                 }
 
-                withStyle(SpanStyle(color = Turquoise)) {
+                withStyle(SpanStyle(color = colors.primary)) {
                     append("Shield")
                 }
             },
@@ -347,13 +345,13 @@ private fun ForgetPasswordBrandHeader(
         )
 
         Text(
-            text = "Detect, Block, Stay Safe.",
+            text = "Check, Report, Stay Safe.",
             style = MaterialTheme.typography.bodyMedium.copy(
                 fontSize = 16.sp,
                 lineHeight = 19.sp,
                 fontWeight = FontWeight.Normal
             ),
-            color = HeadlineColor,
+            color = colors.textSecondary,
             textAlign = TextAlign.Center
         )
     }
@@ -364,6 +362,8 @@ private fun ForgetPasswordInputLabel(
     text: String,
     modifier: Modifier = Modifier
 ) {
+    val colors = LocalAppColors.current
+
     Text(
         text = text,
         style = MaterialTheme.typography.bodyLarge.copy(
@@ -371,7 +371,7 @@ private fun ForgetPasswordInputLabel(
             lineHeight = 19.sp,
             fontWeight = FontWeight.Bold
         ),
-        color = White,
+        color = colors.textPrimary,
         modifier = modifier.fillMaxWidth()
     )
 }
@@ -388,6 +388,8 @@ private fun ForgetPasswordInputField(
     leadingContent: (@Composable () -> Unit)? = null,
     trailingContent: (@Composable () -> Unit)? = null
 ) {
+    val colors = LocalAppColors.current
+
     val interactionSource = remember {
         MutableInteractionSource()
     }
@@ -398,10 +400,10 @@ private fun ForgetPasswordInputField(
 
     val containerModifier = modifier
         .clip(shape)
-        .background(InputFieldBackground)
+        .background(colors.inputBackground)
         .border(
             width = 1.dp,
-            color = if (isFocused) Turquoise else Color.Transparent,
+            color = if (isFocused) colors.primary else Color.Transparent,
             shape = shape
         )
         .padding(
@@ -414,12 +416,12 @@ private fun ForgetPasswordInputField(
         onValueChange = onValueChange,
         singleLine = true,
         textStyle = MaterialTheme.typography.bodyLarge.copy(
-            color = White,
+            color = colors.textPrimary,
             fontSize = 14.5.sp,
             lineHeight = 19.sp,
             fontWeight = FontWeight.Medium
         ),
-        cursorBrush = SolidColor(Turquoise),
+        cursorBrush = SolidColor(colors.primary),
         visualTransformation = visualTransformation,
         keyboardOptions = keyboardOptions,
         keyboardActions = keyboardActions,
@@ -450,7 +452,7 @@ private fun ForgetPasswordInputField(
                                 lineHeight = 18.sp,
                                 fontWeight = FontWeight.Normal
                             ),
-                            color = HeadlineColor.copy(alpha = 0.85f)
+                            color = colors.textSecondary.copy(alpha = 0.85f)
                         )
                     }
 
@@ -474,20 +476,22 @@ private fun ForgetPasswordPrimaryButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val colors = LocalAppColors.current
+
     Button(
         onClick = onClick,
         modifier = modifier,
         shape = RoundedCornerShape(12.dp),
         colors = ButtonDefaults.buttonColors(
-            containerColor = Turquoise,
-            contentColor = NavyBackground
+            containerColor = colors.primary,
+            contentColor = colors.background
         ),
         contentPadding = PaddingValues(0.dp)
     ) {
         Text(
             text = "Send Reset Code",
             style = MaterialTheme.typography.labelLarge,
-            color = NavyBackground,
+            color = colors.background,
             textAlign = TextAlign.Center
         )
     }
@@ -498,6 +502,8 @@ private fun ForgetPasswordFooter(
     onLoginClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val colors = LocalAppColors.current
+
     Row(
         modifier = modifier,
         horizontalArrangement = Arrangement.Center,
@@ -510,7 +516,7 @@ private fun ForgetPasswordFooter(
                 lineHeight = 17.sp,
                 fontWeight = FontWeight.Medium
             ),
-            color = HeadlineColor
+            color = colors.textSecondary
         )
 
         Text(
@@ -520,7 +526,7 @@ private fun ForgetPasswordFooter(
                 lineHeight = 17.sp,
                 fontWeight = FontWeight.Bold
             ),
-            color = Turquoise,
+            color = colors.primary,
             modifier = Modifier
                 .clip(RoundedCornerShape(4.dp))
                 .clickable(onClick = onLoginClick)

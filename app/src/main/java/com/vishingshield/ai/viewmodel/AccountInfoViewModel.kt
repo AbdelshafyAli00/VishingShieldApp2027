@@ -77,7 +77,7 @@ class AccountInfoViewModel : ViewModel() {
                 "Password is required"
 
             !PasswordValidator.isValid(uiState.password) ->
-                "Password must contain a capital letter, a number, and one of @ # & _"
+                "\"Password must be at least 8 characters and contain a capital letter, a number, and one of @ # & _\""
 
             else -> null
         }

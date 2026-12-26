@@ -16,7 +16,8 @@ object PasswordValidator {
     }
 
     fun isValid(password: String): Boolean {
-        return hasCapitalLetter(password) &&
+        return password.length >= 8 &&
+                hasCapitalLetter(password) &&
                 hasNumber(password) &&
                 hasSpecialCharacter(password)
     }

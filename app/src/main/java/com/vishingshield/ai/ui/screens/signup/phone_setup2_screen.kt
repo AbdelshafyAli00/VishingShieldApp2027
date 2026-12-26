@@ -71,15 +71,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.vishingshield.ai.R
-import com.vishingshield.ai.ui.theme.HeadlineColor
-import com.vishingshield.ai.ui.theme.InputFieldBackground
-import com.vishingshield.ai.ui.theme.NavyBackground
-import com.vishingshield.ai.ui.theme.Turquoise
+import com.vishingshield.ai.ui.theme.LocalAppColors
 import com.vishingshield.ai.ui.theme.VishingShieldTheme
-import com.vishingshield.ai.ui.theme.White
 import com.vishingshield.ai.viewmodel.PhoneSetup2ViewModel
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
+
 private const val PHONE_SETUP2_SIM_OPTION = "SIM"
 private const val PHONE_SETUP2_ESIM_OPTION = "eSIM"
 
@@ -91,6 +88,7 @@ fun PhoneSetup2Screen(
     phoneSetup2ViewModel: PhoneSetup2ViewModel = viewModel()
 ) {
     val uiState = phoneSetup2ViewModel.uiState
+    val colors = LocalAppColors.current
 
     var descriptionLineCount by remember {
         mutableIntStateOf(3)
@@ -100,312 +98,310 @@ fun PhoneSetup2Screen(
     val density = LocalDensity.current
     val scrollState = rememberScrollState()
 
-    VishingShieldTheme {
-        BoxWithConstraints(
-            modifier = modifier
-                .fillMaxSize()
-                .background(NavyBackground)
-        ) {
-            val screenHeight = maxHeight
+    BoxWithConstraints(
+        modifier = modifier
+            .fillMaxSize()
+            .background(colors.background)
+    ) {
+        val screenHeight = maxHeight
 
-            val illustrationHeight =
-                (screenHeight * 0.34f).coerceIn(220.dp, 290.dp)
+        val illustrationHeight =
+            (screenHeight * 0.34f).coerceIn(220.dp, 290.dp)
 
-            val illustrationToHeadingGap =
-                (screenHeight * 0.028f).coerceIn(16.dp, 24.dp)
+        val illustrationToHeadingGap =
+            (screenHeight * 0.028f).coerceIn(16.dp, 24.dp)
 
-            val descriptionToIndicatorsGap =
-                (screenHeight * 0.052f).coerceIn(28.dp, 46.dp)
+        val descriptionToIndicatorsGap =
+            (screenHeight * 0.052f).coerceIn(28.dp, 46.dp)
 
-            val indicatorsToButtonGap =
-                (screenHeight * 0.050f).coerceIn(26.dp, 44.dp)
+        val indicatorsToButtonGap =
+            (screenHeight * 0.050f).coerceIn(26.dp, 44.dp)
 
-            val onboardingTextHeight = with(density) {
-                23.sp.toDp() * 2 + 21.sp.toDp() * 3
-            }
+        val onboardingTextHeight = with(density) {
+            23.sp.toDp() * 2 + 21.sp.toDp() * 3
+        }
 
-            val fixedHeightBeforeButton =
-                illustrationHeight +
-                        illustrationToHeadingGap +
-                        onboardingTextHeight +
-                        14.dp +
-                        descriptionToIndicatorsGap +
-                        4.5.dp +
-                        indicatorsToButtonGap +
-                        48.dp
+        val fixedHeightBeforeButton =
+            illustrationHeight +
+                    illustrationToHeadingGap +
+                    onboardingTextHeight +
+                    14.dp +
+                    descriptionToIndicatorsGap +
+                    4.5.dp +
+                    indicatorsToButtonGap +
+                    48.dp
 
-            val remainingHeight =
-                (screenHeight - fixedHeightBeforeButton).coerceAtLeast(0.dp)
+        val remainingHeight =
+            (screenHeight - fixedHeightBeforeButton).coerceAtLeast(0.dp)
 
-            val bottomSpacerHeight =
-                remainingHeight * (0.7f / 2.9f)
+        val bottomSpacerHeight =
+            remainingHeight * (0.7f / 2.9f)
 
-            val buttonTop =
-                screenHeight - bottomSpacerHeight - 48.dp
+        val buttonTop =
+            screenHeight - bottomSpacerHeight - 48.dp
 
-            val logoSize =
-                (screenHeight * 0.115f).coerceIn(72.dp, 108.dp)
+        val logoSize =
+            (screenHeight * 0.115f).coerceIn(72.dp, 108.dp)
 
-            val fieldSpacing =
-                (screenHeight * 0.022f).coerceIn(12.dp, 20.dp)
+        val fieldSpacing =
+            (screenHeight * 0.022f).coerceIn(12.dp, 20.dp)
 
-            val loginColumnFixedHeight = with(density) {
-                logoSize +
-                        10.dp +
-                        28.sp.toDp() +
-                        4.dp +
-                        19.sp.toDp() +
-                        28.sp.toDp() +
-                        8.dp +
-                        19.sp.toDp() +
-                        19.sp.toDp() +
-                        6.dp +
-                        48.dp +
-                        fieldSpacing +
-                        19.sp.toDp() +
-                        6.dp +
-                        48.dp +
-                        8.dp +
-                        18.sp.toDp() +
-                        8.dp
-            }
+        val loginColumnFixedHeight = with(density) {
+            logoSize +
+                    10.dp +
+                    28.sp.toDp() +
+                    4.dp +
+                    19.sp.toDp() +
+                    28.sp.toDp() +
+                    8.dp +
+                    19.sp.toDp() +
+                    19.sp.toDp() +
+                    6.dp +
+                    48.dp +
+                    fieldSpacing +
+                    19.sp.toDp() +
+                    6.dp +
+                    48.dp +
+                    8.dp +
+                    18.sp.toDp() +
+                    8.dp
+        }
 
-            val loginWeightedSpace =
-                (buttonTop - loginColumnFixedHeight).coerceAtLeast(0.dp)
+        val loginWeightedSpace =
+            (buttonTop - loginColumnFixedHeight).coerceAtLeast(0.dp)
 
-            val topSpacerHeight =
-                loginWeightedSpace * (1.25f / 3.20f)
+        val topSpacerHeight =
+            loginWeightedSpace * (1.25f / 3.20f)
 
-            val brandToHeadingGap =
-                loginWeightedSpace * (0.55f / 3.20f)
+        val brandToHeadingGap =
+            loginWeightedSpace * (0.55f / 3.20f)
 
-            val subtitleToFieldGap =
-                loginWeightedSpace * (0.45f / 3.20f)
+        val subtitleToFieldGap =
+            loginWeightedSpace * (0.45f / 3.20f)
 
-            val brandHeaderHeight = with(density) {
-                logoSize + 10.dp + 28.sp.toDp() + 4.dp + 19.sp.toDp()
-            }
+        val brandHeaderHeight = with(density) {
+            logoSize + 10.dp + 28.sp.toDp() + 4.dp + 19.sp.toDp()
+        }
 
-            val formTop = topSpacerHeight + brandHeaderHeight
+        val formTop = topSpacerHeight + brandHeaderHeight
 
-            val setup2BrandToHeadingGap =
-                (brandToHeadingGap - 20.dp).coerceAtLeast(20.dp)
+        val setup2BrandToHeadingGap =
+            (brandToHeadingGap - 20.dp).coerceAtLeast(20.dp)
 
-            val extraDescriptionLines =
-                (descriptionLineCount - 1).coerceAtLeast(0)
+        val extraDescriptionLines =
+            (descriptionLineCount - 1).coerceAtLeast(0)
 
-            val descriptionToFieldGap = with(density) {
-                (
-                        subtitleToFieldGap +
-                                (brandToHeadingGap - setup2BrandToHeadingGap) -
-                                19.sp.toDp() * extraDescriptionLines
-                        ).coerceAtLeast(16.dp)
-            }
+        val descriptionToFieldGap = with(density) {
+            (
+                    subtitleToFieldGap +
+                            (brandToHeadingGap - setup2BrandToHeadingGap) -
+                            19.sp.toDp() * extraDescriptionLines
+                    ).coerceAtLeast(16.dp)
+        }
 
-            val buttonGap = 14.dp
+        val buttonGap = 14.dp
 
-            val addButtonTop =
-                (buttonTop - buttonGap - 48.dp).coerceAtLeast(0.dp)
+        val addButtonTop =
+            (buttonTop - buttonGap - 48.dp).coerceAtLeast(0.dp)
 
-            val imeBottom = with(density) {
-                WindowInsets.ime.getBottom(this).toDp()
-            }
+        val imeBottom = with(density) {
+            WindowInsets.ime.getBottom(this).toDp()
+        }
 
-            val formViewportHeight =
-                (minOf(addButtonTop, screenHeight - imeBottom) - formTop)
-                    .coerceAtLeast(0.dp)
+        val formViewportHeight =
+            (minOf(addButtonTop, screenHeight - imeBottom) - formTop)
+                .coerceAtLeast(0.dp)
 
-            Box(modifier = Modifier.fillMaxSize()) {
+        Box(modifier = Modifier.fillMaxSize()) {
 
-                PhoneSetup2BrandHeader(
-                    logoSize = logoSize,
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .offset(y = topSpacerHeight)
-                        .fillMaxWidth()
-                        .padding(horizontal = 24.dp)
+            PhoneSetup2BrandHeader(
+                logoSize = logoSize,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .offset(y = topSpacerHeight)
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp)
+            )
+
+            Column(
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .offset(y = formTop)
+                    .fillMaxWidth()
+                    .height(formViewportHeight)
+                    .verticalScroll(scrollState)
+                    .padding(horizontal = 24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+
+                Spacer(
+                    modifier = Modifier.height(setup2BrandToHeadingGap)
                 )
 
-                Column(
+                Text(
+                    text = "Add Another Number",
+                    style = MaterialTheme.typography.headlineMedium.copy(
+                        fontSize = 24.sp,
+                        lineHeight = 28.sp,
+                        fontWeight = FontWeight.Bold
+                    ),
+                    color = colors.textPrimary,
+                    textAlign = TextAlign.Center
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Text(
+                    text = "Add another number to monitor its reputation and stay informed about suspicious calls",
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        fontSize = 16.sp,
+                        lineHeight = 19.sp,
+                        fontWeight = FontWeight.Medium
+                    ),
+                    color = colors.textSecondary,
+                    textAlign = TextAlign.Center,
+                    onTextLayout = { result ->
+                        descriptionLineCount = result.lineCount
+                    }
+                )
+
+                Spacer(
+                    modifier = Modifier.height(descriptionToFieldGap)
+                )
+
+                PhoneSetup2InputLabel(
+                    text = "Phone Number"
+                )
+
+                Spacer(modifier = Modifier.height(6.dp))
+
+                PhoneSetup2PhoneInputField(
+                    value = uiState.phoneNumber,
+                    onValueChange = { input ->
+                        phoneSetup2ViewModel.onPhoneNumberChange(input)
+                    },
+                    onDone = {
+                        focusManager.clearFocus()
+                    },
                     modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .offset(y = formTop)
                         .fillMaxWidth()
-                        .height(formViewportHeight)
-                        .verticalScroll(scrollState)
-                        .padding(horizontal = 24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
+                        .height(48.dp)
+                )
 
-                    Spacer(
-                        modifier = Modifier.height(setup2BrandToHeadingGap)
-                    )
-
+                uiState.phoneNumberError?.let { error ->
                     Text(
-                        text = "Add Another Number",
-                        style = MaterialTheme.typography.headlineMedium.copy(
-                            fontSize = 24.sp,
-                            lineHeight = 28.sp,
-                            fontWeight = FontWeight.Bold
-                        ),
-                        color = White,
-                        textAlign = TextAlign.Center
-                    )
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    Text(
-                        text = "You can add a second number to protect all your calls. This is optional, you can skip it for now.",
-                        style = MaterialTheme.typography.bodyMedium.copy(
-                            fontSize = 16.sp,
-                            lineHeight = 19.sp,
-                            fontWeight = FontWeight.Medium
-                        ),
-                        color = HeadlineColor,
-                        textAlign = TextAlign.Center,
-                        onTextLayout = { result ->
-                            descriptionLineCount = result.lineCount
-                        }
-                    )
-
-                    Spacer(
-                        modifier = Modifier.height(descriptionToFieldGap)
-                    )
-
-                    PhoneSetup2InputLabel(
-                        text = "Phone Number"
-                    )
-
-                    Spacer(modifier = Modifier.height(6.dp))
-
-                    PhoneSetup2PhoneInputField(
-                        value = uiState.phoneNumber,
-                        onValueChange = { input ->
-                            phoneSetup2ViewModel.onPhoneNumberChange(input)
-                        },
-                        onDone = {
-                            focusManager.clearFocus()
-                        },
+                        text = error,
+                        color = Color(0xFFFF6B6B),
+                        fontSize = 12.sp,
                         modifier = Modifier
                             .fillMaxWidth()
+                            .padding(top = 4.dp)
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(fieldSpacing))
+
+                PhoneSetup2InputLabel(
+                    text = "SIM Type"
+                )
+
+                Spacer(modifier = Modifier.height(6.dp))
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .selectableGroup(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+
+                    PhoneSetup2SimOptionCard(
+                        label = PHONE_SETUP2_SIM_OPTION,
+                        selected = uiState.selectedType ==
+                                PHONE_SETUP2_SIM_OPTION,
+                        onClick = {
+                            phoneSetup2ViewModel.onSimTypeChange(
+                                PHONE_SETUP2_SIM_OPTION
+                            )
+                        },
+                        icon = {
+                            PhoneSetup2SimCardIcon(
+                                modifier = Modifier.size(18.dp)
+                            )
+                        },
+                        modifier = Modifier
+                            .weight(1f)
                             .height(48.dp)
                     )
 
-                    uiState.phoneNumberError?.let { error ->
-                        Text(
-                            text = error,
-                            color = Color(0xFFFF6B6B),
-                            fontSize = 12.sp,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(top = 4.dp)
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(fieldSpacing))
-
-                    PhoneSetup2InputLabel(
-                        text = "SIM Type"
-                    )
-
-                    Spacer(modifier = Modifier.height(6.dp))
-
-                    Row(
+                    PhoneSetup2SimOptionCard(
+                        label = PHONE_SETUP2_ESIM_OPTION,
+                        selected = uiState.selectedType ==
+                                PHONE_SETUP2_ESIM_OPTION,
+                        onClick = {
+                            phoneSetup2ViewModel.onSimTypeChange(
+                                PHONE_SETUP2_ESIM_OPTION
+                            )
+                        },
+                        icon = {
+                            PhoneSetup2ESimDocumentIcon(
+                                modifier = Modifier.size(18.dp)
+                            )
+                        },
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .selectableGroup(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-
-                        PhoneSetup2SimOptionCard(
-                            label = PHONE_SETUP2_SIM_OPTION,
-                            selected = uiState.selectedType ==
-                                    PHONE_SETUP2_SIM_OPTION,
-                            onClick = {
-                                phoneSetup2ViewModel.onSimTypeChange(
-                                    PHONE_SETUP2_SIM_OPTION
-                                )
-                            },
-                            icon = {
-                                PhoneSetup2SimCardIcon(
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            },
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(48.dp)
-                        )
-
-                        PhoneSetup2SimOptionCard(
-                            label = PHONE_SETUP2_ESIM_OPTION,
-                            selected = uiState.selectedType ==
-                                    PHONE_SETUP2_ESIM_OPTION,
-                            onClick = {
-                                phoneSetup2ViewModel.onSimTypeChange(
-                                    PHONE_SETUP2_ESIM_OPTION
-                                )
-                            },
-                            icon = {
-                                PhoneSetup2ESimDocumentIcon(
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            },
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(48.dp)
-                        )
-                    }
-
-                    uiState.selectedTypeError?.let { error ->
-                        Text(
-                            text = error,
-                            color = Color(0xFFFF6B6B),
-                            fontSize = 12.sp,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(top = 4.dp)
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(fieldSpacing))
+                            .weight(1f)
+                            .height(48.dp)
+                    )
                 }
 
-                PhoneSetup2PrimaryButton(
-                    text = "Add Number",
-                    onClick = {
-                        focusManager.clearFocus()
+                uiState.selectedTypeError?.let { error ->
+                    Text(
+                        text = error,
+                        color = Color(0xFFFF6B6B),
+                        fontSize = 12.sp,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 4.dp)
+                    )
+                }
 
-                        if (phoneSetup2ViewModel.validatePhoneSetup()) {
-                            onAddNumberClick(
-                                uiState.phoneNumber,
-                                uiState.selectedType
-                            )
-                        }
-                    },
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .offset(y = addButtonTop)
-                        .fillMaxWidth()
-                        .padding(horizontal = 24.dp)
-                        .height(48.dp)
-                )
-
-                PhoneSetup2PrimaryButton(
-                    text = "Skip",
-                    onClick = {
-                        focusManager.clearFocus()
-                        phoneSetup2ViewModel.skipPhoneSetup()
-                        onSkipClick()
-                    },
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .offset(y = buttonTop)
-                        .fillMaxWidth()
-                        .padding(horizontal = 24.dp)
-                        .height(48.dp)
-                )
+                Spacer(modifier = Modifier.height(fieldSpacing))
             }
+
+            PhoneSetup2PrimaryButton(
+                text = "Add Number",
+                onClick = {
+                    focusManager.clearFocus()
+
+                    if (phoneSetup2ViewModel.validatePhoneSetup()) {
+                        onAddNumberClick(
+                            uiState.phoneNumber,
+                            uiState.selectedType
+                        )
+                    }
+                },
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .offset(y = addButtonTop)
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp)
+                    .height(48.dp)
+            )
+
+            PhoneSetup2PrimaryButton(
+                text = "Skip",
+                onClick = {
+                    focusManager.clearFocus()
+                    phoneSetup2ViewModel.skipPhoneSetup()
+                    onSkipClick()
+                },
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .offset(y = buttonTop)
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp)
+                    .height(48.dp)
+            )
         }
     }
 }
@@ -415,6 +411,8 @@ private fun PhoneSetup2BrandHeader(
     logoSize: Dp,
     modifier: Modifier = Modifier
 ) {
+    val colors = LocalAppColors.current
+
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally
@@ -430,10 +428,10 @@ private fun PhoneSetup2BrandHeader(
 
         Text(
             text = buildAnnotatedString {
-                withStyle(SpanStyle(color = White)) {
+                withStyle(SpanStyle(color = colors.textPrimary)) {
                     append("Vishing ")
                 }
-                withStyle(SpanStyle(color = Turquoise)) {
+                withStyle(SpanStyle(color = colors.primary)) {
                     append("Shield")
                 }
             },
@@ -448,13 +446,13 @@ private fun PhoneSetup2BrandHeader(
         Spacer(modifier = Modifier.height(4.dp))
 
         Text(
-            text = "Detect, Block, Stay Safe.",
+            text = "Check, Report, Stay Safe.",
             style = MaterialTheme.typography.bodyMedium.copy(
                 fontSize = 16.sp,
                 lineHeight = 19.sp,
                 fontWeight = FontWeight.Normal
             ),
-            color = HeadlineColor,
+            color = colors.textSecondary,
             textAlign = TextAlign.Center
         )
     }
@@ -465,6 +463,8 @@ private fun PhoneSetup2InputLabel(
     text: String,
     modifier: Modifier = Modifier
 ) {
+    val colors = LocalAppColors.current
+
     Text(
         text = text,
         style = MaterialTheme.typography.bodyLarge.copy(
@@ -472,7 +472,7 @@ private fun PhoneSetup2InputLabel(
             lineHeight = 19.sp,
             fontWeight = FontWeight.Bold
         ),
-        color = White,
+        color = colors.textPrimary,
         modifier = modifier.fillMaxWidth()
     )
 }
@@ -484,6 +484,8 @@ private fun PhoneSetup2PhoneInputField(
     onDone: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val colors = LocalAppColors.current
+
     val interactionSource = remember {
         MutableInteractionSource()
     }
@@ -497,12 +499,12 @@ private fun PhoneSetup2PhoneInputField(
         onValueChange = onValueChange,
         singleLine = true,
         textStyle = MaterialTheme.typography.bodyLarge.copy(
-            color = White,
+            color = colors.textPrimary,
             fontSize = 14.5.sp,
             lineHeight = 19.sp,
             fontWeight = FontWeight.Medium
         ),
-        cursorBrush = SolidColor(Turquoise),
+        cursorBrush = SolidColor(colors.primary),
         interactionSource = interactionSource,
         keyboardOptions = KeyboardOptions(
             keyboardType = KeyboardType.Number,
@@ -513,10 +515,10 @@ private fun PhoneSetup2PhoneInputField(
         ),
         modifier = modifier
             .clip(shape)
-            .background(InputFieldBackground)
+            .background(colors.inputBackground)
             .border(
                 width = 1.dp,
-                color = if (isFocused) Turquoise else Color.Transparent,
+                color = if (isFocused) colors.primary else Color.Transparent,
                 shape = shape
             )
             .padding(horizontal = 14.dp),
@@ -540,7 +542,7 @@ private fun PhoneSetup2PhoneInputField(
                         lineHeight = 19.sp,
                         fontWeight = FontWeight.SemiBold
                     ),
-                    color = White
+                    color = colors.textPrimary
                 )
 
                 Spacer(modifier = Modifier.width(10.dp))
@@ -549,7 +551,7 @@ private fun PhoneSetup2PhoneInputField(
                     modifier = Modifier
                         .width(1.dp)
                         .height(22.dp)
-                        .background(HeadlineColor.copy(alpha = 0.45f))
+                        .background(colors.textSecondary.copy(alpha = 0.45f))
                 )
 
                 Spacer(modifier = Modifier.width(10.dp))
@@ -566,7 +568,7 @@ private fun PhoneSetup2PhoneInputField(
                                 lineHeight = 18.sp,
                                 fontWeight = FontWeight.Normal
                             ),
-                            color = HeadlineColor.copy(alpha = 0.85f)
+                            color = colors.textSecondary.copy(alpha = 0.85f)
                         )
                     }
 
@@ -585,17 +587,18 @@ private fun PhoneSetup2SimOptionCard(
     icon: @Composable () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val colors = LocalAppColors.current
     val shape = RoundedCornerShape(12.dp)
 
     Row(
         modifier = modifier
             .clip(shape)
-            .background(InputFieldBackground)
+            .background(colors.inputBackground)
             .then(
                 if (selected) {
                     Modifier.border(
                         width = 1.8.dp,
-                        color = Turquoise,
+                        color = colors.primary,
                         shape = shape
                     )
                 } else {
@@ -622,7 +625,7 @@ private fun PhoneSetup2SimOptionCard(
                 lineHeight = 19.sp,
                 fontWeight = FontWeight.Bold
             ),
-            color = White
+            color = colors.textPrimary
         )
     }
 }
@@ -633,20 +636,22 @@ private fun PhoneSetup2PrimaryButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val colors = LocalAppColors.current
+
     Button(
         onClick = onClick,
         modifier = modifier,
         shape = RoundedCornerShape(12.dp),
         colors = ButtonDefaults.buttonColors(
-            containerColor = Turquoise,
-            contentColor = NavyBackground
+            containerColor = colors.primary,
+            contentColor = colors.background
         ),
         contentPadding = PaddingValues(0.dp)
     ) {
         Text(
             text = text,
             style = MaterialTheme.typography.labelLarge,
-            color = NavyBackground,
+            color = colors.background,
             textAlign = TextAlign.Center
         )
     }
@@ -668,7 +673,7 @@ private fun PhoneSetup2EgyptFlagIcon(
         )
 
         drawRect(
-            color = White,
+            color = Color.White,
             topLeft = Offset(0f, stripeH),
             size = Size(w, stripeH)
         )
@@ -692,6 +697,8 @@ private fun PhoneSetup2EgyptFlagIcon(
 private fun PhoneSetup2SimCardIcon(
     modifier: Modifier = Modifier
 ) {
+    val colors = LocalAppColors.current
+
     Canvas(modifier = modifier) {
         val w = size.width
         val h = size.height
@@ -707,7 +714,7 @@ private fun PhoneSetup2SimCardIcon(
 
         drawPath(
             path = cardPath,
-            color = White
+            color = colors.textPrimary
         )
 
         val chipLeft = w * 0.30f
@@ -717,7 +724,7 @@ private fun PhoneSetup2SimCardIcon(
         val lineStroke = w * 0.07f
 
         drawRoundRect(
-            color = InputFieldBackground,
+            color = colors.inputBackground,
             topLeft = Offset(chipLeft, chipTop),
             size = Size(chipW, chipH),
             cornerRadius = CornerRadius(w * 0.05f, w * 0.05f),
@@ -725,14 +732,14 @@ private fun PhoneSetup2SimCardIcon(
         )
 
         drawLine(
-            color = InputFieldBackground,
+            color = colors.inputBackground,
             start = Offset(chipLeft + chipW * 0.5f, chipTop),
             end = Offset(chipLeft + chipW * 0.5f, chipTop + chipH),
             strokeWidth = lineStroke
         )
 
         drawLine(
-            color = InputFieldBackground,
+            color = colors.inputBackground,
             start = Offset(chipLeft, chipTop + chipH * 0.5f),
             end = Offset(chipLeft + chipW, chipTop + chipH * 0.5f),
             strokeWidth = lineStroke
@@ -744,6 +751,8 @@ private fun PhoneSetup2SimCardIcon(
 private fun PhoneSetup2ESimDocumentIcon(
     modifier: Modifier = Modifier
 ) {
+    val colors = LocalAppColors.current
+
     Canvas(modifier = modifier) {
         val w = size.width
         val h = size.height
@@ -760,7 +769,7 @@ private fun PhoneSetup2ESimDocumentIcon(
 
         drawPath(
             path = docPath,
-            color = White,
+            color = colors.textPrimary,
             style = Stroke(
                 width = stroke,
                 join = StrokeJoin.Round
@@ -768,7 +777,7 @@ private fun PhoneSetup2ESimDocumentIcon(
         )
 
         drawLine(
-            color = White,
+            color = colors.textPrimary,
             start = Offset(w * 0.62f, h * 0.08f),
             end = Offset(w * 0.62f, h * 0.30f),
             strokeWidth = stroke * 0.85f,
@@ -776,7 +785,7 @@ private fun PhoneSetup2ESimDocumentIcon(
         )
 
         drawLine(
-            color = White,
+            color = colors.textPrimary,
             start = Offset(w * 0.62f, h * 0.30f),
             end = Offset(w * 0.86f, h * 0.30f),
             strokeWidth = stroke * 0.85f,
@@ -784,7 +793,7 @@ private fun PhoneSetup2ESimDocumentIcon(
         )
 
         drawRoundRect(
-            color = White,
+            color = colors.textPrimary,
             topLeft = Offset(w * 0.33f, h * 0.44f),
             size = Size(w * 0.36f, h * 0.32f),
             cornerRadius = CornerRadius(w * 0.06f, w * 0.06f),
@@ -792,7 +801,7 @@ private fun PhoneSetup2ESimDocumentIcon(
         )
 
         drawLine(
-            color = White,
+            color = colors.textPrimary,
             start = Offset(w * 0.33f, h * 0.60f),
             end = Offset(w * 0.69f, h * 0.60f),
             strokeWidth = stroke * 0.85f

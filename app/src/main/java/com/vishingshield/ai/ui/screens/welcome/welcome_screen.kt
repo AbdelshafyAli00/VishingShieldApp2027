@@ -1,3 +1,4 @@
+
 package com.vishingshield.ai.ui.screens.welcome
 
 import android.content.Context
@@ -18,6 +19,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -28,14 +30,14 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.vishingshield.ai.R
-import com.vishingshield.ai.ui.theme.HeadlineColor
+import com.vishingshield.ai.ui.theme.LocalAppColors
 import com.vishingshield.ai.ui.theme.VishingShieldTheme
 import kotlin.math.abs
-
+import com.vishingshield.ai.ui.theme.LightColors
 @Composable
 fun WelcomeScreen() {
 
-    val colors = MaterialTheme.colorScheme
+    val colors = LocalAppColors.current
     val typography = MaterialTheme.typography
 
     BoxWithConstraints(
@@ -57,7 +59,7 @@ fun WelcomeScreen() {
         val indicatorsToButtonGap =
             (h * 0.050f).coerceIn(26.dp, 44.dp)
 
-        val onboardingTextHeight = with(androidx.compose.ui.platform.LocalDensity.current) {
+        val onboardingTextHeight = with(LocalDensity.current) {
             23.sp.toDp() * 2 + 21.sp.toDp() * 3
         }
 
@@ -86,7 +88,7 @@ fun WelcomeScreen() {
         val fieldSpacing =
             (h * 0.022f).coerceIn(12.dp, 20.dp)
 
-        val loginColumnFixedHeight = with(androidx.compose.ui.platform.LocalDensity.current) {
+        val loginColumnFixedHeight = with(LocalDensity.current) {
             logoSize +
                     10.dp +
                     28.sp.toDp() +
@@ -126,7 +128,7 @@ fun WelcomeScreen() {
 
             Text(
                 text = buildAnnotatedString {
-                    withStyle(SpanStyle(color = colors.onBackground)) {
+                    withStyle(SpanStyle(color = colors.textPrimary)) {
                         append("Vishing ")
                     }
                     withStyle(SpanStyle(color = colors.primary)) {
@@ -145,20 +147,25 @@ fun WelcomeScreen() {
             Spacer(Modifier.height(4.dp))
 
             Text(
-                text = "Detect, Block, Stay Safe",
+                text = "Check, Report, Stay Safe.",
                 style = typography.bodyMedium.copy(
                     fontSize = 16.sp,
                     lineHeight = 19.sp,
                     fontWeight = FontWeight.Medium
                 ),
-                color = HeadlineColor,
+                color = colors.textSecondary,
                 textAlign = TextAlign.Center
             )
         }
 
         // Existing waves image
+        val wavesImage = if (colors.background == LightColors.background) {
+            R.drawable.welcome_waves_light
+        } else {
+            R.drawable.welcome_waves
+        }
         Image(
-            painter = painterResource(R.drawable.welcome_waves),
+            painter = painterResource(wavesImage),
             contentDescription = null,
             modifier = Modifier
                 .align(Alignment.TopCenter)
@@ -176,7 +183,7 @@ fun WelcomeScreen() {
                 lineHeight = 19.sp,
                 fontWeight = FontWeight.Medium
             ),
-            color = HeadlineColor,
+            color = colors.textSecondary,
             textAlign = TextAlign.Center,
             modifier = Modifier
                 .align(Alignment.TopCenter)

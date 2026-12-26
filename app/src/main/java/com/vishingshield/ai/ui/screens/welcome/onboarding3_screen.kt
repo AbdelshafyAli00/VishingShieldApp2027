@@ -1,3 +1,4 @@
+
 package com.vishingshield.ai.ui.screens.welcome
 
 import android.graphics.Bitmap
@@ -45,11 +46,9 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.createBitmap
 import com.vishingshield.ai.R
-import com.vishingshield.ai.ui.theme.HeadlineColor
-import com.vishingshield.ai.ui.theme.NavyBackground
-import com.vishingshield.ai.ui.theme.Turquoise
+import com.vishingshield.ai.ui.theme.LocalAppColors
 import com.vishingshield.ai.ui.theme.VishingShieldTheme
-import com.vishingshield.ai.ui.theme.White
+import com.vishingshield.ai.ui.theme.LightColors
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -66,127 +65,134 @@ fun Onboarding3Screen(
     modifier: Modifier = Modifier,
     onGetStartedClick: () -> Unit = {}
 ) {
+    val colors = LocalAppColors.current
     val density = LocalDensity.current
 
-    VishingShieldTheme {
-        BoxWithConstraints(
-            modifier = modifier
-                .fillMaxSize()
-                .background(NavyBackground)
-        ) {
-            val screenWidth = maxWidth
-            val screenHeight = maxHeight
+    val onboardingImageRes = if (colors.background == LightColors.background) {
+        R.drawable.onboarding3_logo_light
+    } else {
+        R.drawable.onboarding3_logo
+    }
 
-            // Same illustration sizing and spacing system as Onboarding Screen 1 & 2
-            val maxIllustrationWidth = minOf(screenWidth * 0.84f, 304.dp)
-            val maxIllustrationHeight = (screenHeight * 0.34f).coerceIn(220.dp, 290.dp)
-            val illustrationToHeadingGap = (screenHeight * 0.028f).coerceIn(16.dp, 24.dp)
-            val descriptionToIndicatorsGap = (screenHeight * 0.052f).coerceIn(28.dp, 46.dp)
-            val indicatorsToButtonGap = (screenHeight * 0.050f).coerceIn(26.dp, 44.dp)
+    BoxWithConstraints(
+        modifier = modifier
+            .fillMaxSize()
+            .background(colors.background)
+    ) {
+        val screenWidth = maxWidth
+        val screenHeight = maxHeight
 
-            // Exact button positioning calculation from LoginScreen
-            val illustrationHeight = maxIllustrationHeight
+        // Same illustration sizing and spacing system as Onboarding Screen 1 & 2
+        val maxIllustrationWidth = minOf(screenWidth * 0.84f, 304.dp)
+        val maxIllustrationHeight = (screenHeight * 0.34f).coerceIn(220.dp, 290.dp)
+        val illustrationToHeadingGap = (screenHeight * 0.028f).coerceIn(16.dp, 24.dp)
+        val descriptionToIndicatorsGap = (screenHeight * 0.052f).coerceIn(28.dp, 46.dp)
+        val indicatorsToButtonGap = (screenHeight * 0.050f).coerceIn(26.dp, 44.dp)
 
-            val onboardingTextHeight = with(density) {
-                23.sp.toDp() * 2 + 21.sp.toDp() * 3
-            }
+        // Exact button positioning calculation from LoginScreen
+        val illustrationHeight = maxIllustrationHeight
 
-            val fixedHeightBeforeButton =
-                illustrationHeight +
-                        illustrationToHeadingGap +
-                        onboardingTextHeight +
-                        14.dp +
-                        descriptionToIndicatorsGap +
-                        4.5.dp +
-                        indicatorsToButtonGap +
-                        48.dp
+        val onboardingTextHeight = with(density) {
+            23.sp.toDp() * 2 + 21.sp.toDp() * 3
+        }
 
-            val remainingHeight =
-                (screenHeight - fixedHeightBeforeButton).coerceAtLeast(0.dp)
+        val fixedHeightBeforeButton =
+            illustrationHeight +
+                    illustrationToHeadingGap +
+                    onboardingTextHeight +
+                    14.dp +
+                    descriptionToIndicatorsGap +
+                    4.5.dp +
+                    indicatorsToButtonGap +
+                    48.dp
 
-            val bottomSpacerHeight =
-                remainingHeight * (0.7f / 2.9f)
+        val remainingHeight =
+            (screenHeight - fixedHeightBeforeButton).coerceAtLeast(0.dp)
 
-            val buttonTop =
-                screenHeight - bottomSpacerHeight - 48.dp
+        val bottomSpacerHeight =
+            remainingHeight * (0.7f / 2.9f)
 
-            Box(modifier = Modifier.fillMaxSize()) {
+        val buttonTop =
+            screenHeight - bottomSpacerHeight - 48.dp
+
+        Box(modifier = Modifier.fillMaxSize()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(buttonTop),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Spacer(modifier = Modifier.weight(1f))
+
+                Onboarding3HeroIllustration(
+                    imageRes = onboardingImageRes,
+                    maxVisibleWidth = maxIllustrationWidth,
+                    maxVisibleHeight = maxIllustrationHeight,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Spacer(modifier = Modifier.height(illustrationToHeadingGap))
+
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(buttonTop),
+                        .padding(horizontal = 24.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Spacer(modifier = Modifier.weight(1f))
-
-                    Onboarding3HeroIllustration(
-                        maxVisibleWidth = maxIllustrationWidth,
-                        maxVisibleHeight = maxIllustrationHeight,
-                        modifier = Modifier.fillMaxWidth()
+                    Text(
+                        text = "Your Privacy\nMatters",
+                        style = MaterialTheme.typography.headlineMedium,
+                        lineHeight = 23.sp,
+                        color = colors.textPrimary,
+                        textAlign = TextAlign.Center
                     )
 
-                    Spacer(modifier = Modifier.height(illustrationToHeadingGap))
+                    Spacer(modifier = Modifier.height(14.dp))
 
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 24.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text(
-                            text = "Your Safety\nIs Our Priority",
-                            style = MaterialTheme.typography.headlineMedium,
-                            lineHeight = 23.sp,
-                            color = White,
-                            textAlign = TextAlign.Center
-                        )
+                    Text(
+                        text = "You control your app permissions\nand the recordings you choose\nto analyze.",
+                        style = MaterialTheme.typography.bodyMedium.copy(
+                            fontSize = 14.sp,
+                            lineHeight = 21.sp,
+                            fontWeight = FontWeight.Medium
+                        ),
+                        color = colors.textSecondary,
+                        textAlign = TextAlign.Center
+                    )
 
-                        Spacer(modifier = Modifier.height(14.dp))
+                    Spacer(modifier = Modifier.height(descriptionToIndicatorsGap))
 
-                        Text(
-                            text = "We respect your privacy.\nYour data stays on your device\nand is never shared.",
-                            style = MaterialTheme.typography.bodyMedium.copy(
-                                fontSize = 14.sp,
-                                lineHeight = 21.sp,
-                                fontWeight = FontWeight.Medium
-                            ),
-                            color = HeadlineColor,
-                            textAlign = TextAlign.Center
-                        )
-
-                        Spacer(modifier = Modifier.height(descriptionToIndicatorsGap))
-
-                        // Third page indicator selected (index 2)
-                        Onboarding3PageIndicators(
-                            totalCount = 3,
-                            selectedIndex = 2
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(indicatorsToButtonGap))
+                    // Third page indicator selected (index 2)
+                    Onboarding3PageIndicators(
+                        totalCount = 3,
+                        selectedIndex = 2
+                    )
                 }
 
-                Onboarding3GetStartedButton(
-                    onClick = onGetStartedClick,
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .offset(y = buttonTop)
-                        .fillMaxWidth()
-                        .padding(horizontal = 24.dp)
-                        .height(48.dp)
-                )
+                Spacer(modifier = Modifier.height(indicatorsToButtonGap))
             }
+
+            Onboarding3GetStartedButton(
+                onClick = onGetStartedClick,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .offset(y = buttonTop)
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp)
+                    .height(48.dp)
+            )
         }
     }
 }
 
 @Composable
 private fun Onboarding3HeroIllustration(
+    imageRes: Int,
     maxVisibleWidth: Dp,
     maxVisibleHeight: Dp,
     modifier: Modifier = Modifier
 ) {
-    val imageBounds = rememberOnboarding3ImageBounds(R.drawable.onboarding3_logo)
+    val imageBounds = rememberOnboarding3ImageBounds(imageRes)
 
     val visibleAspectRatio =
         (imageBounds.aspectRatio * imageBounds.visibleWidthFraction) /
@@ -210,7 +216,7 @@ private fun Onboarding3HeroIllustration(
         contentAlignment = Alignment.Center
     ) {
         Image(
-            painter = painterResource(id = R.drawable.onboarding3_logo),
+            painter = painterResource(id = imageRes),
             contentDescription = "Your Safety and Privacy Illustration",
             contentScale = ContentScale.Fit,
             modifier = Modifier
@@ -225,20 +231,22 @@ private fun Onboarding3GetStartedButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val colors = LocalAppColors.current
+
     Button(
         onClick = onClick,
         modifier = modifier,
         shape = RoundedCornerShape(12.dp),
         colors = ButtonDefaults.buttonColors(
-            containerColor = Turquoise,
-            contentColor = NavyBackground
+            containerColor = colors.primary,
+            contentColor = colors.background
         ),
         contentPadding = PaddingValues(0.dp)
     ) {
         Text(
             text = "Get Started",
             style = MaterialTheme.typography.labelLarge,
-            color = NavyBackground,
+            color = colors.background,
             textAlign = TextAlign.Center
         )
     }
@@ -251,6 +259,8 @@ private fun Onboarding3PageIndicators(
     modifier: Modifier = Modifier,
     dotSize: Dp = 4.5.dp
 ) {
+    val colors = LocalAppColors.current
+
     Row(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally),
@@ -258,9 +268,9 @@ private fun Onboarding3PageIndicators(
     ) {
         repeat(totalCount) { index ->
             val dotColor = if (index == selectedIndex) {
-                Turquoise
+                colors.primary
             } else {
-                HeadlineColor.copy(alpha = 0.20f)
+                colors.textSecondary.copy(alpha = 0.20f)
             }
 
             Box(

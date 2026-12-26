@@ -4,7 +4,9 @@ package com.vishingshield.ai.ui.screens.login
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -65,15 +67,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.vishingshield.ai.R
-import com.vishingshield.ai.ui.theme.HeadlineColor
-import com.vishingshield.ai.ui.theme.InputFieldBackground
-import com.vishingshield.ai.ui.theme.NavyBackground
-import com.vishingshield.ai.ui.theme.Turquoise
+import com.vishingshield.ai.ui.theme.LocalAppColors
 import com.vishingshield.ai.ui.theme.VishingShieldTheme
-import com.vishingshield.ai.ui.theme.White
 import com.vishingshield.ai.viewmodel.ResetPasswordViewModel
-import androidx.compose.foundation.border
-import androidx.compose.foundation.interaction.collectIsFocusedAsState
+
 @Composable
 fun ResetPasswordScreen(
     modifier: Modifier = Modifier,
@@ -83,6 +80,7 @@ fun ResetPasswordScreen(
         confirmNewPassword: String
     ) -> Unit = { _, _ -> }
 ) {
+    val colors = LocalAppColors.current
     val uiState = resetPasswordViewModel.uiState
 
     var newPasswordVisible by rememberSaveable {
@@ -107,298 +105,296 @@ fun ResetPasswordScreen(
         }
     }
 
-    VishingShieldTheme {
-        BoxWithConstraints(
-            modifier = modifier
-                .fillMaxSize()
-                .background(NavyBackground)
-        ) {
-            val screenHeight = maxHeight
+    BoxWithConstraints(
+        modifier = modifier
+            .fillMaxSize()
+            .background(colors.background)
+    ) {
+        val screenHeight = maxHeight
 
-            // Same button positioning calculations as LoginScreen / Onboarding 3
-            val illustrationHeight =
-                (screenHeight * 0.34f).coerceIn(220.dp, 290.dp)
+        // Same button positioning calculations as LoginScreen / Onboarding 3
+        val illustrationHeight =
+            (screenHeight * 0.34f).coerceIn(220.dp, 290.dp)
 
-            val illustrationToHeadingGap =
-                (screenHeight * 0.028f).coerceIn(16.dp, 24.dp)
+        val illustrationToHeadingGap =
+            (screenHeight * 0.028f).coerceIn(16.dp, 24.dp)
 
-            val descriptionToIndicatorsGap =
-                (screenHeight * 0.052f).coerceIn(28.dp, 46.dp)
+        val descriptionToIndicatorsGap =
+            (screenHeight * 0.052f).coerceIn(28.dp, 46.dp)
 
-            val indicatorsToButtonGap =
-                (screenHeight * 0.050f).coerceIn(26.dp, 44.dp)
+        val indicatorsToButtonGap =
+            (screenHeight * 0.050f).coerceIn(26.dp, 44.dp)
 
-            val onboardingTextHeight = with(density) {
-                23.sp.toDp() * 2 + 21.sp.toDp() * 3
-            }
+        val onboardingTextHeight = with(density) {
+            23.sp.toDp() * 2 + 21.sp.toDp() * 3
+        }
 
-            val fixedHeightBeforeButton =
-                illustrationHeight +
-                        illustrationToHeadingGap +
-                        onboardingTextHeight +
-                        14.dp +
-                        descriptionToIndicatorsGap +
-                        4.5.dp +
-                        indicatorsToButtonGap +
-                        48.dp
+        val fixedHeightBeforeButton =
+            illustrationHeight +
+                    illustrationToHeadingGap +
+                    onboardingTextHeight +
+                    14.dp +
+                    descriptionToIndicatorsGap +
+                    4.5.dp +
+                    indicatorsToButtonGap +
+                    48.dp
 
-            val remainingHeight =
-                (screenHeight - fixedHeightBeforeButton)
-                    .coerceAtLeast(0.dp)
+        val remainingHeight =
+            (screenHeight - fixedHeightBeforeButton)
+                .coerceAtLeast(0.dp)
 
-            val bottomSpacerHeight =
-                remainingHeight * (0.7f / 2.9f)
+        val bottomSpacerHeight =
+            remainingHeight * (0.7f / 2.9f)
 
-            val buttonTop =
-                screenHeight - bottomSpacerHeight - 48.dp
+        val buttonTop =
+            screenHeight - bottomSpacerHeight - 48.dp
 
-            val logoSize =
-                (screenHeight * 0.115f).coerceIn(72.dp, 108.dp)
+        val logoSize =
+            (screenHeight * 0.115f).coerceIn(72.dp, 108.dp)
 
-            val fieldSpacing =
-                (screenHeight * 0.022f).coerceIn(12.dp, 20.dp)
+        val fieldSpacing =
+            (screenHeight * 0.022f).coerceIn(12.dp, 20.dp)
 
-            // Match LoginScreen's exact vertical positions
-            val brandHeaderHeight =
-                logoSize +
-                        10.dp +
-                        with(density) { 28.sp.toDp() } +
-                        4.dp +
-                        with(density) { 19.sp.toDp() }
+        // Match LoginScreen's exact vertical positions
+        val brandHeaderHeight =
+            logoSize +
+                    10.dp +
+                    with(density) { 28.sp.toDp() } +
+                    4.dp +
+                    with(density) { 19.sp.toDp() }
 
-            val titleBlockHeight =
-                with(density) { 28.sp.toDp() } +
-                        8.dp +
-                        with(density) { 19.sp.toDp() }
+        val titleBlockHeight =
+            with(density) { 28.sp.toDp() } +
+                    8.dp +
+                    with(density) { 19.sp.toDp() }
 
-            val firstFieldHeight =
-                with(density) { 19.sp.toDp() } +
-                        6.dp +
-                        48.dp
+        val firstFieldHeight =
+            with(density) { 19.sp.toDp() } +
+                    6.dp +
+                    48.dp
 
-            val secondFieldHeight =
-                fieldSpacing +
-                        with(density) { 19.sp.toDp() } +
-                        6.dp +
-                        48.dp
+        val secondFieldHeight =
+            fieldSpacing +
+                    with(density) { 19.sp.toDp() } +
+                    6.dp +
+                    48.dp
 
-            // Matches LoginScreen's Forget Password row height
-            val loginForgotRowHeight =
-                8.dp +
-                        with(density) { 18.sp.toDp() } +
-                        8.dp
+        // Matches LoginScreen's Forget Password row height
+        val loginForgotRowHeight =
+            8.dp +
+                    with(density) { 18.sp.toDp() } +
+                    8.dp
 
-            val loginFixedContentHeight =
-                brandHeaderHeight +
-                        titleBlockHeight +
-                        firstFieldHeight +
-                        secondFieldHeight +
-                        loginForgotRowHeight
+        val loginFixedContentHeight =
+            brandHeaderHeight +
+                    titleBlockHeight +
+                    firstFieldHeight +
+                    secondFieldHeight +
+                    loginForgotRowHeight
 
-            val loginWeightedSpace =
-                (buttonTop - loginFixedContentHeight)
-                    .coerceAtLeast(0.dp)
+        val loginWeightedSpace =
+            (buttonTop - loginFixedContentHeight)
+                .coerceAtLeast(0.dp)
 
-            val topSpacerHeight =
-                loginWeightedSpace * (1.25f / 3.20f)
+        val topSpacerHeight =
+            loginWeightedSpace * (1.25f / 3.20f)
 
-            val brandToTitleGap =
-                loginWeightedSpace * (0.55f / 3.20f)
+        val brandToTitleGap =
+            loginWeightedSpace * (0.55f / 3.20f)
 
-            val descToFieldGap =
-                loginWeightedSpace * (0.45f / 3.20f)
+        val descToFieldGap =
+            loginWeightedSpace * (0.45f / 3.20f)
 
-            Box(modifier = Modifier.fillMaxSize()) {
+        Box(modifier = Modifier.fillMaxSize()) {
 
-                Column(
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(buttonTop)
+                    .padding(horizontal = 24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Spacer(
+                    modifier = Modifier.height(topSpacerHeight)
+                )
+
+                ResetPasswordBrandHeader(
+                    logoSize = logoSize
+                )
+
+                Spacer(
+                    modifier = Modifier.height(brandToTitleGap)
+                )
+
+                Text(
+                    text = "Reset Password",
+                    style = MaterialTheme.typography.headlineMedium.copy(
+                        fontSize = 24.sp,
+                        lineHeight = 28.sp,
+                        fontWeight = FontWeight.Bold
+                    ),
+                    color = colors.textPrimary,
+                    textAlign = TextAlign.Center
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Text(
+                    text = "Create a new password for your account.",
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        fontSize = 16.sp,
+                        lineHeight = 19.sp,
+                        fontWeight = FontWeight.Medium
+                    ),
+                    color = colors.textSecondary,
+                    textAlign = TextAlign.Center
+                )
+
+                Spacer(
+                    modifier = Modifier.height(descToFieldGap)
+                )
+
+                ResetPasswordInputLabel(
+                    text = "New Password"
+                )
+
+                Spacer(modifier = Modifier.height(6.dp))
+
+                ResetPasswordInputField(
+                    value = uiState.newPassword,
+                    onValueChange = {
+                        resetPasswordViewModel.onNewPasswordChange(it)
+                    },
+                    placeholder = "New Password",
+                    visualTransformation = if (newPasswordVisible) {
+                        VisualTransformation.None
+                    } else {
+                        PasswordVisualTransformation()
+                    },
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Password,
+                        imeAction = ImeAction.Next
+                    ),
+                    keyboardActions = KeyboardActions(
+                        onNext = {
+                            focusManager.moveFocus(
+                                FocusDirection.Down
+                            )
+                        }
+                    ),
+                    trailingContent = {
+                        IconButton(
+                            onClick = {
+                                newPasswordVisible =
+                                    !newPasswordVisible
+                            },
+                            modifier = Modifier.size(36.dp)
+                        ) {
+                            ResetPasswordVisibilityIcon(
+                                visible = newPasswordVisible,
+                                tint = colors.textSecondary,
+                                contentDescription =
+                                    if (newPasswordVisible) {
+                                        "Hide new password"
+                                    } else {
+                                        "Show new password"
+                                    },
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                    },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(buttonTop)
-                        .padding(horizontal = 24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Spacer(
-                        modifier = Modifier.height(topSpacerHeight)
-                    )
+                        .height(48.dp)
+                )
 
-                    ResetPasswordBrandHeader(
-                        logoSize = logoSize
-                    )
+                Spacer(
+                    modifier = Modifier.height(fieldSpacing)
+                )
 
-                    Spacer(
-                        modifier = Modifier.height(brandToTitleGap)
-                    )
+                ResetPasswordInputLabel(
+                    text = "Confirm New Password"
+                )
 
-                    Text(
-                        text = "Reset Password",
-                        style = MaterialTheme.typography.headlineMedium.copy(
-                            fontSize = 24.sp,
-                            lineHeight = 28.sp,
-                            fontWeight = FontWeight.Bold
-                        ),
-                        color = White,
-                        textAlign = TextAlign.Center
-                    )
+                Spacer(modifier = Modifier.height(6.dp))
 
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    Text(
-                        text = "Create a new password for your account.",
-                        style = MaterialTheme.typography.bodyMedium.copy(
-                            fontSize = 16.sp,
-                            lineHeight = 19.sp,
-                            fontWeight = FontWeight.Medium
-                        ),
-                        color = HeadlineColor,
-                        textAlign = TextAlign.Center
-                    )
-
-                    Spacer(
-                        modifier = Modifier.height(descToFieldGap)
-                    )
-
-                    ResetPasswordInputLabel(
-                        text = "New Password"
-                    )
-
-                    Spacer(modifier = Modifier.height(6.dp))
-
-                    ResetPasswordInputField(
-                        value = uiState.newPassword,
-                        onValueChange = {
-                            resetPasswordViewModel.onNewPasswordChange(it)
-                        },
-                        placeholder = "New Password",
-                        visualTransformation = if (newPasswordVisible) {
+                ResetPasswordInputField(
+                    value = uiState.confirmNewPassword,
+                    onValueChange = {
+                        resetPasswordViewModel
+                            .onConfirmNewPasswordChange(it)
+                    },
+                    placeholder = "Confirm New Password",
+                    visualTransformation =
+                        if (confirmNewPasswordVisible) {
                             VisualTransformation.None
                         } else {
                             PasswordVisualTransformation()
                         },
-                        keyboardOptions = KeyboardOptions(
-                            keyboardType = KeyboardType.Password,
-                            imeAction = ImeAction.Next
-                        ),
-                        keyboardActions = KeyboardActions(
-                            onNext = {
-                                focusManager.moveFocus(
-                                    FocusDirection.Down
-                                )
-                            }
-                        ),
-                        trailingContent = {
-                            IconButton(
-                                onClick = {
-                                    newPasswordVisible =
-                                        !newPasswordVisible
-                                },
-                                modifier = Modifier.size(36.dp)
-                            ) {
-                                ResetPasswordVisibilityIcon(
-                                    visible = newPasswordVisible,
-                                    tint = HeadlineColor,
-                                    contentDescription =
-                                        if (newPasswordVisible) {
-                                            "Hide new password"
-                                        } else {
-                                            "Show new password"
-                                        },
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(48.dp)
-                    )
-
-                    Spacer(
-                        modifier = Modifier.height(fieldSpacing)
-                    )
-
-                    ResetPasswordInputLabel(
-                        text = "Confirm New Password"
-                    )
-
-                    Spacer(modifier = Modifier.height(6.dp))
-
-                    ResetPasswordInputField(
-                        value = uiState.confirmNewPassword,
-                        onValueChange = {
-                            resetPasswordViewModel
-                                .onConfirmNewPasswordChange(it)
-                        },
-                        placeholder = "Confirm New Password",
-                        visualTransformation =
-                            if (confirmNewPasswordVisible) {
-                                VisualTransformation.None
-                            } else {
-                                PasswordVisualTransformation()
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Password,
+                        imeAction = ImeAction.Done
+                    ),
+                    keyboardActions = KeyboardActions(
+                        onDone = {
+                            validateAndSubmit()
+                        }
+                    ),
+                    trailingContent = {
+                        IconButton(
+                            onClick = {
+                                confirmNewPasswordVisible =
+                                    !confirmNewPasswordVisible
                             },
-                        keyboardOptions = KeyboardOptions(
-                            keyboardType = KeyboardType.Password,
-                            imeAction = ImeAction.Done
-                        ),
-                        keyboardActions = KeyboardActions(
-                            onDone = {
-                                validateAndSubmit()
-                            }
-                        ),
-                        trailingContent = {
-                            IconButton(
-                                onClick = {
-                                    confirmNewPasswordVisible =
-                                        !confirmNewPasswordVisible
-                                },
-                                modifier = Modifier.size(36.dp)
-                            ) {
-                                ResetPasswordVisibilityIcon(
-                                    visible = confirmNewPasswordVisible,
-                                    tint = HeadlineColor,
-                                    contentDescription =
-                                        if (confirmNewPasswordVisible) {
-                                            "Hide confirm new password"
-                                        } else {
-                                            "Show confirm new password"
-                                        },
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(48.dp)
-                    )
-
-                    if (uiState.errorMessage != null) {
-                        Spacer(
-                            modifier = Modifier.height(8.dp)
-                        )
-
-                        Text(
-                            text = uiState.errorMessage,
-                            style = MaterialTheme.typography.bodyMedium.copy(
-                                fontSize = 14.sp,
-                                lineHeight = 18.sp,
-                                fontWeight = FontWeight.Medium
-                            ),
-                            color = MaterialTheme.colorScheme.error,
-                            textAlign = TextAlign.Start,
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                    }
-                }
-
-                // Reset Password button in the exact same position as LoginScreen
-                ResetPasswordPrimaryButton(
-                    onClick = validateAndSubmit,
+                            modifier = Modifier.size(36.dp)
+                        ) {
+                            ResetPasswordVisibilityIcon(
+                                visible = confirmNewPasswordVisible,
+                                tint = colors.textSecondary,
+                                contentDescription =
+                                    if (confirmNewPasswordVisible) {
+                                        "Hide confirm new password"
+                                    } else {
+                                        "Show confirm new password"
+                                    },
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                    },
                     modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .offset(y = buttonTop)
                         .fillMaxWidth()
-                        .padding(horizontal = 24.dp)
                         .height(48.dp)
                 )
+
+                if (uiState.errorMessage != null) {
+                    Spacer(
+                        modifier = Modifier.height(8.dp)
+                    )
+
+                    Text(
+                        text = uiState.errorMessage,
+                        style = MaterialTheme.typography.bodyMedium.copy(
+                            fontSize = 14.sp,
+                            lineHeight = 18.sp,
+                            fontWeight = FontWeight.Medium
+                        ),
+                        color = MaterialTheme.colorScheme.error,
+                        textAlign = TextAlign.Start,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
             }
+
+            // Reset Password button in the exact same position as LoginScreen
+            ResetPasswordPrimaryButton(
+                onClick = validateAndSubmit,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .offset(y = buttonTop)
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp)
+                    .height(48.dp)
+            )
         }
     }
 }
@@ -408,6 +404,8 @@ private fun ResetPasswordBrandHeader(
     logoSize: Dp,
     modifier: Modifier = Modifier
 ) {
+    val colors = LocalAppColors.current
+
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally
@@ -425,11 +423,11 @@ private fun ResetPasswordBrandHeader(
 
         Text(
             text = buildAnnotatedString {
-                withStyle(SpanStyle(color = White)) {
+                withStyle(SpanStyle(color = colors.textPrimary)) {
                     append("Vishing ")
                 }
 
-                withStyle(SpanStyle(color = Turquoise)) {
+                withStyle(SpanStyle(color = colors.primary)) {
                     append("Shield")
                 }
             },
@@ -444,13 +442,13 @@ private fun ResetPasswordBrandHeader(
         Spacer(modifier = Modifier.height(4.dp))
 
         Text(
-            text = "Detect, Block, Stay Safe.",
+            text = "Check, Report, Stay Safe.",
             style = MaterialTheme.typography.bodyMedium.copy(
                 fontSize = 16.sp,
                 lineHeight = 19.sp,
                 fontWeight = FontWeight.Normal
             ),
-            color = HeadlineColor,
+            color = colors.textSecondary,
             textAlign = TextAlign.Center
         )
     }
@@ -461,6 +459,8 @@ private fun ResetPasswordInputLabel(
     text: String,
     modifier: Modifier = Modifier
 ) {
+    val colors = LocalAppColors.current
+
     Text(
         text = text,
         style = MaterialTheme.typography.bodyLarge.copy(
@@ -468,7 +468,7 @@ private fun ResetPasswordInputLabel(
             lineHeight = 19.sp,
             fontWeight = FontWeight.Bold
         ),
-        color = White,
+        color = colors.textPrimary,
         modifier = modifier.fillMaxWidth()
     )
 }
@@ -484,6 +484,8 @@ private fun ResetPasswordInputField(
     keyboardActions: KeyboardActions = KeyboardActions.Default,
     trailingContent: (@Composable () -> Unit)? = null
 ) {
+    val colors = LocalAppColors.current
+
     val interactionSource = remember {
         MutableInteractionSource()
     }
@@ -494,10 +496,10 @@ private fun ResetPasswordInputField(
 
     val containerModifier = modifier
         .clip(shape)
-        .background(InputFieldBackground)
+        .background(colors.inputBackground)
         .border(
             width = 1.dp,
-            color = if (isFocused) Turquoise else Color.Transparent,
+            color = if (isFocused) colors.primary else Color.Transparent,
             shape = shape
         )
         .padding(
@@ -510,12 +512,12 @@ private fun ResetPasswordInputField(
         onValueChange = onValueChange,
         singleLine = true,
         textStyle = MaterialTheme.typography.bodyLarge.copy(
-            color = White,
+            color = colors.textPrimary,
             fontSize = 14.5.sp,
             lineHeight = 19.sp,
             fontWeight = FontWeight.Medium
         ),
-        cursorBrush = SolidColor(Turquoise),
+        cursorBrush = SolidColor(colors.primary),
         visualTransformation = visualTransformation,
         keyboardOptions = keyboardOptions,
         keyboardActions = keyboardActions,
@@ -538,7 +540,7 @@ private fun ResetPasswordInputField(
                                 lineHeight = 18.sp,
                                 fontWeight = FontWeight.Normal
                             ),
-                            color = HeadlineColor.copy(alpha = 0.85f)
+                            color = colors.textSecondary.copy(alpha = 0.85f)
                         )
                     }
 
@@ -562,20 +564,22 @@ private fun ResetPasswordPrimaryButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val colors = LocalAppColors.current
+
     Button(
         onClick = onClick,
         modifier = modifier,
         shape = RoundedCornerShape(12.dp),
         colors = ButtonDefaults.buttonColors(
-            containerColor = Turquoise,
-            contentColor = NavyBackground
+            containerColor = colors.primary,
+            contentColor = colors.background
         ),
         contentPadding = PaddingValues(0.dp)
     ) {
         Text(
             text = "Reset Password",
             style = MaterialTheme.typography.labelLarge,
-            color = NavyBackground,
+            color = colors.background,
             textAlign = TextAlign.Center
         )
     }

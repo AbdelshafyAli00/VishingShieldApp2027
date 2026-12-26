@@ -204,7 +204,7 @@ fun AppNavigation() {
             PhoneSetup1Screen(
                 onContinueClick = { phoneNumber, selectedType ->
                     navController.navigate(
-                        "phone_verify/${Uri.encode(phoneNumber)}/signup"
+                        "phone_verify/${Uri.encode("+20$phoneNumber")}/signup"
                     )
                 },
                 onLoginClick = {

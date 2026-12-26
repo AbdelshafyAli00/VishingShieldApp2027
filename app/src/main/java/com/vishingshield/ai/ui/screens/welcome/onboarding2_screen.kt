@@ -1,3 +1,4 @@
+
 package com.vishingshield.ai.ui.screens.welcome
 
 import android.graphics.Bitmap
@@ -52,11 +53,9 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.createBitmap
 import com.vishingshield.ai.R
-import com.vishingshield.ai.ui.theme.HeadlineColor
-import com.vishingshield.ai.ui.theme.NavyBackground
-import com.vishingshield.ai.ui.theme.Turquoise
+import com.vishingshield.ai.ui.theme.LocalAppColors
 import com.vishingshield.ai.ui.theme.VishingShieldTheme
-import com.vishingshield.ai.ui.theme.White
+import com.vishingshield.ai.ui.theme.LightColors
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -73,143 +72,150 @@ fun Onboarding2Screen(
     modifier: Modifier = Modifier,
     onNextClick: () -> Unit = {}
 ) {
+    val colors = LocalAppColors.current
     val density = LocalDensity.current
 
-    VishingShieldTheme {
-        BoxWithConstraints(
-            modifier = modifier
-                .fillMaxSize()
-                .background(NavyBackground)
-        ) {
-            val screenWidth = maxWidth
-            val screenHeight = maxHeight
+    val onboardingImageRes = if (colors.background == LightColors.background) {
+        R.drawable.onboarding2_logo_light
+    } else {
+        R.drawable.onboarding2_logo
+    }
 
-            // Same illustration dimensions as Onboarding Screen 1
-            val maxIllustrationWidth = minOf(screenWidth * 0.84f, 304.dp)
-            val maxIllustrationHeight =
-                (screenHeight * 0.34f).coerceIn(220.dp, 290.dp)
+    BoxWithConstraints(
+        modifier = modifier
+            .fillMaxSize()
+            .background(colors.background)
+    ) {
+        val screenWidth = maxWidth
+        val screenHeight = maxHeight
 
-            // Same spacing as Onboarding Screen 1
-            val illustrationToHeadingGap =
-                (screenHeight * 0.028f).coerceIn(16.dp, 24.dp)
+        // Same illustration dimensions as Onboarding Screen 1
+        val maxIllustrationWidth = minOf(screenWidth * 0.84f, 304.dp)
+        val maxIllustrationHeight =
+            (screenHeight * 0.34f).coerceIn(220.dp, 290.dp)
 
-            val descriptionToIndicatorsGap =
-                (screenHeight * 0.052f).coerceIn(28.dp, 46.dp)
+        // Same spacing as Onboarding Screen 1
+        val illustrationToHeadingGap =
+            (screenHeight * 0.028f).coerceIn(16.dp, 24.dp)
 
-            val indicatorsToButtonGap =
-                (screenHeight * 0.050f).coerceIn(26.dp, 44.dp)
+        val descriptionToIndicatorsGap =
+            (screenHeight * 0.052f).coerceIn(28.dp, 46.dp)
 
-            // Exact button positioning calculation from LoginScreen
-            val illustrationHeight = maxIllustrationHeight
+        val indicatorsToButtonGap =
+            (screenHeight * 0.050f).coerceIn(26.dp, 44.dp)
 
-            val onboardingTextHeight = with(density) {
-                23.sp.toDp() * 2 + 21.sp.toDp() * 3
-            }
+        // Exact button positioning calculation from LoginScreen
+        val illustrationHeight = maxIllustrationHeight
 
-            val fixedHeightBeforeButton =
-                illustrationHeight +
-                        illustrationToHeadingGap +
-                        onboardingTextHeight +
-                        14.dp +
-                        descriptionToIndicatorsGap +
-                        4.5.dp +
-                        indicatorsToButtonGap +
-                        48.dp
+        val onboardingTextHeight = with(density) {
+            23.sp.toDp() * 2 + 21.sp.toDp() * 3
+        }
 
-            val remainingHeight =
-                (screenHeight - fixedHeightBeforeButton).coerceAtLeast(0.dp)
+        val fixedHeightBeforeButton =
+            illustrationHeight +
+                    illustrationToHeadingGap +
+                    onboardingTextHeight +
+                    14.dp +
+                    descriptionToIndicatorsGap +
+                    4.5.dp +
+                    indicatorsToButtonGap +
+                    48.dp
 
-            val bottomSpacerHeight =
-                remainingHeight * (0.7f / 2.9f)
+        val remainingHeight =
+            (screenHeight - fixedHeightBeforeButton).coerceAtLeast(0.dp)
 
-            val buttonTop =
-                screenHeight - bottomSpacerHeight - 48.dp
+        val bottomSpacerHeight =
+            remainingHeight * (0.7f / 2.9f)
 
-            Box(modifier = Modifier.fillMaxSize()) {
+        val buttonTop =
+            screenHeight - bottomSpacerHeight - 48.dp
+
+        Box(modifier = Modifier.fillMaxSize()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(buttonTop),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Spacer(modifier = Modifier.weight(1f))
+
+                Onboarding2HeroIllustration(
+                    imageRes = onboardingImageRes,
+                    maxVisibleWidth = maxIllustrationWidth,
+                    maxVisibleHeight = maxIllustrationHeight,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Spacer(modifier = Modifier.height(illustrationToHeadingGap))
+
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(buttonTop),
+                        .padding(horizontal = 24.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Spacer(modifier = Modifier.weight(1f))
-
-                    Onboarding2HeroIllustration(
-                        maxVisibleWidth = maxIllustrationWidth,
-                        maxVisibleHeight = maxIllustrationHeight,
-                        modifier = Modifier.fillMaxWidth()
+                    // Heading
+                    Text(
+                        text = "AI-Powered\nVoice Analysis",
+                        style = MaterialTheme.typography.headlineMedium,
+                        lineHeight = 23.sp,
+                        color = colors.textPrimary,
+                        textAlign = TextAlign.Center
                     )
 
-                    Spacer(modifier = Modifier.height(illustrationToHeadingGap))
+                    Spacer(modifier = Modifier.height(14.dp))
 
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 24.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        // Heading
-                        Text(
-                            text = "Smart Detection\nPowered by AI",
-                            style = MaterialTheme.typography.headlineMedium,
-                            lineHeight = 23.sp,
-                            color = White,
-                            textAlign = TextAlign.Center
-                        )
-
-                        Spacer(modifier = Modifier.height(14.dp))
-
-                        // Description
-                        Text(
-                            text = "Detects patterns, analyzes content\nand warns you in real time -\nno internet required.",
-                            style = MaterialTheme.typography.bodyMedium.copy(
-                                fontSize = 14.sp,
-                                lineHeight = 21.sp,
-                                fontWeight = FontWeight.Medium
-                            ),
-                            color = HeadlineColor,
-                            textAlign = TextAlign.Center
-                        )
-
-                        Spacer(
-                            modifier = Modifier.height(descriptionToIndicatorsGap)
-                        )
-
-                        // Page indicators: second page selected
-                        Onboarding2PageIndicators(
-                            totalCount = 3,
-                            selectedIndex = 1
-                        )
-                    }
+                    // Description
+                    Text(
+                        text = "Analyze selected recordings\nto detect suspicious language\nand potential vishing attempts.",
+                        style = MaterialTheme.typography.bodyMedium.copy(
+                            fontSize = 14.sp,
+                            lineHeight = 21.sp,
+                            fontWeight = FontWeight.Medium
+                        ),
+                        color = colors.textSecondary,
+                        textAlign = TextAlign.Center
+                    )
 
                     Spacer(
-                        modifier = Modifier.height(indicatorsToButtonGap)
+                        modifier = Modifier.height(descriptionToIndicatorsGap)
+                    )
+
+                    // Page indicators: second page selected
+                    Onboarding2PageIndicators(
+                        totalCount = 3,
+                        selectedIndex = 1
                     )
                 }
 
-                // Next button: same position and size as LoginScreen
-                Onboarding2NextButton(
-                    onClick = onNextClick,
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .offset(y = buttonTop)
-                        .fillMaxWidth()
-                        .padding(horizontal = 24.dp)
-                        .height(48.dp)
+                Spacer(
+                    modifier = Modifier.height(indicatorsToButtonGap)
                 )
             }
+
+            // Next button: same position and size as LoginScreen
+            Onboarding2NextButton(
+                onClick = onNextClick,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .offset(y = buttonTop)
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp)
+                    .height(48.dp)
+            )
         }
     }
 }
 
 @Composable
 private fun Onboarding2HeroIllustration(
+    imageRes: Int,
     maxVisibleWidth: Dp,
     maxVisibleHeight: Dp,
     modifier: Modifier = Modifier
 ) {
     val imageBounds =
-        rememberOnboarding2ImageBounds(R.drawable.onboarding2_logo)
+        rememberOnboarding2ImageBounds(imageRes)
 
     val visibleAspectRatio =
         (imageBounds.aspectRatio * imageBounds.visibleWidthFraction) /
@@ -238,7 +244,7 @@ private fun Onboarding2HeroIllustration(
         contentAlignment = Alignment.Center
     ) {
         Image(
-            painter = painterResource(id = R.drawable.onboarding2_logo),
+            painter = painterResource(id = imageRes),
             contentDescription = "Smart Detection AI Shield Illustration",
             contentScale = ContentScale.Fit,
             modifier = Modifier
@@ -261,6 +267,7 @@ private fun Onboarding2NextButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val colors = LocalAppColors.current
     var nextTextWidthPx by remember { mutableIntStateOf(0) }
 
     val arrowSize = 16.dp
@@ -271,8 +278,8 @@ private fun Onboarding2NextButton(
         modifier = modifier,
         shape = RoundedCornerShape(12.dp),
         colors = ButtonDefaults.buttonColors(
-            containerColor = Turquoise,
-            contentColor = NavyBackground
+            containerColor = colors.primary,
+            contentColor = colors.background
         ),
         contentPadding = PaddingValues(0.dp)
     ) {
@@ -280,7 +287,7 @@ private fun Onboarding2NextButton(
             Text(
                 text = "Next",
                 style = MaterialTheme.typography.labelLarge,
-                color = NavyBackground,
+                color = colors.background,
                 onTextLayout = { nextTextWidthPx = it.size.width },
                 modifier = Modifier.align(Alignment.Center)
             )
@@ -288,7 +295,7 @@ private fun Onboarding2NextButton(
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.ArrowForward,
                 contentDescription = null,
-                tint = NavyBackground,
+                tint = colors.background,
                 modifier = Modifier
                     .align(Alignment.Center)
                     .offset {
@@ -315,6 +322,8 @@ private fun Onboarding2PageIndicators(
     modifier: Modifier = Modifier,
     dotSize: Dp = 4.5.dp
 ) {
+    val colors = LocalAppColors.current
+
     Row(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(
@@ -325,9 +334,9 @@ private fun Onboarding2PageIndicators(
     ) {
         repeat(totalCount) { index ->
             val dotColor = if (index == selectedIndex) {
-                Turquoise
+                colors.primary
             } else {
-                HeadlineColor.copy(alpha = 0.20f)
+                colors.textSecondary.copy(alpha = 0.20f)
             }
 
             Box(

@@ -4,8 +4,10 @@ package com.vishingshield.ai.ui.screens.login
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -69,15 +71,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.vishingshield.ai.R
-import com.vishingshield.ai.ui.theme.HeadlineColor
-import com.vishingshield.ai.ui.theme.InputFieldBackground
-import com.vishingshield.ai.ui.theme.NavyBackground
-import com.vishingshield.ai.ui.theme.Turquoise
+import com.vishingshield.ai.ui.theme.LocalAppColors
 import com.vishingshield.ai.ui.theme.VishingShieldTheme
-import com.vishingshield.ai.ui.theme.White
 import com.vishingshield.ai.viewmodel.LoginViewModel
-import androidx.compose.foundation.border
-import androidx.compose.foundation.interaction.collectIsFocusedAsState
 
 @Composable
 fun LoginScreen(
@@ -87,6 +83,7 @@ fun LoginScreen(
     onForgotPasswordClick: () -> Unit = {},
     onSignUpClick: () -> Unit = {}
 ) {
+    val colors = LocalAppColors.current
     val uiState = loginViewModel.uiState
 
     var passwordVisible by rememberSaveable {
@@ -107,248 +104,246 @@ fun LoginScreen(
         }
     }
 
-    VishingShieldTheme {
-        BoxWithConstraints(
-            modifier = modifier
-                .fillMaxSize()
-                .background(NavyBackground)
-        ) {
-            val screenHeight = maxHeight
+    BoxWithConstraints(
+        modifier = modifier
+            .fillMaxSize()
+            .background(colors.background)
+    ) {
+        val screenHeight = maxHeight
 
-            val illustrationHeight =
-                (screenHeight * 0.34f).coerceIn(220.dp, 290.dp)
+        val illustrationHeight =
+            (screenHeight * 0.34f).coerceIn(220.dp, 290.dp)
 
-            val illustrationToHeadingGap =
-                (screenHeight * 0.028f).coerceIn(16.dp, 24.dp)
+        val illustrationToHeadingGap =
+            (screenHeight * 0.028f).coerceIn(16.dp, 24.dp)
 
-            val descriptionToIndicatorsGap =
-                (screenHeight * 0.052f).coerceIn(28.dp, 46.dp)
+        val descriptionToIndicatorsGap =
+            (screenHeight * 0.052f).coerceIn(28.dp, 46.dp)
 
-            val indicatorsToButtonGap =
-                (screenHeight * 0.050f).coerceIn(26.dp, 44.dp)
+        val indicatorsToButtonGap =
+            (screenHeight * 0.050f).coerceIn(26.dp, 44.dp)
 
-            val onboardingTextHeight = with(density) {
-                23.sp.toDp() * 2 + 21.sp.toDp() * 3
-            }
+        val onboardingTextHeight = with(density) {
+            23.sp.toDp() * 2 + 21.sp.toDp() * 3
+        }
 
-            val fixedHeightBeforeButton =
-                illustrationHeight +
-                        illustrationToHeadingGap +
-                        onboardingTextHeight +
-                        14.dp +
-                        descriptionToIndicatorsGap +
-                        4.5.dp +
-                        indicatorsToButtonGap +
-                        48.dp
+        val fixedHeightBeforeButton =
+            illustrationHeight +
+                    illustrationToHeadingGap +
+                    onboardingTextHeight +
+                    14.dp +
+                    descriptionToIndicatorsGap +
+                    4.5.dp +
+                    indicatorsToButtonGap +
+                    48.dp
 
-            val remainingHeight =
-                (screenHeight - fixedHeightBeforeButton)
-                    .coerceAtLeast(0.dp)
+        val remainingHeight =
+            (screenHeight - fixedHeightBeforeButton)
+                .coerceAtLeast(0.dp)
 
-            val bottomSpacerHeight =
-                remainingHeight * (0.7f / 2.9f)
+        val bottomSpacerHeight =
+            remainingHeight * (0.7f / 2.9f)
 
-            val buttonTop =
-                screenHeight - bottomSpacerHeight - 48.dp
+        val buttonTop =
+            screenHeight - bottomSpacerHeight - 48.dp
 
-            val logoSize =
-                (screenHeight * 0.115f).coerceIn(72.dp, 108.dp)
+        val logoSize =
+            (screenHeight * 0.115f).coerceIn(72.dp, 108.dp)
 
-            val fieldSpacing =
-                (screenHeight * 0.022f).coerceIn(12.dp, 20.dp)
+        val fieldSpacing =
+            (screenHeight * 0.022f).coerceIn(12.dp, 20.dp)
 
-            val footerTopGap =
-                (bottomSpacerHeight * 0.18f).coerceIn(8.dp, 14.dp)
+        val footerTopGap =
+            (bottomSpacerHeight * 0.18f).coerceIn(8.dp, 14.dp)
 
-            Box(modifier = Modifier.fillMaxSize()) {
+        Box(modifier = Modifier.fillMaxSize()) {
 
-                Column(
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(buttonTop)
+                    .padding(horizontal = 24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Spacer(modifier = Modifier.weight(1.25f))
+
+                LoginBrandHeader(logoSize = logoSize)
+
+                Spacer(modifier = Modifier.weight(0.55f))
+
+                Text(
+                    text = "Welcome Back",
+                    style = MaterialTheme.typography.headlineMedium.copy(
+                        fontSize = 24.sp,
+                        lineHeight = 28.sp,
+                        fontWeight = FontWeight.Bold
+                    ),
+                    color = colors.textPrimary,
+                    textAlign = TextAlign.Center
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Text(
+                    text = "Sign in to stay protected from suspicious calls",
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        fontSize = 16.sp,
+                        lineHeight = 19.sp,
+                        fontWeight = FontWeight.Medium
+                    ),
+                    color = colors.textSecondary,
+                    textAlign = TextAlign.Center
+                )
+
+                Spacer(modifier = Modifier.weight(0.45f))
+
+                LoginInputLabel(text = "Email")
+
+                Spacer(modifier = Modifier.height(6.dp))
+
+                LoginInputField(
+                    value = uiState.email,
+                    onValueChange = loginViewModel::onEmailChange,
+                    placeholder = "Enter your Email",
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Email,
+                        imeAction = ImeAction.Next
+                    ),
+                    keyboardActions = KeyboardActions(
+                        onNext = {
+                            focusManager.moveFocus(FocusDirection.Down)
+                        }
+                    ),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(buttonTop)
-                        .padding(horizontal = 24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Spacer(modifier = Modifier.weight(1.25f))
-
-                    LoginBrandHeader(logoSize = logoSize)
-
-                    Spacer(modifier = Modifier.weight(0.55f))
-
-                    Text(
-                        text = "Welcome Back",
-                        style = MaterialTheme.typography.headlineMedium.copy(
-                            fontSize = 24.sp,
-                            lineHeight = 28.sp,
-                            fontWeight = FontWeight.Bold
-                        ),
-                        color = White,
-                        textAlign = TextAlign.Center
-                    )
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    Text(
-                        text = "Sign in to continue protecting your calls",
-                        style = MaterialTheme.typography.bodyMedium.copy(
-                            fontSize = 16.sp,
-                            lineHeight = 19.sp,
-                            fontWeight = FontWeight.Medium
-                        ),
-                        color = HeadlineColor,
-                        textAlign = TextAlign.Center
-                    )
-
-                    Spacer(modifier = Modifier.weight(0.45f))
-
-                    LoginInputLabel(text = "Email")
-
-                    Spacer(modifier = Modifier.height(6.dp))
-
-                    LoginInputField(
-                        value = uiState.email,
-                        onValueChange = loginViewModel::onEmailChange,
-                        placeholder = "Enter your Email",
-                        keyboardOptions = KeyboardOptions(
-                            keyboardType = KeyboardType.Email,
-                            imeAction = ImeAction.Next
-                        ),
-                        keyboardActions = KeyboardActions(
-                            onNext = {
-                                focusManager.moveFocus(FocusDirection.Down)
-                            }
-                        ),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(48.dp)
-                    )
-
-                    if (uiState.emailError != null) {
-                        Text(
-                            text = uiState.emailError,
-                            color = Color(0xFFFF6B6B),
-                            fontSize = 12.sp,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(top = 4.dp)
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(fieldSpacing))
-
-                    LoginInputLabel(text = "Password")
-
-                    Spacer(modifier = Modifier.height(6.dp))
-
-                    LoginInputField(
-                        value = uiState.password,
-                        onValueChange = loginViewModel::onPasswordChange,
-                        placeholder = "Password",
-                        visualTransformation = if (passwordVisible) {
-                            VisualTransformation.None
-                        } else {
-                            PasswordVisualTransformation()
-                        },
-                        keyboardOptions = KeyboardOptions(
-                            keyboardType = KeyboardType.Password,
-                            imeAction = ImeAction.Done
-                        ),
-                        keyboardActions = KeyboardActions(
-                            onDone = {
-                                validateAndLogin()
-                            }
-                        ),
-                        leadingContent = {
-                            LockIcon(
-                                tint = HeadlineColor,
-                                modifier = Modifier.size(18.dp)
-                            )
-                        },
-                        trailingContent = {
-                            IconButton(
-                                onClick = {
-                                    passwordVisible = !passwordVisible
-                                },
-                                modifier = Modifier.size(36.dp)
-                            ) {
-                                PasswordVisibilityIcon(
-                                    visible = passwordVisible,
-                                    tint = HeadlineColor,
-                                    contentDescription = if (passwordVisible) {
-                                        "Hide password"
-                                    } else {
-                                        "Show password"
-                                    },
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(48.dp)
-                    )
-
-                    if (uiState.passwordError != null) {
-                        Text(
-                            text = uiState.passwordError,
-                            color = Color(0xFFFF6B6B),
-                            fontSize = 12.sp,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(top = 4.dp)
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    Box(modifier = Modifier.fillMaxWidth()) {
-                        Text(
-                            text = "Forget Password?",
-                            style = MaterialTheme.typography.bodyMedium.copy(
-                                fontSize = 17.sp,
-                                lineHeight = 18.sp,
-                                fontWeight = FontWeight.SemiBold
-                            ),
-                            color = Turquoise,
-                            modifier = Modifier
-                                .align(Alignment.CenterEnd)
-                                .clip(RoundedCornerShape(6.dp))
-                                .clickable(onClick = onForgotPasswordClick)
-                                .padding(
-                                    horizontal = 2.dp,
-                                    vertical = 4.dp
-                                )
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.weight(0.95f))
-                }
-
-                LoginPrimaryButton(
-                    onClick = {
-                        validateAndLogin()
-                    },
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .offset(y = buttonTop)
-                        .fillMaxWidth()
-                        .padding(horizontal = 24.dp)
                         .height(48.dp)
                 )
 
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .fillMaxWidth()
-                        .height(bottomSpacerHeight)
-                        .padding(horizontal = 24.dp),
-                    contentAlignment = Alignment.TopCenter
-                ) {
-                    LoginSignUpFooter(
-                        onSignUpClick = onSignUpClick,
-                        modifier = Modifier.padding(top = footerTopGap)
+                if (uiState.emailError != null) {
+                    Text(
+                        text = uiState.emailError,
+                        color = Color(0xFFFF6B6B),
+                        fontSize = 12.sp,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 4.dp)
                     )
                 }
+
+                Spacer(modifier = Modifier.height(fieldSpacing))
+
+                LoginInputLabel(text = "Password")
+
+                Spacer(modifier = Modifier.height(6.dp))
+
+                LoginInputField(
+                    value = uiState.password,
+                    onValueChange = loginViewModel::onPasswordChange,
+                    placeholder = "Password",
+                    visualTransformation = if (passwordVisible) {
+                        VisualTransformation.None
+                    } else {
+                        PasswordVisualTransformation()
+                    },
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Password,
+                        imeAction = ImeAction.Done
+                    ),
+                    keyboardActions = KeyboardActions(
+                        onDone = {
+                            validateAndLogin()
+                        }
+                    ),
+                    leadingContent = {
+                        LockIcon(
+                            tint = colors.textSecondary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    },
+                    trailingContent = {
+                        IconButton(
+                            onClick = {
+                                passwordVisible = !passwordVisible
+                            },
+                            modifier = Modifier.size(36.dp)
+                        ) {
+                            PasswordVisibilityIcon(
+                                visible = passwordVisible,
+                                tint = colors.textSecondary,
+                                contentDescription = if (passwordVisible) {
+                                    "Hide password"
+                                } else {
+                                    "Show password"
+                                },
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp)
+                )
+
+                if (uiState.passwordError != null) {
+                    Text(
+                        text = uiState.passwordError,
+                        color = Color(0xFFFF6B6B),
+                        fontSize = 12.sp,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 4.dp)
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Box(modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        text = "Forget Password?",
+                        style = MaterialTheme.typography.bodyMedium.copy(
+                            fontSize = 17.sp,
+                            lineHeight = 18.sp,
+                            fontWeight = FontWeight.SemiBold
+                        ),
+                        color = colors.primary,
+                        modifier = Modifier
+                            .align(Alignment.CenterEnd)
+                            .clip(RoundedCornerShape(6.dp))
+                            .clickable(onClick = onForgotPasswordClick)
+                            .padding(
+                                horizontal = 2.dp,
+                                vertical = 4.dp
+                            )
+                    )
+                }
+
+                Spacer(modifier = Modifier.weight(0.95f))
+            }
+
+            LoginPrimaryButton(
+                onClick = {
+                    validateAndLogin()
+                },
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .offset(y = buttonTop)
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp)
+                    .height(48.dp)
+            )
+
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .height(bottomSpacerHeight)
+                    .padding(horizontal = 24.dp),
+                contentAlignment = Alignment.TopCenter
+            ) {
+                LoginSignUpFooter(
+                    onSignUpClick = onSignUpClick,
+                    modifier = Modifier.padding(top = footerTopGap)
+                )
             }
         }
     }
@@ -359,6 +354,8 @@ private fun LoginBrandHeader(
     logoSize: Dp,
     modifier: Modifier = Modifier
 ) {
+    val colors = LocalAppColors.current
+
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally
@@ -376,10 +373,10 @@ private fun LoginBrandHeader(
 
         Text(
             text = buildAnnotatedString {
-                withStyle(SpanStyle(color = White)) {
+                withStyle(SpanStyle(color = colors.textPrimary)) {
                     append("Vishing ")
                 }
-                withStyle(SpanStyle(color = Turquoise)) {
+                withStyle(SpanStyle(color = colors.primary)) {
                     append("Shield")
                 }
             },
@@ -394,13 +391,13 @@ private fun LoginBrandHeader(
         Spacer(modifier = Modifier.height(4.dp))
 
         Text(
-            text = "Detect, Block, Stay Safe.",
+            text = "Check, Report, Stay Safe.",
             style = MaterialTheme.typography.bodyMedium.copy(
                 fontSize = 16.sp,
                 lineHeight = 19.sp,
                 fontWeight = FontWeight.Normal
             ),
-            color = HeadlineColor,
+            color = colors.textSecondary,
             textAlign = TextAlign.Center
         )
     }
@@ -411,6 +408,8 @@ private fun LoginInputLabel(
     text: String,
     modifier: Modifier = Modifier
 ) {
+    val colors = LocalAppColors.current
+
     Text(
         text = text,
         style = MaterialTheme.typography.bodyLarge.copy(
@@ -418,7 +417,7 @@ private fun LoginInputLabel(
             lineHeight = 19.sp,
             fontWeight = FontWeight.Bold
         ),
-        color = White,
+        color = colors.textPrimary,
         modifier = modifier.fillMaxWidth()
     )
 }
@@ -435,6 +434,8 @@ private fun LoginInputField(
     leadingContent: (@Composable () -> Unit)? = null,
     trailingContent: (@Composable () -> Unit)? = null
 ) {
+    val colors = LocalAppColors.current
+
     val interactionSource = remember {
         MutableInteractionSource()
     }
@@ -444,10 +445,10 @@ private fun LoginInputField(
 
     val containerModifier = modifier
         .clip(shape)
-        .background(InputFieldBackground)
+        .background(colors.inputBackground)
         .border(
             width = 1.dp,
-            color = if (isFocused) Turquoise else Color.Transparent,
+            color = if (isFocused) colors.primary else Color.Transparent,
             shape = shape
         )
         .padding(
@@ -460,12 +461,12 @@ private fun LoginInputField(
         onValueChange = onValueChange,
         singleLine = true,
         textStyle = MaterialTheme.typography.bodyLarge.copy(
-            color = White,
+            color = colors.textPrimary,
             fontSize = 14.5.sp,
             lineHeight = 19.sp,
             fontWeight = FontWeight.Medium
         ),
-        cursorBrush = SolidColor(Turquoise),
+        cursorBrush = SolidColor(colors.primary),
         visualTransformation = visualTransformation,
         keyboardOptions = keyboardOptions,
         keyboardActions = keyboardActions,
@@ -493,7 +494,7 @@ private fun LoginInputField(
                                 lineHeight = 18.sp,
                                 fontWeight = FontWeight.Normal
                             ),
-                            color = HeadlineColor.copy(alpha = 0.85f)
+                            color = colors.textSecondary.copy(alpha = 0.85f)
                         )
                     }
 
@@ -514,20 +515,22 @@ private fun LoginPrimaryButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val colors = LocalAppColors.current
+
     Button(
         onClick = onClick,
         modifier = modifier,
         shape = RoundedCornerShape(12.dp),
         colors = ButtonDefaults.buttonColors(
-            containerColor = Turquoise,
-            contentColor = NavyBackground
+            containerColor = colors.primary,
+            contentColor = colors.background
         ),
         contentPadding = PaddingValues(0.dp)
     ) {
         Text(
             text = "Log in",
             style = MaterialTheme.typography.labelLarge,
-            color = NavyBackground,
+            color = colors.background,
             textAlign = TextAlign.Center
         )
     }
@@ -538,6 +541,8 @@ private fun LoginSignUpFooter(
     onSignUpClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val colors = LocalAppColors.current
+
     Row(
         modifier = modifier,
         horizontalArrangement = Arrangement.Center,
@@ -550,7 +555,7 @@ private fun LoginSignUpFooter(
                 lineHeight = 17.sp,
                 fontWeight = FontWeight.Medium
             ),
-            color = HeadlineColor
+            color = colors.textSecondary
         )
 
         Text(
@@ -560,7 +565,7 @@ private fun LoginSignUpFooter(
                 lineHeight = 17.sp,
                 fontWeight = FontWeight.Bold
             ),
-            color = Turquoise,
+            color = colors.primary,
             modifier = Modifier
                 .clip(RoundedCornerShape(4.dp))
                 .clickable(onClick = onSignUpClick)
