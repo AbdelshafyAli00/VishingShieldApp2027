@@ -117,21 +117,25 @@ fun SettingsScreen(
                 items = listOf(
                     SettingsItem.Link(
                         icon = Icons.Outlined.ContactPhone,
-                        title = stringResource(R.string.settings_my_numbers)
+                        title = stringResource(R.string.settings_my_numbers),
+                        onClick = { onOpenPage(SettingsPage.MyNumbers) }
                     ),
                     SettingsItem.Link(
                         icon = Icons.Outlined.Notifications,
-                        title = stringResource(R.string.settings_notifications)
+                        title = stringResource(R.string.settings_notifications),
+                        onClick = { onOpenPage(SettingsPage.Notifications) }
                     ),
                     SettingsItem.Link(
                         icon = Icons.Outlined.Language,
                         title = stringResource(R.string.settings_language),
-                        value = stringResource(R.string.settings_value_english)
+                        value = stringResource(R.string.settings_value_english),
+                        onClick = { onOpenPage(SettingsPage.Language) }
                     ),
                     SettingsItem.Link(
                         icon = Icons.Outlined.Palette,
                         title = stringResource(R.string.settings_theme),
-                        value = stringResource(R.string.settings_value_dark)
+                        value = stringResource(R.string.settings_value_dark),
+                        onClick = { onOpenPage(SettingsPage.Theme) }
                     )
                 )
             )

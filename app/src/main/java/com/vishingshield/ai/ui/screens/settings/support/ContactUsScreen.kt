@@ -1,4 +1,3 @@
-
 package com.vishingshield.ai.ui.screens.settings.support
 
 import android.content.Intent
@@ -49,10 +48,6 @@ fun ContactUsScreen(
 ) {
     val context = LocalContext.current
     val clipboardManager = LocalClipboardManager.current
-
-    var showReportDialog by remember {
-        mutableStateOf(false)
-    }
 
     Box(
         modifier = Modifier
@@ -298,7 +293,7 @@ fun ContactUsScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable {
-                        showReportDialog = true
+                        onReportIssueClick()
                     },
                 shape = RoundedCornerShape(19.dp),
                 colors = CardDefaults.cardColors(
@@ -389,55 +384,6 @@ fun ContactUsScreen(
                 lineHeight = 19.sp
             )
         }
-    }
-
-    // Report Issue Dialog
-    if (showReportDialog) {
-        AlertDialog(
-            onDismissRequest = {
-                showReportDialog = false
-            },
-            containerColor = ContactCard,
-            title = {
-                Text(
-                    text = "Report an Issue",
-                    color = ContactWhite,
-                    fontWeight = FontWeight.Bold
-                )
-            },
-            text = {
-                Text(
-                    text = "The issue reporting feature will be connected when the support system is implemented.",
-                    color = ContactMuted,
-                    fontSize = 14.sp
-                )
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        showReportDialog = false
-                        onReportIssueClick()
-                    }
-                ) {
-                    Text(
-                        text = "OK",
-                        color = ContactTurquoise
-                    )
-                }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = {
-                        showReportDialog = false
-                    }
-                ) {
-                    Text(
-                        text = "Cancel",
-                        color = ContactMuted
-                    )
-                }
-            }
-        )
     }
 }
 

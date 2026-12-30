@@ -1,16 +1,8 @@
-
 package com.vishingshield.ai.navigation
 
 import android.net.Uri
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -238,7 +230,12 @@ fun AppNavigation() {
                 onVerifyClick = { code ->
 
                     if (flow == "signup") {
-                        navController.navigate(Routes.ACCOUNT_INFO)
+                        // الرقم اتأكد خلاص، فزرار الرجوع مايرجعش لصفحة الكود
+                        navController.navigate(Routes.ACCOUNT_INFO) {
+                            popUpTo(Routes.PHONE_SETUP1) {
+                                inclusive = true
+                            }
+                        }
                     } else {
                         navController.navigate(Routes.HOME) {
                             popUpTo(Routes.LOGIN) {
@@ -254,7 +251,12 @@ fun AppNavigation() {
         composable(Routes.ACCOUNT_INFO) {
             AccountInfoScreen(
                 onSignUpClick = { name, email, password, confirmPassword ->
-                    navController.navigate(Routes.PHONE_SETUP2)
+                    // الحساب اتعمل، فمانرجعش لفورم التسجيل
+                    navController.navigate(Routes.PHONE_SETUP2) {
+                        popUpTo(Routes.ACCOUNT_INFO) {
+                            inclusive = true
+                        }
+                    }
                 }
             )
         }
@@ -264,7 +266,7 @@ fun AppNavigation() {
             PhoneSetup2Screen(
                 onAddNumberClick = { phoneNumber, selectedType ->
                     navController.navigate(
-                        "phone_verify/${Uri.encode(phoneNumber)}/second"
+                        "phone_verify/${Uri.encode("+20$phoneNumber")}/second"
                     )
                 },
                 onSkipClick = {
@@ -277,19 +279,17 @@ fun AppNavigation() {
             )
         }
 
-        // Temporary Home until HomeScreen is created
+        // الصفحات الرئيسية بعد تسجيل الدخول
         composable(Routes.HOME) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color(0xFF18253F)),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = "Home Screen",
-                    color = Color.White
-                )
-            }
+            MainShell(
+                onLogOut = {
+                    navController.navigate(Routes.LOGIN) {
+                        popUpTo(Routes.HOME) {
+                            inclusive = true
+                        }
+                    }
+                }
+            )
         }
     }
 }

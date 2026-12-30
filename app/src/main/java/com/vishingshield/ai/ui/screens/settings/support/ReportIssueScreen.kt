@@ -1,4 +1,3 @@
-
 package com.vishingshield.ai.ui.screens.settings.support
 
 import androidx.compose.foundation.BorderStroke
@@ -43,6 +42,7 @@ private val issueTypes = listOf(
 @Composable
 fun ReportIssueScreen(
     onBackClick: () -> Unit = {},
+    onSubmitClick: () -> Unit = {},
     showFailureState: Boolean = false
 ) {
     var selectedType by remember {
@@ -449,8 +449,8 @@ fun ReportIssueScreen(
             )
 
             Button(
-                onClick = { },
-                enabled = false,
+                onClick = onSubmitClick,
+                enabled = isFormComplete,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(58.dp)

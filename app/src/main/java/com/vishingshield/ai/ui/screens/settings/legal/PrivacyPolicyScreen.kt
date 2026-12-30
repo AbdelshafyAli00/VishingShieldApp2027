@@ -1,4 +1,3 @@
-
 package com.vishingshield.ai.ui.screens.settings.legal
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.background
@@ -70,10 +69,6 @@ fun PrivacyPolicyScreen(
 ) {
     var selectedSection by remember {
         mutableStateOf<PrivacySection?>(null)
-    }
-
-    var showSupportDialog by remember {
-        mutableStateOf(false)
     }
 
     Box(
@@ -240,9 +235,7 @@ fun PrivacyPolicyScreen(
 
             // Contact Support Button
             OutlinedButton(
-                onClick = {
-                    showSupportDialog = true
-                },
+                onClick = onContactSupportClick,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(54.dp),
@@ -304,55 +297,6 @@ fun PrivacyPolicyScreen(
                     Text(
                         text = "Close",
                         color = PrivacyTurquoise
-                    )
-                }
-            }
-        )
-    }
-
-    // Contact Support Dialog
-    if (showSupportDialog) {
-        AlertDialog(
-            onDismissRequest = {
-                showSupportDialog = false
-            },
-            containerColor = PrivacyCard,
-            title = {
-                Text(
-                    text = "Privacy Support",
-                    color = PrivacyWhite,
-                    fontWeight = FontWeight.Bold
-                )
-            },
-            text = {
-                Text(
-                    text = "Privacy support contact details will be connected when the support feature is implemented.",
-                    color = PrivacyMuted,
-                    fontSize = 14.sp
-                )
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        showSupportDialog = false
-                        onContactSupportClick()
-                    }
-                ) {
-                    Text(
-                        text = "OK",
-                        color = PrivacyTurquoise
-                    )
-                }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = {
-                        showSupportDialog = false
-                    }
-                ) {
-                    Text(
-                        text = "Cancel",
-                        color = PrivacyMuted
                     )
                 }
             }

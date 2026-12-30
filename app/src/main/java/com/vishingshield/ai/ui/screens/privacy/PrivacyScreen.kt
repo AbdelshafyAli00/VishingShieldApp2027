@@ -22,7 +22,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -45,7 +44,7 @@ import com.vishingshield.ai.ui.theme.TextSizes
  صفحة Privacy and security:
  - كارت ملخص: التحليل في النسخة دي تجريبي (محاكاة) ومفيش رفع لأي Server.
  - "Your data": صف بيفتح Permissions، وصف معلومة (Stored on this device).
- - "Legal": Privacy policy بتفتح رابط في المتصفح.
+ - "Legal": Privacy policy بتفتح الصفحة اللي جوه التطبيق.
  - زرار Delete my data بنافذة تأكيد.
  الصفحة stateless: الحالة جاية من بره والأحداث بتروح لبره.
  ============================================================
@@ -54,12 +53,10 @@ import com.vishingshield.ai.ui.theme.TextSizes
 fun PrivacyScreen(
     onBack: () -> Unit = {},
     onOpenPage: (SettingsPage) -> Unit = {},
-    onDeleteData: () -> Unit = {}
+    onDeleteData: () -> Unit = {},
+    onPrivacyPolicyClick: () -> Unit = {}
 ) {
     val appColors = LocalAppColors.current
-    val uriHandler = LocalUriHandler.current
-    val policyUrl = stringResource(R.string.privacy_policy_url)
-    val hasPolicy = policyUrl.isNotBlank()
 
     var showDeleteDialog by rememberSaveable { mutableStateOf(false) }
 
@@ -109,22 +106,17 @@ fun PrivacyScreen(
                 )
             )
 
-            if (hasPolicy) {
-                SettingsGroup(
-                    title = stringResource(R.string.privacy_group_legal),
-                    items = listOf(
-                        SettingsItem.Link(
-                            icon = Icons.Outlined.Description,
-                            title = stringResource(R.string.privacy_policy),
-                            description = stringResource(R.string.privacy_policy_desc),
-                            external = true,
-                            onClick = {
-                                runCatching { uriHandler.openUri(policyUrl) }
-                            }
-                        )
+            SettingsGroup(
+                title = stringResource(R.string.privacy_group_legal),
+                items = listOf(
+                    SettingsItem.Link(
+                        icon = Icons.Outlined.Description,
+                        title = stringResource(R.string.privacy_policy),
+                        description = stringResource(R.string.privacy_policy_desc),
+                        onClick = onPrivacyPolicyClick
                     )
                 )
-            }
+            )
 
             DangerOutlinedButton(
                 text = stringResource(R.string.privacy_delete),

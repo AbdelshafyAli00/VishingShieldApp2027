@@ -96,7 +96,7 @@ fun HomeScreen(
                 needsPermission = needsPermission,
                 onClick = {
                     // تشغيل الحماية بضغطة واحدة، لكن قفلها لازم تأكيد (عشان ما تتقفلش بالغلط)
-                    if (isProtected) showTurnOffDialog = true else onProtectionClick()
+                    if (isProtected && !needsPermission) showTurnOffDialog = true else onProtectionClick()
                 }
             )
         }
