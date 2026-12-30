@@ -1,0 +1,21 @@
+<resources>
+    <string name="result_title">Analysis Result</string>
+    <string name="result_out_of">/ 100</string>
+    <string name="result_high">High risk</string>
+    <string name="result_medium">Medium risk</string>
+    <string name="result_low">Low risk</string>
+    <string name="result_high_summary">This recording looks like a scam call</string>
+    <string name="result_medium_summary">Some parts of this recording look suspicious</string>
+    <string name="result_low_summary">No common scam patterns found</string>
+    <string name="result_found">What we found</string>
+    <string name="result_do_now">What to do now</string>
+    <string name="result_do_1">Don\'t share any code or password</string>
+    <string name="result_do_2">Call your bank on the number on your card</string>
+    <string name="result_do_3">If you shared a code, freeze your card now</string>
+    <string name="result_stay_safe">Stay safe</string>
+    <string name="result_safe_1">Never share a code or password on a call</string>
+    <string name="result_safe_2">If in doubt, hang up and call back on an official number</string>
+    <string name="result_low_note">A low score doesn\'t guarantee the call is safe. New scam tricks may not be detected.</string>
+    <string name="result_done">Done</string>
+    <string name="result_analyze_another">Analyze another recording</string>
+</resources>
