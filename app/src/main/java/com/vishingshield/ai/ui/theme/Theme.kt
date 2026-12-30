@@ -55,7 +55,7 @@ fun VishingShieldTheme(
     CompositionLocalProvider(LocalAppColors provides appColors) {
         MaterialTheme(
             colorScheme = schemeFor(appColors, darkTheme),
-            typography = Typography,
+            typography = AppTypography,
             content = content
         )
     }
