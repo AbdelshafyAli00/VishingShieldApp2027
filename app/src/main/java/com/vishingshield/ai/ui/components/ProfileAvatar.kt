@@ -30,7 +30,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import com.vishingshield.ai.model.UserProfile
 import com.vishingshield.ai.model.initials
-import com.vishingshield.ai.ui.theme.AppColors
+import com.vishingshield.ai.ui.theme.LocalAppColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.IOException
@@ -39,7 +39,7 @@ import java.io.IOException
  دايرة صورة المستخدم: الصورة لو موجودة، وإلا الحروف الأولى من الاسم.
  مستخدمة في صفحة البروفايل وصفحة التعديل وكارت Settings، فشكلها واحد في كل مكان.
  لو لسه مفيش اسم بتظهر أيقونة شخص.
- */
+*/
 @Composable
 fun ProfileAvatar(
     profile: UserProfile,
@@ -48,10 +48,14 @@ fun ProfileAvatar(
     accent: Color,
     modifier: Modifier = Modifier
 ) {
+    val appColors = LocalAppColors.current
     val path = profile.photoPath
+
     // الصورة بتتحمّل في الخلفية (بحجم صغير) وتتعاد لما الملف يتغير
     val photo by produceState<ImageBitmap?>(initialValue = null, key1 = path) {
-        value = if (path == null) null else withContext(Dispatchers.IO) { loadPhoto(path) }
+        value = if (path == null) null else withContext(Dispatchers.IO) {
+            loadPhoto(path)
+        }
     }
 
     Box(
@@ -74,14 +78,14 @@ fun ProfileAvatar(
             // لسه مفيش اسم: أيقونة شخص بدل الحروف
             Icon(
                 imageVector = Icons.Outlined.Person,
-                contentDescription = null,   // زخرفية
+                contentDescription = null,
                 tint = accent,
                 modifier = Modifier.size(size * 0.55f)
             )
         } else {
             Text(
                 text = profile.initials,
-                color = AppColors.TextPrimary,
+                color = appColors.textPrimary,
                 fontSize = textSize,
                 fontWeight = FontWeight.Bold
             )
@@ -92,7 +96,9 @@ fun ProfileAvatar(
 // بتحمّل الصورة بحجم أقصاه ~512px (عشان صور الموبايل الكبيرة ما تاكلش الذاكرة) وتعدّل الدوران
 private fun loadPhoto(path: String, maxSize: Int = 512): ImageBitmap? {
     return try {
-        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        val bounds = BitmapFactory.Options().apply {
+            inJustDecodeBounds = true
+        }
         BitmapFactory.decodeFile(path, bounds)
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
 
@@ -100,20 +106,38 @@ private fun loadPhoto(path: String, maxSize: Int = 512): ImageBitmap? {
         while (bounds.outWidth / (sample * 2) >= maxSize && bounds.outHeight / (sample * 2) >= maxSize) {
             sample *= 2
         }
-        val decoded = BitmapFactory.decodeFile(path, BitmapFactory.Options().apply { inSampleSize = sample })
-            ?: return null
+
+        val decoded = BitmapFactory.decodeFile(
+            path,
+            BitmapFactory.Options().apply {
+                inSampleSize = sample
+            }
+        ) ?: return null
 
         val degrees = when (
-            ExifInterface(path).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)
+            ExifInterface(path).getAttributeInt(
+                ExifInterface.TAG_ORIENTATION,
+                ExifInterface.ORIENTATION_NORMAL
+            )
         ) {
             ExifInterface.ORIENTATION_ROTATE_90 -> 90f
             ExifInterface.ORIENTATION_ROTATE_180 -> 180f
             ExifInterface.ORIENTATION_ROTATE_270 -> 270f
             else -> 0f
         }
+
         val result = if (degrees == 0f) decoded else Bitmap.createBitmap(
-            decoded, 0, 0, decoded.width, decoded.height, Matrix().apply { postRotate(degrees) }, true
+            decoded,
+            0,
+            0,
+            decoded.width,
+            decoded.height,
+            Matrix().apply {
+                postRotate(degrees)
+            },
+            true
         )
+
         result.asImageBitmap()
     } catch (e: IOException) {
         null

@@ -65,7 +65,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.vishingshield.ai.R
 import com.vishingshield.ai.ui.components.DetailHeader
-import com.vishingshield.ai.ui.theme.AppColors
+import com.vishingshield.ai.ui.theme.LocalAppColors
 import com.vishingshield.ai.ui.theme.Dimens
 import com.vishingshield.ai.ui.theme.TextSizes
 import kotlinx.coroutines.Dispatchers
@@ -82,6 +82,8 @@ fun UploadRecordingScreen(
 ) {
     // File picker بتاع النظام، مش محتاج صلاحيات
     val context = LocalContext.current
+    val appColors = LocalAppColors.current
+
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { picked ->
         if (picked != null) {
             // صلاحية دائمة، عشان نقدر نشغل الملف من History بعد قفل التطبيق
@@ -98,7 +100,7 @@ fun UploadRecordingScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(AppColors.Background)
+            .background(appColors.background)
             .statusBarsPadding()
             .navigationBarsPadding()
     ) {
@@ -107,7 +109,7 @@ fun UploadRecordingScreen(
                 Icon(
                     Icons.Default.History,
                     contentDescription = stringResource(R.string.recording_history_title),
-                    tint = AppColors.Teal
+                    tint = appColors.primary
                 )
             }
         }
@@ -134,13 +136,13 @@ fun UploadRecordingScreen(
                 Icon(
                     Icons.Default.Lock,
                     contentDescription = null,
-                    tint = AppColors.TextSecondary,
+                    tint = appColors.textSecondary,
                     modifier = Modifier.size(16.dp)
                 )
                 Spacer(Modifier.width(6.dp))
                 Text(
                     stringResource(R.string.recording_privacy),
-                    color = AppColors.TextSecondary,
+                    color = appColors.textSecondary,
                     fontSize = TextSizes.Caption
                 )
             }
@@ -150,10 +152,10 @@ fun UploadRecordingScreen(
                 enabled = uri != null,
                 shape = RoundedCornerShape(Dimens.CardRadius),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = AppColors.Teal,
-                    contentColor = AppColors.Background,
-                    disabledContainerColor = AppColors.Card,
-                    disabledContentColor = AppColors.TextSecondary.copy(alpha = 0.4f)
+                    containerColor = appColors.primary,
+                    contentColor = appColors.background,
+                    disabledContainerColor = appColors.surface,
+                    disabledContentColor = appColors.textSecondary.copy(alpha = 0.4f)
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -171,13 +173,15 @@ fun UploadRecordingScreen(
 
 @Composable
 private fun EmptyPicker(onBrowse: () -> Unit) {
+    val appColors = LocalAppColors.current
     val shape = RoundedCornerShape(Dimens.CardRadius)
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(AppColors.Card.copy(alpha = 0.4f))
-            .border(1.dp, AppColors.Teal.copy(alpha = 0.4f), shape)
+            .background(appColors.surface.copy(alpha = 0.4f))
+            .border(1.dp, appColors.primary.copy(alpha = 0.4f), shape)
             .clickable(role = Role.Button, onClick = onBrowse)
             .padding(horizontal = 16.dp, vertical = 48.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -186,39 +190,39 @@ private fun EmptyPicker(onBrowse: () -> Unit) {
             modifier = Modifier
                 .size(88.dp)
                 .clip(CircleShape)
-                .background(AppColors.Teal.copy(alpha = 0.12f)),
+                .background(appColors.primary.copy(alpha = 0.12f)),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 Icons.Default.GraphicEq,
                 contentDescription = null,
-                tint = AppColors.Teal,
+                tint = appColors.primary,
                 modifier = Modifier.size(40.dp)
             )
         }
         Spacer(Modifier.height(24.dp))
         Text(
             stringResource(R.string.recording_choose_title),
-            color = AppColors.TextPrimary,
+            color = appColors.textPrimary,
             fontSize = TextSizes.CardTitle,
             fontWeight = FontWeight.Bold
         )
         Spacer(Modifier.height(8.dp))
         Text(
             stringResource(R.string.recording_choose_subtitle),
-            color = AppColors.TextSecondary,
+            color = appColors.textSecondary,
             fontSize = TextSizes.Body,
             textAlign = TextAlign.Center
         )
         Spacer(Modifier.height(28.dp))
         Box(
             modifier = Modifier
-                .border(1.dp, AppColors.Teal, CircleShape)
+                .border(1.dp, appColors.primary, CircleShape)
                 .padding(horizontal = 30.dp, vertical = 12.dp)
         ) {
             Text(
                 stringResource(R.string.recording_browse),
-                color = AppColors.Teal,
+                color = appColors.primary,
                 fontSize = TextSizes.Empty,
                 fontWeight = FontWeight.SemiBold
             )
@@ -226,7 +230,7 @@ private fun EmptyPicker(onBrowse: () -> Unit) {
         Spacer(Modifier.height(16.dp))
         Text(
             stringResource(R.string.recording_formats),
-            color = AppColors.TextSecondary,
+            color = appColors.textSecondary,
             fontSize = TextSizes.Caption
         )
     }
@@ -235,6 +239,8 @@ private fun EmptyPicker(onBrowse: () -> Unit) {
 @Composable
 private fun SelectedRecording(uri: Uri, onChange: () -> Unit) {
     val context = LocalContext.current
+    val appColors = LocalAppColors.current
+
     val file by produceState(initialValue = RecordingFile(), uri) {
         value = withContext(Dispatchers.IO) { readRecordingFile(context, uri) }
     }
@@ -294,7 +300,7 @@ private fun SelectedRecording(uri: Uri, onChange: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(Dimens.CardRadius))
-            .background(AppColors.Card)
+            .background(appColors.surface)
             .padding(16.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -302,27 +308,27 @@ private fun SelectedRecording(uri: Uri, onChange: () -> Unit) {
                 modifier = Modifier
                     .size(Dimens.LeadingIconSize)
                     .clip(RoundedCornerShape(Dimens.TileRadius))
-                    .background(AppColors.Overlay.copy(alpha = 0.12f)),
+                    .background(appColors.overlay.copy(alpha = 0.12f)),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(Icons.Default.GraphicEq, contentDescription = null, tint = AppColors.Teal)
+                Icon(Icons.Default.GraphicEq, contentDescription = null, tint = appColors.primary)
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(
                     file.name,
-                    color = AppColors.TextPrimary,
+                    color = appColors.textPrimary,
                     fontSize = TextSizes.Chip,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                Text(details, color = AppColors.TextSecondary, fontSize = TextSizes.Caption)
+                Text(details, color = appColors.textSecondary, fontSize = TextSizes.Caption)
             }
             TextButton(onClick = onChange) {
                 Text(
                     stringResource(R.string.recording_change),
-                    color = AppColors.Teal,
+                    color = appColors.primary,
                     fontSize = TextSizes.Body,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -333,8 +339,8 @@ private fun SelectedRecording(uri: Uri, onChange: () -> Unit) {
 
         val durationMs = file.durationMs.coerceAtLeast(1L)
         val fraction = (positionMs.toFloat() / durationMs).coerceIn(0f, 1f)
-        val playedColor = AppColors.Teal
-        val restColor = AppColors.Teal.copy(alpha = 0.55f)
+        val playedColor = appColors.primary
+        val restColor = appColors.primary.copy(alpha = 0.55f)
         Waveform(
             colorAt = { position ->
                 if (position < fraction) playedColor else restColor
@@ -343,8 +349,8 @@ private fun SelectedRecording(uri: Uri, onChange: () -> Unit) {
                 .fillMaxWidth()
                 .height(72.dp)
                 .clip(RoundedCornerShape(Dimens.TileRadius))
-                .background(AppColors.Inset)
-                .border(1.dp, AppColors.Teal.copy(alpha = 0.35f), RoundedCornerShape(Dimens.TileRadius))
+                .background(appColors.inset)
+                .border(1.dp, appColors.primary.copy(alpha = 0.35f), RoundedCornerShape(Dimens.TileRadius))
                 .padding(horizontal = 12.dp, vertical = 12.dp)
         )
 
@@ -360,8 +366,8 @@ private fun SelectedRecording(uri: Uri, onChange: () -> Unit) {
                 },
                 enabled = player != null,
                 colors = IconButtonDefaults.filledIconButtonColors(
-                    containerColor = AppColors.Teal,
-                    contentColor = AppColors.Background
+                    containerColor = appColors.primary,
+                    contentColor = appColors.background
                 ),
                 modifier = Modifier.size(48.dp)
             ) {
@@ -373,7 +379,7 @@ private fun SelectedRecording(uri: Uri, onChange: () -> Unit) {
                 )
             }
             Spacer(Modifier.width(10.dp))
-            Text(formatDuration(positionMs), color = AppColors.TextSecondary, fontSize = TextSizes.Caption)
+            Text(formatDuration(positionMs), color = appColors.textSecondary, fontSize = TextSizes.Caption)
             Slider(
                 value = fraction,
                 onValueChange = {
@@ -382,22 +388,22 @@ private fun SelectedRecording(uri: Uri, onChange: () -> Unit) {
                 },
                 enabled = player != null && file.durationMs > 0,
                 colors = SliderDefaults.colors(
-                    thumbColor = AppColors.Teal,
-                    activeTrackColor = AppColors.Teal,
-                    inactiveTrackColor = AppColors.Overlay.copy(alpha = 0.12f)
+                    thumbColor = appColors.primary,
+                    activeTrackColor = appColors.primary,
+                    inactiveTrackColor = appColors.overlay.copy(alpha = 0.12f)
                 ),
                 modifier = Modifier
                     .weight(1f)
                     .padding(horizontal = 8.dp)
             )
-            Text(formatDuration(file.durationMs), color = AppColors.TextSecondary, fontSize = TextSizes.Caption)
+            Text(formatDuration(file.durationMs), color = appColors.textSecondary, fontSize = TextSizes.Caption)
         }
     }
 
     Spacer(Modifier.height(16.dp))
     Text(
         stringResource(if (failed) R.string.recording_play_error else R.string.recording_listen_hint),
-        color = if (failed) AppColors.DangerText else AppColors.TextSecondary,
+        color = if (failed) appColors.dangerText else appColors.textSecondary,
         fontSize = TextSizes.Body,
         textAlign = TextAlign.Center,
         modifier = Modifier.fillMaxWidth()

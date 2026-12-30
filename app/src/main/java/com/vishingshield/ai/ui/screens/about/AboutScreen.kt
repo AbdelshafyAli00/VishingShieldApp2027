@@ -46,8 +46,8 @@ import com.vishingshield.ai.R
 import com.vishingshield.ai.ui.components.DetailHeader
 import com.vishingshield.ai.ui.components.SettingsGroup
 import com.vishingshield.ai.ui.components.SettingsItem
-import com.vishingshield.ai.ui.theme.AppColors
 import com.vishingshield.ai.ui.theme.Dimens
+import com.vishingshield.ai.ui.theme.LocalAppColors
 import com.vishingshield.ai.ui.theme.TextSizes
 
 /*
@@ -60,17 +60,19 @@ import com.vishingshield.ai.ui.theme.TextSizes
    - الموجة تحت بشفافية خفيفة + حقوق النشر.
  الصفحة stateless.
  ============================================================
- */
+*/
 @Composable
 fun AboutScreen(onBack: () -> Unit = {}) {
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
+    val appColors = LocalAppColors.current
 
     // رقم الإصدار من الـ manifest (بيتغير لوحده لما نغير versionName في build.gradle)
     val versionName = remember {
         @Suppress("DEPRECATION")
-        runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }
-            .getOrNull().orEmpty()
+        runCatching {
+            context.packageManager.getPackageInfo(context.packageName, 0).versionName
+        }.getOrNull().orEmpty()
     }
 
     val policyUrl = stringResource(R.string.privacy_policy_url)
@@ -86,7 +88,7 @@ fun AboutScreen(onBack: () -> Unit = {}) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(AppColors.Background)
+            .background(appColors.background)
             .statusBarsPadding()
     ) {
         DetailHeader(title = stringResource(R.string.settings_about), onBack = onBack)
@@ -119,10 +121,10 @@ fun AboutScreen(onBack: () -> Unit = {}) {
                     // "Vishing" أبيض و"Shield" تيل
                     Text(
                         text = buildAnnotatedString {
-                            withStyle(SpanStyle(color = AppColors.TextPrimary)) {
+                            withStyle(SpanStyle(color = appColors.textPrimary)) {
                                 append(stringResource(R.string.about_name_vishing))
                             }
-                            withStyle(SpanStyle(color = AppColors.Teal)) {
+                            withStyle(SpanStyle(color = appColors.primary)) {
                                 append(stringResource(R.string.about_name_shield))
                             }
                         },
@@ -132,7 +134,7 @@ fun AboutScreen(onBack: () -> Unit = {}) {
 
                     Text(
                         text = stringResource(R.string.about_tagline),
-                        color = AppColors.TextSecondary,
+                        color = appColors.textSecondary,
                         fontSize = TextSizes.Body,
                         fontWeight = FontWeight.Medium
                     )
@@ -140,20 +142,24 @@ fun AboutScreen(onBack: () -> Unit = {}) {
                     if (versionName.isNotBlank()) {
                         Text(
                             text = stringResource(R.string.about_version, versionName),
-                            color = AppColors.Teal,
+                            color = appColors.primary,
                             fontSize = TextSizes.Body,
                             fontWeight = FontWeight.SemiBold,
                             modifier = Modifier
                                 .clip(RoundedCornerShape(50))
-                                .background(AppColors.Teal.copy(alpha = 0.12f))
-                                .border(1.dp, AppColors.Teal.copy(alpha = 0.5f), RoundedCornerShape(50))
+                                .background(appColors.primary.copy(alpha = 0.12f))
+                                .border(
+                                    1.dp,
+                                    appColors.primary.copy(alpha = 0.5f),
+                                    RoundedCornerShape(50)
+                                )
                                 .padding(horizontal = 16.dp, vertical = 6.dp)
                         )
                     }
 
                     Text(
                         text = stringResource(R.string.about_description),
-                        color = AppColors.TextSecondary,
+                        color = appColors.textSecondary,
                         fontSize = TextSizes.Caption,
                         lineHeight = 18.sp,
                         textAlign = TextAlign.Center,
@@ -166,36 +172,54 @@ fun AboutScreen(onBack: () -> Unit = {}) {
                         modifier = Modifier.padding(top = 14.dp),
                         items = buildList {
                             // الصف ظاهر دايماً. لحد ما رابط السياسة يتحط بنعرض رسالة
-                            add(SettingsItem.Link(
-                                icon = Icons.Filled.Lock,
-                                title = privacyTitle,
-                                description = privacyDesc,
-                                external = true,
-                                onClick = {
-                                    if (policyUrl.isNotBlank()) {
-                                        runCatching { uriHandler.openUri(policyUrl) }
-                                    } else {
-                                        Toast.makeText(context, R.string.about_privacy_soon, Toast.LENGTH_SHORT).show()
+                            add(
+                                SettingsItem.Link(
+                                    icon = Icons.Filled.Lock,
+                                    title = privacyTitle,
+                                    description = privacyDesc,
+                                    external = true,
+                                    onClick = {
+                                        if (policyUrl.isNotBlank()) {
+                                            runCatching { uriHandler.openUri(policyUrl) }
+                                        } else {
+                                            Toast.makeText(
+                                                context,
+                                                R.string.about_privacy_soon,
+                                                Toast.LENGTH_SHORT
+                                            ).show()
+                                        }
                                     }
-                                }
-                            ))
+                                )
+                            )
+
                             if (termsUrl.isNotBlank()) {
-                                add(SettingsItem.Link(
-                                    icon = Icons.Filled.Gavel,
-                                    title = termsTitle,
-                                    description = termsDesc,
-                                    external = true,
-                                    onClick = { runCatching { uriHandler.openUri(termsUrl) } }
-                                ))
+                                add(
+                                    SettingsItem.Link(
+                                        icon = Icons.Filled.Gavel,
+                                        title = termsTitle,
+                                        description = termsDesc,
+                                        external = true,
+                                        onClick = {
+                                            runCatching { uriHandler.openUri(termsUrl) }
+                                        }
+                                    )
+                                )
                             }
+
                             if (supportEmail.isNotBlank()) {
-                                add(SettingsItem.Link(
-                                    icon = Icons.Filled.Email,
-                                    title = contactTitle,
-                                    description = contactDesc,
-                                    external = true,
-                                    onClick = { runCatching { uriHandler.openUri("mailto:$supportEmail") } }
-                                ))
+                                add(
+                                    SettingsItem.Link(
+                                        icon = Icons.Filled.Email,
+                                        title = contactTitle,
+                                        description = contactDesc,
+                                        external = true,
+                                        onClick = {
+                                            runCatching {
+                                                uriHandler.openUri("mailto:$supportEmail")
+                                            }
+                                        }
+                                    )
+                                )
                             }
                         }
                     )
@@ -219,9 +243,10 @@ fun AboutScreen(onBack: () -> Unit = {}) {
                             .aspectRatio(411f / 110f)
                             .alpha(0.55f)
                     )
+
                     Text(
                         text = stringResource(R.string.about_copyright),
-                        color = AppColors.TextSecondary,
+                        color = appColors.textSecondary,
                         fontSize = TextSizes.Caption,
                         modifier = Modifier.padding(top = 4.dp, bottom = 12.dp)
                     )

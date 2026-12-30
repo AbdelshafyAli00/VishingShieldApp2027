@@ -32,6 +32,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -39,10 +40,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.vishingshield.ai.ui.theme.AppColors
 import com.vishingshield.ai.ui.theme.Dimens
+import com.vishingshield.ai.ui.theme.LocalAppColors
 import com.vishingshield.ai.ui.theme.TextSizes
-import androidx.compose.ui.draw.alpha
 
 /*
  ============================================================
@@ -50,13 +50,13 @@ import androidx.compose.ui.draw.alpha
  الصفحة بتبعت للمجموعة قايمة SettingsItem، والمجموعة هي اللي بترسم الكارت
  والخطوط الفاصلة بين الصفوف، فكل المجموعات بتطلع بنفس الشكل بالظبط.
  ============================================================
- */
+*/
 
 // أبعاد الصفوف دي (وكروت About بتستخدمها كمان عشان تطلع بنفس الشكل)
-internal val RowMinHeight = 52.dp      // أقل ارتفاع للصف (مريح للضغط بالصباع)
-internal val IconSlot = 28.dp          // خانة الأيقونة ثابتة العرض، عشان كل النصوص تبدأ من نفس النقطة
-internal val IconGlyph = 24.dp         // حجم الأيقونة نفسها
-internal val IconTextGap = 14.dp       // المسافة بين الأيقونة والنص
+internal val RowMinHeight = 52.dp
+internal val IconSlot = 28.dp
+internal val IconGlyph = 24.dp
+internal val IconTextGap = 14.dp
 
 // بنوع الصف: Link = بيفتح صفحة (وممكن يعرض قيمة زي English)، Toggle = مفتاح تشغيل
 sealed interface SettingsItem {
@@ -68,8 +68,8 @@ sealed interface SettingsItem {
         override val title: String,
         val value: String? = null,
         val onClick: () -> Unit = {},
-        val description: String? = null,    // سطر صغير تحت العنوان (اختياري)
-        val external: Boolean = false       // true = بيفتح برا التطبيق (متصفح): أيقونة بدل السهم
+        val description: String? = null,
+        val external: Boolean = false
     ) : SettingsItem
 
     data class Toggle(
@@ -77,12 +77,11 @@ sealed interface SettingsItem {
         override val title: String,
         val checked: Boolean,
         val onCheckedChange: (Boolean) -> Unit,
-        val description: String? = null,    // سطر صغير تحت العنوان (اختياري)
-        val enabled: Boolean = true         // false = باهت ومش بيستجيب للضغط
+        val description: String? = null,
+        val enabled: Boolean = true
     ) : SettingsItem
 
-    // Info = صف معلومة للعرض بس (من غير سهم ومن غير ضغط): عنوان + وصف + قيمة على الطرف.
-    // highlight = true بيعرض القيمة في كبسولة تيل (زي Ready)
+    // Info = صف معلومة للعرض بس (من غير سهم ومن غير ضغط)
     data class Info(
         override val icon: ImageVector,
         override val title: String,
@@ -91,8 +90,7 @@ sealed interface SettingsItem {
         val highlight: Boolean = false
     ) : SettingsItem
 
-    // Permission = صف صلاحية: عنوان + وصف + كبسولة تصنيف (Required...) + حالة أو زرار Allow على الطرف.
-    // الصف بيتضغط طول ما الصلاحية لسه مش مسموحة (الحالة والزرار شكل بس)، والمسموحة للعرض بس.
+    // Permission = صف صلاحية
     data class Permission(
         override val icon: ImageVector,
         override val title: String,
@@ -100,9 +98,9 @@ sealed interface SettingsItem {
         val tag: String,
         val tagColor: Color,
         val status: PermissionStatus,
-        val statusText: String,             // الكلمة اللي بتظهر لو Allowed أو Blocked
-        val actionText: String,             // كلمة الزرار لو لسه (Allow)
-        val emphasized: Boolean = false,    // true = زرار Allow مصمت (صلاحية أساسية ناقصة)
+        val statusText: String,
+        val actionText: String,
+        val emphasized: Boolean = false,
         val onClick: () -> Unit = {}
     ) : SettingsItem
 }
@@ -113,9 +111,11 @@ enum class PermissionStatus { Allowed, NotAllowed, Blocked }
 // العنوان الصغير اللي فوق الكروت: شكل واحد في كل الصفحات
 @Composable
 fun GroupTitle(text: String, modifier: Modifier = Modifier) {
+    val appColors = LocalAppColors.current
+
     Text(
         text = text,
-        color = AppColors.TextSecondary,
+        color = appColors.textSecondary,
         fontSize = TextSizes.SectionHeader,
         fontWeight = FontWeight.Medium,
         modifier = modifier.padding(start = 4.dp, bottom = 6.dp)
@@ -129,8 +129,9 @@ fun SettingsGroup(
     items: List<SettingsItem>,
     modifier: Modifier = Modifier
 ) {
+    val appColors = LocalAppColors.current
+
     Column(modifier = modifier.fillMaxWidth()) {
-        // العنوان اختياري: لو فاضي الكارت بيظهر من غير عنوان فوقه
         if (title.isNotBlank()) {
             GroupTitle(title)
         }
@@ -139,19 +140,19 @@ fun SettingsGroup(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(Dimens.CardRadius))
-                .background(AppColors.Card)
+                .background(appColors.surface)
         ) {
             items.forEachIndexed { index, item ->
-                // الخط الفاصل بيبدأ من عند النص (مش من حافة الكارت)
                 if (index > 0) {
                     HorizontalDivider(
                         modifier = Modifier.padding(
                             start = Dimens.CardPaddingHorizontal + IconSlot + IconTextGap
                         ),
                         thickness = 0.5.dp,
-                        color = AppColors.Inset.copy(alpha = 0.6f)
+                        color = appColors.inputBackground.copy(alpha = 0.6f)
                     )
                 }
+
                 when (item) {
                     is SettingsItem.Link -> SettingsLinkRow(item)
                     is SettingsItem.Toggle -> SettingsToggleRow(item)
@@ -166,37 +167,42 @@ fun SettingsGroup(
 // الأيقونة الخضرا (من غير مربع حواليها) في خانة ثابتة العرض
 @Composable
 private fun SettingsIcon(icon: ImageVector) {
+    val appColors = LocalAppColors.current
+
     Box(
         modifier = Modifier.size(IconSlot),
         contentAlignment = Alignment.Center
     ) {
         Icon(
             imageVector = icon,
-            contentDescription = null,   // زخرفية: النص جنبها بيقول المعنى
-            tint = AppColors.Teal,
+            contentDescription = null,
+            tint = appColors.primary,
             modifier = Modifier.size(IconGlyph)
         )
     }
 }
 
-// العنوان + الوصف الاختياري تحته (مشترك بين الصف العادي وصف المفتاح)
+// العنوان + الوصف الاختياري تحته
 @Composable
 private fun SettingsRowText(
     title: String,
     description: String?,
     modifier: Modifier = Modifier
 ) {
+    val appColors = LocalAppColors.current
+
     Column(modifier = modifier) {
         Text(
             text = title,
-            color = AppColors.TextPrimary,
+            color = appColors.textPrimary,
             fontSize = TextSizes.SectionTitle,
             fontWeight = FontWeight.Medium
         )
+
         if (description != null) {
             Text(
                 text = description,
-                color = AppColors.TextSecondary,
+                color = appColors.textSecondary,
                 fontSize = TextSizes.Caption
             )
         }
@@ -205,6 +211,8 @@ private fun SettingsRowText(
 
 @Composable
 private fun SettingsLinkRow(item: SettingsItem.Link) {
+    val appColors = LocalAppColors.current
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -225,11 +233,10 @@ private fun SettingsLinkRow(item: SettingsItem.Link) {
             modifier = Modifier.weight(1f)
         )
 
-        // القيمة الحالية (On / English / Dark) لو موجودة
         if (item.value != null) {
             Text(
                 text = item.value,
-                color = AppColors.TextSecondary,
+                color = appColors.textSecondary,
                 fontSize = TextSizes.Body
             )
             Spacer(Modifier.width(4.dp))
@@ -239,7 +246,7 @@ private fun SettingsLinkRow(item: SettingsItem.Link) {
             imageVector = if (item.external) Icons.AutoMirrored.Outlined.OpenInNew
             else Icons.AutoMirrored.Filled.KeyboardArrowRight,
             contentDescription = null,
-            tint = AppColors.TextSecondary,
+            tint = appColors.textSecondary,
             modifier = Modifier.size(20.dp)
         )
     }
@@ -247,6 +254,8 @@ private fun SettingsLinkRow(item: SettingsItem.Link) {
 
 @Composable
 private fun SettingsInfoRow(item: SettingsItem.Info) {
+    val appColors = LocalAppColors.current
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -268,22 +277,22 @@ private fun SettingsInfoRow(item: SettingsItem.Info) {
 
         if (item.value != null) {
             Spacer(Modifier.width(8.dp))
+
             if (item.highlight) {
-                // كبسولة تيل خفيفة (حالة إيجابية زي Ready)
                 Text(
                     text = item.value,
-                    color = AppColors.Teal,
+                    color = appColors.primary,
                     fontSize = TextSizes.Body,
                     fontWeight = FontWeight.Medium,
                     modifier = Modifier
                         .clip(RoundedCornerShape(50))
-                        .background(AppColors.Teal.copy(alpha = 0.15f))
+                        .background(appColors.primary.copy(alpha = 0.15f))
                         .padding(horizontal = 12.dp, vertical = 6.dp)
                 )
             } else {
                 Text(
                     text = item.value,
-                    color = AppColors.TextSecondary,
+                    color = appColors.textSecondary,
                     fontSize = TextSizes.Body
                 )
             }
@@ -293,11 +302,12 @@ private fun SettingsInfoRow(item: SettingsItem.Info) {
 
 @Composable
 private fun SettingsPermissionRow(item: SettingsItem.Permission) {
+    val appColors = LocalAppColors.current
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = RowMinHeight)
-            // الصف دايماً بيتداس: أول مرة بيطلب الصلاحية، وبعد كدا بيفتح الإعدادات
             .clickable(role = Role.Button, onClick = item.onClick)
             .padding(
                 horizontal = Dimens.CardPaddingHorizontal,
@@ -310,7 +320,7 @@ private fun SettingsPermissionRow(item: SettingsItem.Permission) {
 
         Column(modifier = Modifier.weight(1f)) {
             SettingsRowText(title = item.title, description = item.description)
-            // كبسولة التصنيف على سطر ثابت تحت الوصف عشان كل الصفوف تبقى بنفس الارتفاع
+
             Text(
                 text = item.tag,
                 color = item.tagColor,
@@ -329,29 +339,35 @@ private fun SettingsPermissionRow(item: SettingsItem.Permission) {
         when (item.status) {
             PermissionStatus.Allowed -> PermissionPill(
                 text = item.statusText,
-                color = AppColors.Teal,
+                color = appColors.primary,
                 showCheck = true
             )
+
             PermissionStatus.Blocked -> PermissionPill(
                 text = item.statusText,
-                color = AppColors.DangerText,
+                color = appColors.dangerText,
                 showCheck = false
             )
+
             PermissionStatus.NotAllowed -> {
-                // شكل الزرار بس: الضغطة بتيجي من الصف كله
                 val shape = RoundedCornerShape(50)
+
                 Text(
                     text = item.actionText,
-                    color = if (item.emphasized) AppColors.Background else AppColors.Teal,
+                    color = if (item.emphasized) appColors.background else appColors.primary,
                     fontSize = TextSizes.Body,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier
                         .clip(shape)
                         .then(
                             if (item.emphasized) {
-                                Modifier.background(AppColors.Teal)
+                                Modifier.background(appColors.primary)
                             } else {
-                                Modifier.border(1.dp, AppColors.Teal.copy(alpha = 0.6f), shape)
+                                Modifier.border(
+                                    1.dp,
+                                    appColors.primary.copy(alpha = 0.6f),
+                                    shape
+                                )
                             }
                         )
                         .padding(horizontal = 16.dp, vertical = 7.dp)
@@ -380,6 +396,7 @@ private fun PermissionPill(text: String, color: Color, showCheck: Boolean) {
             )
             Spacer(Modifier.width(4.dp))
         }
+
         Text(
             text = text,
             color = color,
@@ -391,12 +408,13 @@ private fun PermissionPill(text: String, color: Color, showCheck: Boolean) {
 
 @Composable
 private fun SettingsToggleRow(item: SettingsItem.Toggle) {
+    val appColors = LocalAppColors.current
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .alpha(if (item.enabled) 1f else 0.4f)   // باهت لو معطّل
+            .alpha(if (item.enabled) 1f else 0.4f)
             .heightIn(min = RowMinHeight)
-            // الصف كله بيشتغل كمفتاح (أسهل في الضغط وأحسن لـ TalkBack)
             .toggleable(
                 value = item.checked,
                 enabled = item.enabled,
@@ -418,18 +436,17 @@ private fun SettingsToggleRow(item: SettingsItem.Toggle) {
             modifier = Modifier.weight(1f)
         )
 
-        // onCheckedChange = null لأن الصف نفسه هو اللي بيستقبل الضغطة
         Switch(
             checked = item.checked,
             onCheckedChange = null,
             enabled = item.enabled,
             colors = SwitchDefaults.colors(
-                checkedThumbColor = AppColors.Background,
-                checkedTrackColor = AppColors.Teal,
-                checkedBorderColor = AppColors.Teal,
-                uncheckedThumbColor = AppColors.TextSecondary,
-                uncheckedTrackColor = AppColors.Inset,
-                uncheckedBorderColor = AppColors.TextSecondary.copy(alpha = 0.5f)
+                checkedThumbColor = appColors.background,
+                checkedTrackColor = appColors.primary,
+                checkedBorderColor = appColors.primary,
+                uncheckedThumbColor = appColors.textSecondary,
+                uncheckedTrackColor = appColors.inputBackground,
+                uncheckedBorderColor = appColors.textSecondary.copy(alpha = 0.5f)
             )
         )
     }
@@ -452,6 +469,7 @@ private fun SettingsGroupPreview() {
                 SettingsItem.Link(Icons.Outlined.Lock, "Privacy and security")
             )
         )
+
         SettingsGroup(
             title = "Preferences",
             items = listOf(

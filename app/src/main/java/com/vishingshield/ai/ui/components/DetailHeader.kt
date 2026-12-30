@@ -23,9 +23,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.vishingshield.ai.R
-import com.vishingshield.ai.ui.theme.AppColors
 import com.vishingshield.ai.ui.theme.Dimens
 import com.vishingshield.ai.ui.theme.TextSizes
+import com.vishingshield.ai.ui.theme.LocalAppColors
 
 /*
  ============================================================
@@ -34,7 +34,8 @@ import com.vishingshield.ai.ui.theme.TextSizes
  هو المصدر الوحيد لشكل الهيدر ده، فأي صفحة فرعية جديدة تستخدمه وتطلع بنفس المسافات بالظبط.
  (صفحات التابات الأربعة بتستخدم ScreenHeader/ScreenContainer.)
  ============================================================
- */
+*/
+
 @Composable
 fun DetailHeader(
     title: String,
@@ -42,6 +43,8 @@ fun DetailHeader(
     modifier: Modifier = Modifier,
     actions: @Composable RowScope.() -> Unit = {}
 ) {
+    val appColors = LocalAppColors.current
+
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -51,7 +54,7 @@ fun DetailHeader(
     ) {
         Box(
             modifier = Modifier
-                .size(48.dp)                        // 48dp = أقل مساحة مريحة للضغط
+                .size(48.dp)
                 .clip(CircleShape)
                 .clickable(role = Role.Button, onClick = onBack),
             contentAlignment = Alignment.Center
@@ -59,17 +62,20 @@ fun DetailHeader(
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                 contentDescription = stringResource(R.string.cd_back),
-                tint = AppColors.TextPrimary
+                tint = appColors.textPrimary
             )
         }
+
         Spacer(Modifier.width(8.dp))
+
         Text(
             text = title,
-            color = AppColors.TextPrimary,
+            color = appColors.textPrimary,
             fontSize = TextSizes.ScreenTitle,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.weight(1f)
         )
+
         actions()
     }
 }

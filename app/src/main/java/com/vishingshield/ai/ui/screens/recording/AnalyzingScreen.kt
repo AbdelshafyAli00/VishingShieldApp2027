@@ -37,7 +37,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.vishingshield.ai.R
 import com.vishingshield.ai.ui.components.DetailHeader
-import com.vishingshield.ai.ui.theme.AppColors
+import com.vishingshield.ai.ui.theme.LocalAppColors
 import com.vishingshield.ai.ui.theme.Dimens
 import com.vishingshield.ai.ui.theme.TextSizes
 import kotlinx.coroutines.Dispatchers
@@ -58,7 +58,9 @@ fun AnalyzingScreen(
     onViewResult: () -> Unit,
     onFinished: (RecordingFile, AnalysisResponse) -> Unit
 ) {
+    val appColors = LocalAppColors.current
     val context = LocalContext.current
+
     val file by produceState(initialValue = RecordingFile(), uri) {
         value = withContext(Dispatchers.IO) { readRecordingFile(context, Uri.parse(uri)) }
     }
@@ -66,19 +68,19 @@ fun AnalyzingScreen(
     val analysis: AnalysisViewModel = viewModel()
     val state by analysis.state.collectAsState()
     LaunchedEffect(uri) { analysis.start(uri) }
-    // الخروج من الشاشة (مش لف الموبايل) بيلغي التحليل
+
     DisposableEffect(uri) {
         onDispose {
             if ((context as? Activity)?.isChangingConfigurations != true) analysis.reset()
         }
     }
+
     val percent = state.percent
     val error = state.error
 
     val progress = percent / 100f
     val done = state.done
 
-    // أول ما التحليل يخلص نبلغ مرة واحدة بس، عشان يتحفظ في History
     var saved by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(done, file) {
         if (done && !saved && file.name.isNotEmpty()) {
@@ -86,13 +88,14 @@ fun AnalyzingScreen(
             onFinished(file, checkNotNull(state.response))
         }
     }
+
     val visibleLines = state.transcript
     val patterns = visibleLines.count { it.type != null }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(AppColors.Background)
+            .background(appColors.background)
             .statusBarsPadding()
             .navigationBarsPadding()
     ) {
@@ -113,9 +116,10 @@ fun AnalyzingScreen(
                     if (error == AnalysisError.NoConnection) R.string.analysis_offline
                     else R.string.analysis_online
                 ),
-                color = if (error == AnalysisError.NoConnection) AppColors.DangerText else AppColors.Teal,
+                color = if (error == AnalysisError.NoConnection) appColors.dangerText else appColors.primary,
                 fontSize = TextSizes.Caption
             )
+
             if (error != null) {
                 Text(
                     stringResource(
@@ -125,15 +129,26 @@ fun AnalyzingScreen(
                             AnalysisError.Server -> R.string.analysis_server_error
                         }
                     ),
-                    color = AppColors.TextPrimary,
+                    color = appColors.textPrimary,
                     fontSize = TextSizes.Body
                 )
                 TextButton(onClick = { analysis.retry(uri) }) {
-                    Text(stringResource(R.string.analysis_retry), color = AppColors.Teal)
+                    Text(stringResource(R.string.analysis_retry), color = appColors.primary)
                 }
             }
-            ProgressCard(file = file, percent = percent, lines = visibleLines, failed = error != null)
-            TranscriptCard(lines = visibleLines, patterns = patterns, done = done, durationMs = file.durationMs)
+
+            ProgressCard(
+                file = file,
+                percent = percent,
+                lines = visibleLines,
+                failed = error != null
+            )
+            TranscriptCard(
+                lines = visibleLines,
+                patterns = patterns,
+                done = done,
+                durationMs = file.durationMs
+            )
         }
 
         val buttonModifier = Modifier
@@ -141,13 +156,14 @@ fun AnalyzingScreen(
             .padding(horizontal = Dimens.ScreenHorizontal, vertical = 16.dp)
             .height(54.dp)
         val shape = RoundedCornerShape(Dimens.CardRadius)
+
         if (done) {
             Button(
                 onClick = onViewResult,
                 shape = shape,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = AppColors.Teal,
-                    contentColor = AppColors.Background
+                    containerColor = appColors.primary,
+                    contentColor = appColors.background
                 ),
                 modifier = buttonModifier
             ) {
@@ -161,8 +177,10 @@ fun AnalyzingScreen(
             OutlinedButton(
                 onClick = onBack,
                 shape = shape,
-                border = BorderStroke(1.dp, AppColors.TextSecondary.copy(alpha = 0.35f)),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = AppColors.TextPrimary),
+                border = BorderStroke(1.dp, appColors.textSecondary.copy(alpha = 0.35f)),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    contentColor = appColors.textPrimary
+                ),
                 modifier = buttonModifier
             ) {
                 Text(
@@ -176,10 +194,17 @@ fun AnalyzingScreen(
 }
 
 @Composable
-private fun ProgressCard(file: RecordingFile, percent: Int, lines: List<TranscriptSegment>, failed: Boolean) {
+private fun ProgressCard(
+    file: RecordingFile,
+    percent: Int,
+    lines: List<TranscriptSegment>,
+    failed: Boolean
+) {
+    val appColors = LocalAppColors.current
     val progress = percent / 100f
+
     val statusRes = when {
-        failed -> R.string.analysis_stopped   // التحليل وقف بسبب خطأ
+        failed -> R.string.analysis_stopped
         percent >= 100 -> R.string.analysis_complete
         percent >= 85 -> R.string.analysis_status_reporting
         percent >= 30 -> R.string.analysis_status_detecting
@@ -190,13 +215,13 @@ private fun ProgressCard(file: RecordingFile, percent: Int, lines: List<Transcri
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(Dimens.CardRadius))
-            .background(AppColors.Card)
+            .background(appColors.surface)
             .padding(16.dp)
     ) {
         Row {
             Text(
                 file.name,
-                color = AppColors.TextSecondary,
+                color = appColors.textSecondary,
                 fontSize = TextSizes.Caption,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -205,16 +230,17 @@ private fun ProgressCard(file: RecordingFile, percent: Int, lines: List<Transcri
             Spacer(Modifier.width(8.dp))
             Text(
                 "${formatDuration((file.durationMs * progress).toLong())} / ${formatDuration(file.durationMs)}",
-                color = AppColors.TextSecondary,
+                color = appColors.textSecondary,
                 fontSize = TextSizes.Caption
             )
         }
 
         Spacer(Modifier.height(14.dp))
 
-        val pendingColor = AppColors.TextSecondary.copy(alpha = 0.2f)
-        val dangerColor = AppColors.DangerText
-        val doneColor = AppColors.Teal
+        val pendingColor = appColors.textSecondary.copy(alpha = 0.2f)
+        val dangerColor = appColors.dangerText
+        val doneColor = appColors.primary
+
         Waveform(
             modifier = Modifier
                 .fillMaxWidth()
@@ -236,13 +262,13 @@ private fun ProgressCard(file: RecordingFile, percent: Int, lines: List<Transcri
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 stringResource(statusRes),
-                color = AppColors.TextSecondary,
+                color = appColors.textSecondary,
                 fontSize = TextSizes.Body,
                 modifier = Modifier.weight(1f)
             )
             Text(
                 "$percent%",
-                color = AppColors.Teal,
+                color = appColors.primary,
                 fontSize = TextSizes.Title,
                 fontWeight = FontWeight.Bold
             )
@@ -255,14 +281,14 @@ private fun ProgressCard(file: RecordingFile, percent: Int, lines: List<Transcri
                 .fillMaxWidth()
                 .height(6.dp)
                 .clip(CircleShape)
-                .background(AppColors.Inset)
+                .background(appColors.inset)
         ) {
             Box(
                 Modifier
                     .fillMaxWidth(progress)
                     .fillMaxHeight()
                     .clip(CircleShape)
-                    .background(AppColors.Teal)
+                    .background(appColors.primary)
             )
         }
 
@@ -280,43 +306,55 @@ private fun ProgressCard(file: RecordingFile, percent: Int, lines: List<Transcri
 }
 
 @Composable
-private fun Step(labelRes: Int, percent: Int, start: Int, end: Int, failed: Boolean) {
+private fun Step(
+    labelRes: Int,
+    percent: Int,
+    start: Int,
+    end: Int,
+    failed: Boolean
+) {
+    val appColors = LocalAppColors.current
     val done = percent >= end
     val active = !failed && !done && percent >= start
+
     Row(verticalAlignment = Alignment.CenterVertically) {
         when {
             done -> Box(
                 modifier = Modifier
                     .size(18.dp)
                     .clip(CircleShape)
-                    .background(AppColors.Teal),
+                    .background(appColors.primary),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     Icons.Default.Check,
                     contentDescription = null,
-                    tint = AppColors.Background,
+                    tint = appColors.background,
                     modifier = Modifier.size(13.dp)
                 )
             }
+
             active -> CircularProgressIndicator(
-                color = AppColors.Teal,
+                color = appColors.primary,
                 strokeWidth = 2.dp,
                 modifier = Modifier.size(18.dp)
             )
+
             else -> Box(
                 Modifier
                     .size(18.dp)
-                    .border(2.dp, AppColors.TextSecondary.copy(alpha = 0.27f), CircleShape)
+                    .border(2.dp, appColors.textSecondary.copy(alpha = 0.27f), CircleShape)
             )
         }
+
         Spacer(Modifier.width(7.dp))
+
         Text(
             stringResource(labelRes),
             color = when {
-                done -> AppColors.TextPrimary
-                active -> AppColors.Teal
-                else -> AppColors.TextSecondary.copy(alpha = 0.55f)
+                done -> appColors.textPrimary
+                active -> appColors.primary
+                else -> appColors.textSecondary.copy(alpha = 0.55f)
             },
             fontSize = TextSizes.Caption,
             fontWeight = FontWeight.SemiBold
@@ -325,41 +363,51 @@ private fun Step(labelRes: Int, percent: Int, start: Int, end: Int, failed: Bool
 }
 
 @Composable
-private fun TranscriptCard(lines: List<TranscriptSegment>, patterns: Int, done: Boolean, durationMs: Long) {
+private fun TranscriptCard(
+    lines: List<TranscriptSegment>,
+    patterns: Int,
+    done: Boolean,
+    durationMs: Long
+) {
+    val appColors = LocalAppColors.current
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(Dimens.CardRadius))
-            .background(AppColors.Card)
+            .background(appColors.surface)
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 stringResource(if (done) R.string.analysis_transcript else R.string.analysis_live_transcript),
-                color = AppColors.TextPrimary,
+                color = appColors.textPrimary,
                 fontSize = TextSizes.SectionTitle,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.weight(1f)
             )
+
             if (patterns > 0) {
                 Text(
                     stringResource(R.string.analysis_patterns_found, patterns),
-                    color = AppColors.DangerText,
+                    color = appColors.dangerText,
                     fontSize = TextSizes.Caption,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier
                         .clip(CircleShape)
-                        .background(AppColors.DangerCard)
+                        .background(appColors.dangerCard)
                         .padding(horizontal = 10.dp, vertical = 6.dp)
                 )
             }
         }
 
-        // النص عربي، فالجزء ده بس من اليمين للشمال
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
             lines.forEach { line ->
-                TranscriptLine(line = line, time = formatDuration((durationMs * line.at).toLong()))
+                TranscriptLine(
+                    line = line,
+                    time = formatDuration((durationMs * line.at).toLong())
+                )
             }
         }
     }
@@ -367,32 +415,37 @@ private fun TranscriptCard(lines: List<TranscriptSegment>, patterns: Int, done: 
 
 @Composable
 private fun TranscriptLine(line: TranscriptSegment, time: String) {
+    val appColors = LocalAppColors.current
     val suspicious = line.type != null
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .height(IntrinsicSize.Min)
             .clip(RoundedCornerShape(Dimens.TileRadius))
-            .background(if (suspicious) AppColors.DangerCard.copy(alpha = 0.55f) else Color.Transparent)
+            .background(
+                if (suspicious) appColors.dangerCard.copy(alpha = 0.55f)
+                else Color.Transparent
+            )
     ) {
-        // الخط الأحمر (في RTL أول عنصر بيطلع على اليمين)
         Box(
             Modifier
                 .width(3.dp)
                 .fillMaxHeight()
-                .background(if (suspicious) AppColors.DangerText else Color.Transparent)
+                .background(if (suspicious) appColors.dangerText else Color.Transparent)
         )
+
         Column(Modifier.padding(horizontal = 10.dp, vertical = 9.dp)) {
-            Text(time, color = AppColors.TextSecondary, fontSize = TextSizes.Caption)
+            Text(time, color = appColors.textSecondary, fontSize = TextSizes.Caption)
             Text(
                 line.text,
-                color = AppColors.TextPrimary,
+                color = appColors.textPrimary,
                 fontSize = TextSizes.Chip
             )
             line.type?.let {
                 Text(
                     stringResource(it.titleRes),
-                    color = AppColors.DangerText,
+                    color = appColors.dangerText,
                     fontSize = TextSizes.Caption,
                     fontWeight = FontWeight.SemiBold
                 )

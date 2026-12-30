@@ -64,28 +64,13 @@ import com.vishingshield.ai.ui.components.PermissionStatus
 import com.vishingshield.ai.ui.components.SettingsGroup
 import com.vishingshield.ai.ui.components.SettingsItem
 import com.vishingshield.ai.ui.components.SummaryCard
-import com.vishingshield.ai.ui.theme.AppColors
+import com.vishingshield.ai.ui.theme.LocalAppColors
 import com.vishingshield.ai.ui.theme.Dimens
 import com.vishingshield.ai.ui.theme.TextSizes
 
-/*
- ============================================================
- صفحة Permissions: كارت ملخص فوق (الحماية شغالة؟)، وتحته كارت واحد فيه 3 صلاحيات
- كل واحدة بتصنيفها (Required / Recommended / Optional) وحالتها (Allowed / Allow / Blocked).
-
- الصفحة نسختين:
-   PermissionsScreen  = بتسأل النظام عن الحالة وتطلب الصلاحيات (محتاجة Context).
-   PermissionsContent = بترسم الشكل بس من الحالات اللي بتاخدها (عشان الـ Preview والاختبار).
-
- الضغط على الصف:
-   - Allowed        → بيفتح الإعدادات (منها بس تقدر تقفل الصلاحية).
-   - لسه مش مسموحة → بيطلب الصلاحية من النظام.
-   - Blocked        → بيفتح إعدادات التطبيق.
- ولو المستخدم عايز يسحب صلاحية، فيه رابط "Manage in phone settings" تحت الكارت.
- Blocked = المستخدم رفض مرتين، فأندرويد مش بيعرض نافذة الطلب تاني. بنكتشفها لما الطلب
- يرجع مرفوض وshouldShowRequestPermissionRationale بـ false، وكارت "Open settings" بيظهر.
- ============================================================
- */
+// ============================================================
+// صفحة Permissions
+// ============================================================
 
 // الصلاحيات الحقيقية اللي ورا كل صف
 private val PhonePermissions = listOf(
@@ -98,7 +83,6 @@ private enum class PermissionKind { Phone, Notifications }
 fun PermissionsScreen(onBack: () -> Unit = {}) {
     val context = LocalContext.current
 
-    // بنرجع نقرا الحالة كل ما المستخدم يرجع من إعدادات النظام
     var refresh by remember { mutableIntStateOf(0) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { refresh++ }
 
@@ -107,14 +91,16 @@ fun PermissionsScreen(onBack: () -> Unit = {}) {
         NotificationManagerCompat.from(context).areNotificationsEnabled()
     }
 
-    // Blocked = اتطلبت قبل كده، ومش مسموحة، والنظام مش هيعرض الطلب تاني.
-    // السجل محفوظ على الموبايل، فالحالة بتفضل صح حتى لو الصفحة اتقفلت واتفتحت تاني.
-    val phoneBlocked = remember(refresh) { context.isBlocked(PermissionKind.Phone, PhonePermissions) }
+    val phoneBlocked = remember(refresh) {
+        context.isBlocked(PermissionKind.Phone, PhonePermissions)
+    }
     val notificationsBlocked = remember(refresh) {
-        context.isBlocked(PermissionKind.Notifications, listOf(Manifest.permission.POST_NOTIFICATIONS))
+        context.isBlocked(
+            PermissionKind.Notifications,
+            listOf(Manifest.permission.POST_NOTIFICATIONS)
+        )
     }
 
-    // الصلاحيات اللي النظام منعنا نطلبها تاني، والصلاحية اللي الطلب الحالي بتاعها
     var pending by remember { mutableStateOf<PermissionKind?>(null) }
 
     val launcher = rememberLauncherForActivityResult(
@@ -122,7 +108,6 @@ fun PermissionsScreen(onBack: () -> Unit = {}) {
     ) { _ ->
         val kind = pending
         pending = null
-        // بنسجّل إننا طلبنا الصلاحية دي، عشان نعرف بعد كده لو النظام بطّل يسأل
         if (kind != null) context.markRequested(kind)
         refresh++
     }
@@ -148,15 +133,23 @@ fun PermissionsScreen(onBack: () -> Unit = {}) {
         notifications = notificationsStatus,
         onBack = onBack,
         onPhoneClick = {
-            if (phoneStatus == PermissionStatus.NotAllowed) request(PermissionKind.Phone, PhonePermissions)
-            else context.openAppSettings()   // Allowed أو Blocked
+            if (phoneStatus == PermissionStatus.NotAllowed) {
+                request(PermissionKind.Phone, PhonePermissions)
+            } else {
+                context.openAppSettings()
+            }
         },
         onNotificationsClick = {
             when {
-                notificationsStatus != PermissionStatus.NotAllowed -> context.openNotificationSettings()
-                // قبل أندرويد 13 مفيش نافذة طلب للإشعارات، فنفتح الإعدادات
+                notificationsStatus != PermissionStatus.NotAllowed ->
+                    context.openNotificationSettings()
+
                 Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU ->
-                    request(PermissionKind.Notifications, listOf(Manifest.permission.POST_NOTIFICATIONS))
+                    request(
+                        PermissionKind.Notifications,
+                        listOf(Manifest.permission.POST_NOTIFICATIONS)
+                    )
+
                 else -> context.openNotificationSettings()
             }
         },
@@ -173,6 +166,8 @@ fun PermissionsContent(
     onNotificationsClick: () -> Unit = {},
     onOpenSettings: () -> Unit = {}
 ) {
+    val appColors = LocalAppColors.current
+
     val allowedText = stringResource(R.string.perm_status_allowed)
     val blockedText = stringResource(R.string.perm_status_blocked)
     val allowText = stringResource(R.string.perm_action_allow)
@@ -180,10 +175,13 @@ fun PermissionsContent(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(AppColors.Background)
+            .background(appColors.background)
             .statusBarsPadding()
     ) {
-        DetailHeader(title = stringResource(R.string.settings_permissions), onBack = onBack)
+        DetailHeader(
+            title = stringResource(R.string.settings_permissions),
+            onBack = onBack
+        )
 
         Column(
             modifier = Modifier
@@ -193,18 +191,19 @@ fun PermissionsContent(
                 .padding(bottom = Dimens.SectionGap),
             verticalArrangement = Arrangement.spacedBy(Dimens.CardInnerGap)
         ) {
-            // الحماية الأساسية بتعتمد على صلاحية الـ Phone بس
             when (phone) {
                 PermissionStatus.Allowed -> PermissionsSummary(
                     isOk = true,
                     title = stringResource(R.string.perm_hero_ok),
                     subtitle = stringResource(R.string.perm_hero_ok_sub)
                 )
+
                 PermissionStatus.Blocked -> PermissionsSummary(
                     isOk = false,
                     title = stringResource(R.string.perm_hero_blocked),
                     subtitle = stringResource(R.string.perm_hero_blocked_sub)
                 )
+
                 PermissionStatus.NotAllowed -> PermissionsSummary(
                     isOk = false,
                     title = stringResource(R.string.perm_hero_need),
@@ -220,11 +219,11 @@ fun PermissionsContent(
                         title = stringResource(R.string.perm_phone),
                         description = stringResource(R.string.perm_phone_desc),
                         tag = stringResource(R.string.perm_tag_required),
-                        tagColor = AppColors.Warning,
+                        tagColor = appColors.warning,
                         status = phone,
                         statusText = if (phone == PermissionStatus.Blocked) blockedText else allowedText,
                         actionText = allowText,
-                        emphasized = true,   // الأساسية: زرار Allow مصمت
+                        emphasized = true,
                         onClick = onPhoneClick
                     ),
                     SettingsItem.Permission(
@@ -232,7 +231,7 @@ fun PermissionsContent(
                         title = stringResource(R.string.perm_notifications),
                         description = stringResource(R.string.perm_notifications_desc),
                         tag = stringResource(R.string.perm_tag_recommended),
-                        tagColor = AppColors.Teal,
+                        tagColor = appColors.primary,
                         status = notifications,
                         statusText = if (notifications == PermissionStatus.Blocked) blockedText else allowedText,
                         actionText = allowText,
@@ -241,7 +240,6 @@ fun PermissionsContent(
                 )
             )
 
-            // كارت "Open settings" بيظهر بس لو في صلاحية اتمنعت فعلاً، وإلا رابط هادي لإعدادات النظام
             if (listOf(phone, notifications).any { it == PermissionStatus.Blocked }) {
                 BlockedCard(onOpenSettings = onOpenSettings)
             } else {
@@ -249,26 +247,29 @@ fun PermissionsContent(
             }
 
             InfoNote(text = stringResource(R.string.perm_local_note))
-
         }
     }
 }
 
-// الكارت اللي فوق: أخضر لو الحماية شغالة، أحمر لو الصلاحية الأساسية ناقصة (نفس ألوان كارت Home)
+// الكارت اللي فوق
 @Composable
 private fun PermissionsSummary(isOk: Boolean, title: String, subtitle: String) {
+    val appColors = LocalAppColors.current
+
     SummaryCard(
         icon = if (isOk) Icons.Outlined.GppGood else Icons.Outlined.GppBad,
-        accent = if (isOk) AppColors.Teal else AppColors.DangerText,
-        background = if (isOk) AppColors.ProtectedCard else AppColors.DangerCard,
+        accent = if (isOk) appColors.primary else appColors.dangerText,
+        background = if (isOk) appColors.protectedCard else appColors.dangerCard,
         title = title,
         subtitle = subtitle
     )
 }
 
-// رابط هادي لسحب أي صلاحية من إعدادات النظام
+// رابط إعدادات النظام
 @Composable
 private fun ManageLink(onClick: () -> Unit) {
+    val appColors = LocalAppColors.current
+
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -279,7 +280,7 @@ private fun ManageLink(onClick: () -> Unit) {
     ) {
         Text(
             text = stringResource(R.string.perm_manage_settings),
-            color = AppColors.Teal,
+            color = appColors.primary,
             fontSize = TextSizes.Body,
             fontWeight = FontWeight.Medium
         )
@@ -289,26 +290,27 @@ private fun ManageLink(onClick: () -> Unit) {
 // تنبيه برتقالي + زرار بيفتح إعدادات التطبيق
 @Composable
 private fun BlockedCard(onOpenSettings: () -> Unit) {
+    val appColors = LocalAppColors.current
     val buttonShape = RoundedCornerShape(Dimens.CardRadius)
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(Dimens.CardRadius))
-            .background(AppColors.Warning.copy(alpha = 0.12f))
+            .background(appColors.warning.copy(alpha = 0.12f))
             .padding(Dimens.CardPaddingHorizontal)
     ) {
         Row(verticalAlignment = Alignment.Top) {
             Icon(
                 imageVector = Icons.Outlined.Info,
                 contentDescription = null,
-                tint = AppColors.Warning,
+                tint = appColors.warning,
                 modifier = Modifier.size(22.dp)
             )
             Spacer(Modifier.width(12.dp))
             Text(
                 text = stringResource(R.string.perm_blocked_note),
-                color = AppColors.TextSecondary,
+                color = appColors.textSecondary,
                 fontSize = TextSizes.Body
             )
         }
@@ -320,13 +322,13 @@ private fun BlockedCard(onOpenSettings: () -> Unit) {
                 .fillMaxWidth()
                 .height(44.dp)
                 .clip(buttonShape)
-                .background(AppColors.Teal)
+                .background(appColors.primary)
                 .clickable(role = Role.Button, onClick = onOpenSettings),
             contentAlignment = Alignment.Center
         ) {
             Text(
                 text = stringResource(R.string.perm_open_settings),
-                color = AppColors.Background,
+                color = appColors.background,
                 fontSize = TextSizes.SectionTitle,
                 fontWeight = FontWeight.Medium
             )
@@ -343,18 +345,19 @@ private fun Context.isGranted(permission: String): Boolean =
 private fun Context.allGranted(permissions: List<String>): Boolean =
     permissions.all { isGranted(it) }
 
-// سجل الطلبات: shouldShowRequestPermissionRationale بترجّع false قبل أول طلب وبعد "Don't ask again" كمان،
-// فمن غير السجل ده مش هنفرّق بين "لسه ما طلبناش" و"اتمنعت نهائياً".
 private const val RequestsPrefs = "permission_requests"
 
 private fun Context.markRequested(kind: PermissionKind) {
-    getSharedPreferences(RequestsPrefs, Context.MODE_PRIVATE).edit().putBoolean(kind.name, true).apply()
+    getSharedPreferences(RequestsPrefs, Context.MODE_PRIVATE)
+        .edit()
+        .putBoolean(kind.name, true)
+        .apply()
 }
 
 private fun Context.wasRequested(kind: PermissionKind): Boolean =
-    getSharedPreferences(RequestsPrefs, Context.MODE_PRIVATE).getBoolean(kind.name, false)
+    getSharedPreferences(RequestsPrefs, Context.MODE_PRIVATE)
+        .getBoolean(kind.name, false)
 
-// Blocked: اتطلبت قبل كده، وفيه صلاحية ناقصة، والنظام مش هيعرض الطلب تاني
 private fun Context.isBlocked(kind: PermissionKind, permissions: List<String>): Boolean {
     if (!wasRequested(kind)) return false
     val activity = findActivity() ?: return false
@@ -363,7 +366,6 @@ private fun Context.isBlocked(kind: PermissionKind, permissions: List<String>): 
             missing.none { ActivityCompat.shouldShowRequestPermissionRationale(activity, it) }
 }
 
-// الـ Context في Compose ممكن يكون ملفوف، فبنفكّه لحد ما نوصل للـ Activity
 private tailrec fun Context.findActivity(): Activity? = when (this) {
     is Activity -> this
     is ContextWrapper -> baseContext.findActivity()
@@ -393,7 +395,7 @@ private fun Context.openNotificationSettings() {
 }
 
 // ------------------------------------------------------------
-// المعاينة: الحالات التلاتة اللي في التصميم
+// المعاينة
 // ------------------------------------------------------------
 @Preview(showBackground = true, widthDp = 412, heightDp = 917)
 @Composable

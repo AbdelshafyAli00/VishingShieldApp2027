@@ -14,9 +14,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.vishingshield.ai.model.DayGroup
-import com.vishingshield.ai.ui.theme.AppColors
 import com.vishingshield.ai.ui.theme.Dimens
 import com.vishingshield.ai.ui.theme.TextSizes
+import com.vishingshield.ai.ui.theme.LocalAppColors
 import androidx.compose.ui.res.stringResource
 import com.vishingshield.ai.R
 
@@ -29,7 +29,8 @@ import com.vishingshield.ai.R
  key = معرّف ثابت لكل عنصر (اختياري) عشان الكارت يفضل ثابت مكانه لو القائمة اتغيرت،
  itemContent = شكل الكارت الواحد.
  ============================================================
- */
+*/
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun <T> DayGroupedList(
@@ -63,14 +64,16 @@ fun <T> DayGroupedList(
 // عنوان المجموعة (TODAY / YESTERDAY ...)
 @Composable
 fun DayGroupHeader(group: DayGroup, modifier: Modifier = Modifier) {
+    val appColors = LocalAppColors.current
+
     Text(
         text = group.displayName().uppercase(),
-        color = AppColors.TextSecondary,
+        color = appColors.textSecondary,
         fontSize = TextSizes.SectionHeader,
         fontWeight = FontWeight.Medium,
         modifier = modifier
             .fillMaxWidth()
-            .background(AppColors.Background)   // لازم خلفية وإلا الكروت تبان من ورا العنوان
+            .background(appColors.background)
             .padding(start = 4.dp, top = 12.dp, bottom = 6.dp)
     )
 }

@@ -48,24 +48,23 @@ import com.vishingshield.ai.R
 import com.vishingshield.ai.model.CallStats
 import com.vishingshield.ai.model.UserProfile
 import com.vishingshield.ai.model.formatBirthDate
-import com.vishingshield.ai.ui.components.ProfileAvatar
 import com.vishingshield.ai.model.sampleProfile
+import com.vishingshield.ai.ui.components.ProfileAvatar
 import com.vishingshield.ai.ui.components.GroupTitle
-import com.vishingshield.ai.ui.theme.AppColors
-import com.vishingshield.ai.ui.theme.Dimens
-import com.vishingshield.ai.ui.theme.TextSizes
 import com.vishingshield.ai.ui.components.LogOutButton
 import com.vishingshield.ai.ui.components.LogOutDialog
+import com.vishingshield.ai.ui.components.DetailHeader
+import com.vishingshield.ai.ui.theme.LocalAppColors
+import com.vishingshield.ai.ui.theme.Dimens
+import com.vishingshield.ai.ui.theme.TextSizes
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import com.vishingshield.ai.ui.components.DetailHeader
 
 /*
  ============================================================
  صفحة البروفايل.
  stateless زي باقي الصفحات: بتاخد البيانات من بره وبتبعت الأحداث لبره (رجوع / تسجيل خروج).
- الألوان والمقاسات من AppColors وDimens.
- الكارت اللي فوق: صورة + الاسم + الرقم + حالة الحماية (بتتبع حالة الحماية الفعلية).
+ الألوان والمقاسات من LocalAppColors وDimens.
  ============================================================
  */
 @Composable
@@ -75,31 +74,31 @@ fun ProfileScreen(
     analysisScores: List<Int> = emptyList(),
     isProtected: Boolean = true,
     onBack: () -> Unit = {},
-    onEdit: () -> Unit = {},          // زرار Edit وأي صف: بيفتح صفحة تعديل البيانات
-    onChangePhoto: () -> Unit = {},   // زرار الكاميرا: بيفتح اختيار الصور
-    onLogOut: () -> Unit = {}         // لسه مش متوصل بحساب حقيقي
+    onEdit: () -> Unit = {},
+    onChangePhoto: () -> Unit = {},
+    onLogOut: () -> Unit = {}
 ) {
-    // النافذة بتفضل مفتوحة حتى لو الشاشة اتلفت
+    val appColors = LocalAppColors.current
+
     var showLogOutDialog by rememberSaveable { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(AppColors.Background)
+            .background(appColors.background)
             .statusBarsPadding()
     ) {
         DetailHeader(title = stringResource(R.string.profile_title), onBack = onBack) {
             TextButton(onClick = onEdit) {
                 Text(
                     text = stringResource(R.string.profile_edit),
-                    color = AppColors.Teal,
+                    color = appColors.primary,
                     fontSize = TextSizes.SectionTitle,
                     fontWeight = FontWeight.SemiBold
                 )
             }
         }
 
-        // المحتوى بيتسحب لو الشاشة صغيرة، وزرار الخروج تحت ثابت
         Column(
             modifier = Modifier
                 .weight(1f)
@@ -107,7 +106,11 @@ fun ProfileScreen(
                 .padding(horizontal = Dimens.ScreenHorizontal),
             verticalArrangement = Arrangement.spacedBy(Dimens.CardInnerGap)
         ) {
-            ProfileHeroCard(profile = profile, isProtected = isProtected, onChangePhoto = onChangePhoto)
+            ProfileHeroCard(
+                profile = profile,
+                isProtected = isProtected,
+                onChangePhoto = onChangePhoto
+            )
             StatsRow(stats = stats)
             AnalysisStatsRow(scores = analysisScores)
             PersonalInfoSection(profile = profile, onEdit = onEdit)
@@ -134,7 +137,7 @@ fun ProfileScreen(
 }
 
 // ------------------------------------------------------------
-// الكارت اللي فوق: الحروف الأولى + الاسم + الرقم + حالة الحماية
+// الكارت اللي فوق
 // ------------------------------------------------------------
 @Composable
 private fun ProfileHeroCard(
@@ -142,20 +145,19 @@ private fun ProfileHeroCard(
     isProtected: Boolean,
     onChangePhoto: () -> Unit
 ) {
+    val appColors = LocalAppColors.current
     val shape = RoundedCornerShape(Dimens.CardRadius)
-    // لون الحالة: تيل لو محمية، أحمر هادي لو الحماية مقفولة (زي كارت Home)
-    val statusColor = if (isProtected) AppColors.Teal else AppColors.DangerText
+    val statusColor = if (isProtected) appColors.primary else appColors.dangerText
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(if (isProtected) AppColors.ProtectedCard else AppColors.DangerCard)
+            .background(if (isProtected) appColors.protectedCard else appColors.dangerCard)
             .border(1.dp, statusColor.copy(alpha = 0.6f), shape)
             .padding(vertical = 24.dp, horizontal = Dimens.CardInnerGap),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // الصورة: الحروف الأولى، وعليها زرار كاميرا صغير تحت على اليمين
         Box(modifier = Modifier.size(100.dp)) {
             ProfileAvatar(
                 profile = profile,
@@ -175,29 +177,26 @@ private fun ProfileHeroCard(
                 Icon(
                     imageVector = Icons.Outlined.PhotoCamera,
                     contentDescription = stringResource(R.string.cd_change_photo),
-                    tint = AppColors.Background,
+                    tint = appColors.background,
                     modifier = Modifier.size(18.dp)
                 )
             }
         }
 
-        // الاسم والرقم: لو فاضيين بتظهر دعوة بنفس لون الحالة ("Add your name")
         Text(
             text = profile.fullName.ifBlank { stringResource(R.string.profile_add_name) },
-            color = if (profile.fullName.isBlank()) statusColor else AppColors.TextPrimary,
+            color = if (profile.fullName.isBlank()) statusColor else appColors.textPrimary,
             fontSize = TextSizes.HeroTitle,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(top = 12.dp)
         )
         Text(
             text = profile.phone.ifBlank { stringResource(R.string.profile_add_phone) },
-            // رمادي فاتح: أوضح من التيل على الكارت التيل
-            color = if (profile.phone.isBlank()) statusColor else AppColors.TextSecondary,
+            color = if (profile.phone.isBlank()) statusColor else appColors.textSecondary,
             fontSize = TextSizes.SectionTitle,
             modifier = Modifier.padding(top = 2.dp)
         )
 
-        // كبسولة الحالة
         Row(
             modifier = Modifier
                 .padding(top = 12.dp)
@@ -215,7 +214,9 @@ private fun ProfileHeroCard(
             )
             Spacer(Modifier.width(8.dp))
             Text(
-                text = stringResource(if (isProtected) R.string.home_protected else R.string.home_not_protected),
+                text = stringResource(
+                    if (isProtected) R.string.home_protected else R.string.home_not_protected
+                ),
                 color = statusColor,
                 fontSize = TextSizes.Link,
                 fontWeight = FontWeight.SemiBold
@@ -225,11 +226,17 @@ private fun ProfileHeroCard(
 }
 
 // ------------------------------------------------------------
-// تلات أرقام بتلخّص الحماية (من المكالمات الفعلية)
+// تلات أرقام بتلخّص الحماية
 // ------------------------------------------------------------
 @Composable
 private fun StatsRow(stats: CallStats) {
-    Text(stringResource(R.string.profile_group_numbers), color = AppColors.TextPrimary, fontSize = TextSizes.Body)
+    val appColors = LocalAppColors.current
+
+    Text(
+        stringResource(R.string.profile_group_numbers),
+        color = appColors.textPrimary,
+        fontSize = TextSizes.Body
+    )
     Row(horizontalArrangement = Arrangement.spacedBy(Dimens.ListSpacing)) {
         StatCard(stats.checked, R.string.profile_stat_calls, Modifier.weight(1f))
         StatCard(stats.suspicious, R.string.profile_stat_scams, Modifier.weight(1f))
@@ -237,12 +244,13 @@ private fun StatsRow(stats: CallStats) {
     }
 }
 
-// نفس حدود شاشة النتيجة: 70 وأكتر High، و40 وأكتر Medium
 @Composable
 private fun AnalysisStatsRow(scores: List<Int>) {
+    val appColors = LocalAppColors.current
+
     Text(
         stringResource(R.string.profile_group_analysis, scores.size),
-        color = AppColors.TextPrimary,
+        color = appColors.textPrimary,
         fontSize = TextSizes.Body
     )
     Row(horizontalArrangement = Arrangement.spacedBy(Dimens.ListSpacing)) {
@@ -254,22 +262,24 @@ private fun AnalysisStatsRow(scores: List<Int>) {
 
 @Composable
 private fun StatCard(value: Int, labelRes: Int, modifier: Modifier = Modifier) {
+    val appColors = LocalAppColors.current
+
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(Dimens.CardRadius))
-            .background(AppColors.Card)
+            .background(appColors.surface)
             .padding(vertical = 14.dp, horizontal = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
             text = value.toString(),
-            color = AppColors.TextPrimary,
+            color = appColors.textPrimary,
             fontSize = TextSizes.ScreenTitle,
             fontWeight = FontWeight.Bold
         )
         Text(
             text = stringResource(labelRes),
-            color = AppColors.TextSecondary,
+            color = appColors.textSecondary,
             fontSize = TextSizes.Caption,
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(top = 2.dp)
@@ -278,8 +288,7 @@ private fun StatCard(value: Int, labelRes: Int, modifier: Modifier = Modifier) {
 }
 
 // ------------------------------------------------------------
-// المعلومات الشخصية: عنوان صغير فوق، وكارت فيه الإيميل وتاريخ الميلاد والمكان
-// (الاسم والرقم في الكارت اللي فوق، فمش بنكررهم)
+// المعلومات الشخصية
 // ------------------------------------------------------------
 @Composable
 private fun PersonalInfoSection(profile: UserProfile, onEdit: () -> Unit) {
@@ -289,7 +298,7 @@ private fun PersonalInfoSection(profile: UserProfile, onEdit: () -> Unit) {
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(Dimens.CardRadius))
-                .background(AppColors.Card)
+                .background(LocalAppColors.current.surface)
                 .padding(horizontal = Dimens.CardInnerGap)
         ) {
             InfoRow(
@@ -319,8 +328,6 @@ private fun PersonalInfoSection(profile: UserProfile, onEdit: () -> Unit) {
     }
 }
 
-// عنوان صغير فوق وقيمة أكبر تحته. الصف كله بيتضغط وبيفتح صفحة التعديل.
-// لو القيمة فاضية بتظهر دعوة بلون تيل ("Add ...").
 @Composable
 private fun InfoRow(
     icon: ImageVector,
@@ -329,6 +336,7 @@ private fun InfoRow(
     emptyHintRes: Int? = null,
     onClick: () -> Unit = {}
 ) {
+    val appColors = LocalAppColors.current
     val isEmpty = value.isNullOrBlank() && emptyHintRes != null
 
     Row(
@@ -341,19 +349,19 @@ private fun InfoRow(
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = AppColors.Teal,                    // تيل فاتح: باين على الكارت (زي Settings)
+            tint = appColors.primary,
             modifier = Modifier.size(Dimens.LeadingGlyphSize)
         )
         Spacer(Modifier.width(Dimens.CardInnerGap))
         Column {
             Text(
                 text = stringResource(labelRes),
-                color = AppColors.TextSecondary,
+                color = appColors.textSecondary,
                 fontSize = TextSizes.Body
             )
             Text(
                 text = if (isEmpty) stringResource(emptyHintRes!!) else value.orEmpty(),
-                color = if (isEmpty) AppColors.Teal else AppColors.TextPrimary,
+                color = if (isEmpty) appColors.primary else appColors.textPrimary,
                 fontSize = TextSizes.Title,
                 modifier = Modifier.padding(top = 2.dp)
             )
@@ -364,11 +372,13 @@ private fun InfoRow(
 // خط فاصل هادي بين الصفوف
 @Composable
 private fun RowDivider() {
+    val appColors = LocalAppColors.current
+
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .height(1.dp)
-            .background(AppColors.Overlay.copy(alpha = 0.06f))
+            .background(appColors.overlay.copy(alpha = 0.06f))
     )
 }
 

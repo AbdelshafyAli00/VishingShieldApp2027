@@ -7,38 +7,40 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import com.vishingshield.ai.R
-import com.vishingshield.ai.ui.theme.AppColors
+import com.vishingshield.ai.ui.theme.LocalAppColors
 
 /*
  نافذة تأكيد قفل الحماية. مشتركة بين كارت Protected في Home وصفحة Call protection،
  عشان الاتنين يسألوا نفس السؤال بنفس الشكل (قفل الحماية قرار حساس).
- */
+*/
 @Composable
 fun TurnOffProtectionDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit
 ) {
+    val appColors = LocalAppColors.current
+
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = AppColors.Card,
+        containerColor = appColors.surface,
         title = {
             Text(
                 text = stringResource(R.string.home_turn_off_title),
-                color = AppColors.TextPrimary,
+                color = appColors.textPrimary,
                 fontWeight = FontWeight.SemiBold
             )
         },
         text = {
             Text(
                 text = stringResource(R.string.home_turn_off_message),
-                color = AppColors.TextSecondary
+                color = appColors.textSecondary
             )
         },
         confirmButton = {
             TextButton(onClick = onConfirm) {
                 Text(
                     text = stringResource(R.string.home_turn_off_confirm),
-                    color = AppColors.DangerText,
+                    color = appColors.dangerText,
                     fontWeight = FontWeight.SemiBold
                 )
             }
@@ -47,7 +49,7 @@ fun TurnOffProtectionDialog(
             TextButton(onClick = onDismiss) {
                 Text(
                     text = stringResource(R.string.action_cancel),
-                    color = AppColors.TextSecondary
+                    color = appColors.textSecondary
                 )
             }
         }

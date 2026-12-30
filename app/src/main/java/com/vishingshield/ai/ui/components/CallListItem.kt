@@ -37,7 +37,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.vishingshield.ai.model.CallRecord
 import com.vishingshield.ai.model.millisAgo
-import com.vishingshield.ai.ui.theme.AppColors
+import com.vishingshield.ai.ui.theme.LocalAppColors
 import com.vishingshield.ai.ui.theme.Dimens
 import com.vishingshield.ai.ui.theme.TextSizes
 import androidx.compose.ui.res.stringResource
@@ -50,6 +50,7 @@ import com.vishingshield.ai.R
  لون الدايرة، والأيقونة، ولون كلمة الحالة.
  ============================================================
  */
+
 // اسم الحالة اللي بيظهر للمستخدم (من strings.xml). صفحة Calls بتستخدمه كمان.
 @Composable
 fun Reputation.displayName(): String = stringResource(
@@ -72,10 +73,14 @@ fun CallType.displayName(): String = stringResource(
 data class ReputationStyle(val icon: ImageVector, val color: Color)
 
 @Composable
-fun Reputation.style(): ReputationStyle = when (this) {
-    Reputation.Safe -> ReputationStyle(Icons.Filled.GppGood, AppColors.Teal)
-    Reputation.Suspicious -> ReputationStyle(Icons.Filled.GppMaybe, AppColors.DangerText)
-    Reputation.Unknown -> ReputationStyle(Icons.Filled.QuestionMark, AppColors.TextSecondary)
+fun Reputation.style(): ReputationStyle {
+    val appColors = LocalAppColors.current
+
+    return when (this) {
+        Reputation.Safe -> ReputationStyle(Icons.Filled.GppGood, appColors.primary)
+        Reputation.Suspicious -> ReputationStyle(Icons.Filled.GppMaybe, appColors.dangerText)
+        Reputation.Unknown -> ReputationStyle(Icons.Filled.QuestionMark, appColors.textSecondary)
+    }
 }
 
 fun callDateText(timestamp: Long): String =
@@ -87,6 +92,7 @@ fun CallListItem(
     modifier: Modifier = Modifier,
     onClick: () -> Unit = {}
 ) {
+    val appColors = LocalAppColors.current
     val style = call.reputation.style()
     val statusLabel = call.reputation.displayName()
 
@@ -94,9 +100,12 @@ fun CallListItem(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(Dimens.CardRadius))
-            .background(AppColors.Card)
+            .background(appColors.surface)
             .clickable { onClick() }
-            .padding(horizontal = Dimens.CardPaddingHorizontal, vertical = Dimens.CardPaddingVertical),
+            .padding(
+                horizontal = Dimens.CardPaddingHorizontal,
+                vertical = Dimens.CardPaddingVertical
+            ),
         verticalAlignment = Alignment.CenterVertically
     ) {
         // الدايرة الملونة (حجم ثابت)
@@ -120,7 +129,7 @@ fun CallListItem(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = call.number,
-                color = AppColors.TextPrimary,
+                color = appColors.textPrimary,
                 fontSize = TextSizes.Title,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
@@ -138,7 +147,7 @@ fun CallListItem(
                 Text(
                     text = " · ${call.type.displayName()}" +
                             if (call.isBlocked) " · ${stringResource(R.string.status_blocked)}" else "",
-                    color = AppColors.TextSecondary,
+                    color = appColors.textSecondary,
                     fontSize = TextSizes.Body
                 )
             }
@@ -146,7 +155,7 @@ fun CallListItem(
             // السبب بيظهر بس لو المكالمة مشبوهة أو محظورة
             Text(
                 text = callDateText(call.timestamp),
-                color = AppColors.TextSecondary,
+                color = appColors.textSecondary,
                 fontSize = TextSizes.Caption,
                 modifier = Modifier.padding(top = 2.dp)
             )
@@ -154,7 +163,7 @@ fun CallListItem(
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFF16213E, widthDp = 412)
+@Preview(showBackground = true, backgroundColor = 0xFF18253F, widthDp = 412)
 @Composable
 private fun CallListItemPreview() {
     Column(

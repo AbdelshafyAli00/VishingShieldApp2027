@@ -36,41 +36,43 @@ import com.vishingshield.ai.ui.components.SettingsGroup
 import com.vishingshield.ai.ui.components.SettingsItem
 import com.vishingshield.ai.ui.components.SummaryCard
 import com.vishingshield.ai.ui.screens.settings.SettingsPage
-import com.vishingshield.ai.ui.theme.AppColors
+import com.vishingshield.ai.ui.theme.LocalAppColors
 import com.vishingshield.ai.ui.theme.Dimens
 import com.vishingshield.ai.ui.theme.TextSizes
 
 /*
  ============================================================
  صفحة Privacy and security:
-   - كارت ملخص: التحليل في النسخة دي تجريبي (محاكاة) ومفيش رفع لأي Server.
-   - "Your data": صف بيفتح Permissions، وصف معلومة (Stored on this device).
-   - "Legal": Privacy policy بتفتح رابط في المتصفح (بتظهر بس لو الرابط اتحط في strings_privacy.xml).
-   - زرار Delete my data (أحمر) بنافذة تأكيد، بيمسح بيانات المستخدم من الموبايل.
+ - كارت ملخص: التحليل في النسخة دي تجريبي (محاكاة) ومفيش رفع لأي Server.
+ - "Your data": صف بيفتح Permissions، وصف معلومة (Stored on this device).
+ - "Legal": Privacy policy بتفتح رابط في المتصفح.
+ - زرار Delete my data بنافذة تأكيد.
  الصفحة stateless: الحالة جاية من بره والأحداث بتروح لبره.
  ============================================================
  */
 @Composable
 fun PrivacyScreen(
     onBack: () -> Unit = {},
-    onOpenPage: (SettingsPage) -> Unit = {},   // Permissions بتفتح صفحتها
+    onOpenPage: (SettingsPage) -> Unit = {},
     onDeleteData: () -> Unit = {}
 ) {
+    val appColors = LocalAppColors.current
     val uriHandler = LocalUriHandler.current
     val policyUrl = stringResource(R.string.privacy_policy_url)
-    // الرابط فاضي = مفيش سياسة منشورة لسه، فمنعرضش الصف (مفيش حاجة وهمية يدوس عليها المستخدم)
     val hasPolicy = policyUrl.isNotBlank()
 
-    // النافذة بتفضل مفتوحة حتى لو الشاشة اتلفت
     var showDeleteDialog by rememberSaveable { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(AppColors.Background)
+            .background(appColors.background)
             .statusBarsPadding()
     ) {
-        DetailHeader(title = stringResource(R.string.settings_privacy_security), onBack = onBack)
+        DetailHeader(
+            title = stringResource(R.string.settings_privacy_security),
+            onBack = onBack
+        )
 
         Column(
             modifier = Modifier
@@ -82,8 +84,8 @@ fun PrivacyScreen(
         ) {
             SummaryCard(
                 icon = Icons.Outlined.PrivacyTip,
-                accent = AppColors.Teal,
-                background = AppColors.ProtectedCard,
+                accent = appColors.primary,
+                background = appColors.protectedCard,
                 title = stringResource(R.string.privacy_hero_on),
                 subtitle = stringResource(R.string.privacy_hero_on_sub)
             )
@@ -116,8 +118,9 @@ fun PrivacyScreen(
                             title = stringResource(R.string.privacy_policy),
                             description = stringResource(R.string.privacy_policy_desc),
                             external = true,
-                            // لو مفيش متصفح أو الرابط مش صالح نتجاهل بدل ما التطبيق يقفل
-                            onClick = { runCatching { uriHandler.openUri(policyUrl) } }
+                            onClick = {
+                                runCatching { uriHandler.openUri(policyUrl) }
+                            }
                         )
                     )
                 )
@@ -131,7 +134,7 @@ fun PrivacyScreen(
 
             Text(
                 text = stringResource(R.string.privacy_delete_hint),
-                color = AppColors.TextSecondary,
+                color = appColors.textSecondary,
                 fontSize = TextSizes.Caption,
                 textAlign = TextAlign.Center,
                 modifier = Modifier

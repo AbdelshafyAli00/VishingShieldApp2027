@@ -26,8 +26,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import com.vishingshield.ai.R
-import com.vishingshield.ai.ui.theme.AppColors
 import com.vishingshield.ai.ui.theme.Dimens
+import com.vishingshield.ai.ui.theme.LocalAppColors
 import com.vishingshield.ai.ui.theme.TextSizes
 
 // كارت تحليل التسجيلات في Home: صف يبدأ تحليل جديد، وصف يفتح السجل
@@ -37,11 +37,13 @@ fun RecordingAnalysisCard(
     onAnalyzeClick: () -> Unit,
     onHistoryClick: () -> Unit
 ) {
+    val appColors = LocalAppColors.current
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(Dimens.CardRadius))
-            .background(AppColors.Card)
+            .background(appColors.surface)
             .padding(vertical = Dimens.ListSpacing)
     ) {
         RecordingRow(
@@ -68,21 +70,26 @@ private fun RecordingRow(
     onClick: () -> Unit,
     count: Int = 0
 ) {
+    val appColors = LocalAppColors.current
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = Dimens.CardPaddingHorizontal, vertical = Dimens.CardPaddingVertical),
+            .padding(
+                horizontal = Dimens.CardPaddingHorizontal,
+                vertical = Dimens.CardPaddingVertical
+            ),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
             modifier = Modifier
                 .size(Dimens.LeadingIconSize)
                 .clip(RoundedCornerShape(Dimens.TileRadius))
-                .background(AppColors.Overlay.copy(alpha = 0.12f)),
+                .background(appColors.overlay.copy(alpha = 0.12f)),
             contentAlignment = Alignment.Center
         ) {
-            Icon(icon, contentDescription = null, tint = AppColors.Teal)
+            Icon(icon, contentDescription = null, tint = appColors.primary)
         }
 
         Spacer(Modifier.width(Dimens.CardInnerGap))
@@ -90,13 +97,13 @@ private fun RecordingRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 title,
-                color = AppColors.TextPrimary,
+                color = appColors.textPrimary,
                 fontSize = TextSizes.SectionTitle,
                 fontWeight = FontWeight.SemiBold
             )
             Text(
                 subtitle,
-                color = AppColors.TextSecondary,
+                color = appColors.textSecondary,
                 fontSize = TextSizes.Body,
                 fontWeight = FontWeight.SemiBold
             )
@@ -105,14 +112,18 @@ private fun RecordingRow(
         // العدد بيظهر بس لما يبقى في تحليلات محفوظة
         if (count > 0) {
             Spacer(Modifier.width(Dimens.ListSpacing))
-            Text(count.toString(), color = AppColors.TextSecondary, fontSize = TextSizes.Body)
+            Text(
+                count.toString(),
+                color = appColors.textSecondary,
+                fontSize = TextSizes.Body
+            )
         }
 
         Spacer(Modifier.width(Dimens.ListSpacing))
         Icon(
             Icons.AutoMirrored.Filled.KeyboardArrowRight,
             contentDescription = null,
-            tint = AppColors.TextSecondary
+            tint = appColors.textSecondary
         )
     }
 }

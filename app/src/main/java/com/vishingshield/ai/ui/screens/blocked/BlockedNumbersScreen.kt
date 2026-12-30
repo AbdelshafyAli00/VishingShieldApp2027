@@ -28,8 +28,8 @@ import com.vishingshield.ai.ui.components.DetailHeader
 import com.vishingshield.ai.ui.components.InfoNote
 import com.vishingshield.ai.ui.components.displayName
 import com.vishingshield.ai.ui.components.style
-import com.vishingshield.ai.ui.theme.AppColors
 import com.vishingshield.ai.ui.theme.Dimens
+import com.vishingshield.ai.ui.theme.LocalAppColors
 import com.vishingshield.ai.ui.theme.TextSizes
 
 @Composable
@@ -42,13 +42,15 @@ fun BlockedNumbersScreen(
     onBlock: (String) -> Unit,
     onUnblock: (String) -> Unit
 ) {
+    val appColors = LocalAppColors.current
+
     var input by rememberSaveable { mutableStateOf("") }
     val normalized = normalizePhone(input)
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(AppColors.Background)
+            .background(appColors.background)
             .statusBarsPadding()
     ) {
         DetailHeader(title = stringResource(R.string.blocked_title), onBack = onBack)
@@ -57,15 +59,27 @@ fun BlockedNumbersScreen(
             modifier = Modifier.padding(horizontal = Dimens.ScreenHorizontal),
             verticalArrangement = Arrangement.spacedBy(Dimens.ListSpacing)
         ) {
-            item { InfoNote(text = stringResource(R.string.blocked_note)) }
+            item {
+                InfoNote(text = stringResource(R.string.blocked_note))
+            }
+
             if (!blockingEnabled) {
                 item {
-                    Text(stringResource(R.string.blocked_off_warning), color = AppColors.Warning, fontSize = TextSizes.Body)
-                    Button(onClick = onEnableBlocking, modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        stringResource(R.string.blocked_off_warning),
+                        color = appColors.warning,
+                        fontSize = TextSizes.Body
+                    )
+
+                    Button(
+                        onClick = onEnableBlocking,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
                         Text(stringResource(R.string.blocked_enable))
                     }
                 }
             }
+
             item {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     OutlinedTextField(
@@ -76,40 +90,71 @@ fun BlockedNumbersScreen(
                         singleLine = true,
                         modifier = Modifier.weight(1f)
                     )
+
                     TextButton(
                         enabled = normalized.length in 3..15,
                         onClick = {
                             // لو الرقم موجود في المكالمات بنستخدم نفس شكله عشان ما يتكررش
-                            val known = calls.firstOrNull { normalizePhone(it.number) == normalized }?.number
-                            onBlock(known ?: if (normalized.length >= 10) "+$normalized" else normalized)
+                            val known = calls.firstOrNull {
+                                normalizePhone(it.number) == normalized
+                            }?.number
+
+                            onBlock(
+                                known ?: if (normalized.length >= 10) "+$normalized" else normalized
+                            )
                             input = ""
                         }
                     ) {
-                        Text(stringResource(R.string.blocked_add), color = AppColors.Teal)
+                        Text(
+                            stringResource(R.string.blocked_add),
+                            color = appColors.primary
+                        )
                     }
                 }
             }
+
             if (blockedNumbers.isEmpty()) {
-                item { Text(stringResource(R.string.blocked_empty), color = AppColors.TextSecondary) }
+                item {
+                    Text(
+                        stringResource(R.string.blocked_empty),
+                        color = appColors.textSecondary
+                    )
+                }
             }
+
             items(blockedNumbers.sorted(), key = { it }) { number ->
                 val call = calls.firstOrNull { it.number == number }
+
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(Dimens.CardRadius))
-                        .background(AppColors.Card)
+                        .background(appColors.surface)
                         .padding(Dimens.CardPaddingHorizontal),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(number, color = AppColors.TextPrimary, fontSize = TextSizes.Title, fontWeight = FontWeight.SemiBold)
+                        Text(
+                            number,
+                            color = appColors.textPrimary,
+                            fontSize = TextSizes.Title,
+                            fontWeight = FontWeight.SemiBold
+                        )
+
                         if (call != null) {
-                            Text(call.reputation.displayName(), color = call.reputation.style().color, fontSize = TextSizes.Body)
+                            Text(
+                                call.reputation.displayName(),
+                                color = call.reputation.style().color,
+                                fontSize = TextSizes.Body
+                            )
                         }
                     }
+
                     TextButton(onClick = { onUnblock(number) }) {
-                        Text(stringResource(R.string.blocked_unblock), color = AppColors.Teal)
+                        Text(
+                            stringResource(R.string.blocked_unblock),
+                            color = appColors.primary
+                        )
                     }
                 }
             }

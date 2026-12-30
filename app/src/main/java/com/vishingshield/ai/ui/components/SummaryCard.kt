@@ -22,8 +22,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.vishingshield.ai.ui.theme.AppColors
 import com.vishingshield.ai.ui.theme.Dimens
+import com.vishingshield.ai.ui.theme.LocalAppColors
 import com.vishingshield.ai.ui.theme.TextSizes
 
 /*
@@ -32,16 +32,17 @@ import com.vishingshield.ai.ui.theme.TextSizes
  دايرة بأيقونة على الشمال + عنوان بلون الحالة + جملة تحته، وحدود بنفس لون الحالة.
  مكتوب مرة واحدة هنا عشان الصفحتين (وأي صفحة شبههم) تطلع بنفس الشكل بالظبط.
  ============================================================
- */
+*/
 @Composable
 fun SummaryCard(
     icon: ImageVector,
-    accent: Color,            // لون العنوان والأيقونة والحدود
-    background: Color,        // خلفية الكارت
+    accent: Color,
+    background: Color,
     title: String,
     subtitle: String,
     modifier: Modifier = Modifier
 ) {
+    val appColors = LocalAppColors.current
     val shape = RoundedCornerShape(Dimens.CardRadius)
 
     Row(
@@ -63,7 +64,7 @@ fun SummaryCard(
         ) {
             Icon(
                 imageVector = icon,
-                contentDescription = null,   // زخرفية: العنوان جنبها هو المعنى
+                contentDescription = null,
                 tint = accent,
                 modifier = Modifier.size(30.dp)
             )
@@ -80,7 +81,7 @@ fun SummaryCard(
             )
             Text(
                 text = subtitle,
-                color = AppColors.TextSecondary,
+                color = appColors.textSecondary,
                 fontSize = TextSizes.Body
             )
         }

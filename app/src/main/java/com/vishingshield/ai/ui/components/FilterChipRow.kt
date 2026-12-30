@@ -19,9 +19,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.vishingshield.ai.ui.theme.AppColors
 import com.vishingshield.ai.ui.theme.Dimens
 import com.vishingshield.ai.ui.theme.TextSizes
+import com.vishingshield.ai.ui.theme.LocalAppColors
 
 /*
  ============================================================
@@ -29,7 +29,8 @@ import com.vishingshield.ai.ui.theme.TextSizes
  كل فلتر واخد نفس العرض، وارتفاعه ثابت، فالشكل واحد في كل الصفحات.
  items = الفلاتر، label = الكلمة اللي تظهر لكل فلتر.
  ============================================================
- */
+*/
+
 @Composable
 fun <T> FilterChipRow(
     items: List<T>,
@@ -37,8 +38,10 @@ fun <T> FilterChipRow(
     label: @Composable (T) -> String,
     onSelect: (T) -> Unit,
     modifier: Modifier = Modifier,
-    scrollable: Boolean = false   // true لما الفلاتر كتير ومش هتكفي في عرض الشاشة
+    scrollable: Boolean = false
 ) {
+    val appColors = LocalAppColors.current
+
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -58,14 +61,17 @@ fun <T> FilterChipRow(
                     .then(if (scrollable) Modifier else Modifier.weight(1f))
                     .height(Dimens.ChipHeight)
                     .clip(RoundedCornerShape(50))
-                    .background(if (isSelected) AppColors.Overlay else AppColors.Card)
+                    .background(
+                        if (isSelected) appColors.primary.copy(alpha = 0.15f)
+                        else appColors.surface
+                    )
                     .clickable { onSelect(item) }
                     .padding(horizontal = if (scrollable) 16.dp else 4.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = label(item),
-                    color = if (isSelected) AppColors.Background else AppColors.TextPrimary,
+                    color = if (isSelected) appColors.primary else appColors.textPrimary,
                     fontSize = TextSizes.Chip,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1

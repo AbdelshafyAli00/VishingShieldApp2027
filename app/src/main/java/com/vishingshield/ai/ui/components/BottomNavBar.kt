@@ -45,6 +45,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.vishingshield.ai.ui.theme.AppColors
+import com.vishingshield.ai.ui.theme.LocalAppColors
 
 /*
  ============================================================
@@ -56,7 +57,7 @@ import com.vishingshield.ai.ui.theme.AppColors
  selectedIndex: رقم التاب المختار (0 = Home, 1 = Calls, 2 = Messages, 3 = Settings)
  onTabSelected: بتتنادى لما تدوسي على تاب (هنربطها بالـ Navigation بعدين)
  ============================================================
- */
+*/
 
 // بيانات كل تاب: الاسم + أيقونة وهو مختار (مليانة) + أيقونة وهو مش مختار (Outline)
 private data class NavItem(
@@ -70,6 +71,8 @@ fun BottomNavBar(
     selectedIndex: Int,
     onTabSelected: (Int) -> Unit = {}
 ) {
+    val appColors = LocalAppColors.current
+
     val items = listOf(
         NavItem(stringResource(R.string.nav_home), Icons.Filled.Home, Icons.Outlined.Home),
         NavItem(stringResource(R.string.nav_calls), Icons.Filled.Call, Icons.Outlined.Call),
@@ -80,10 +83,10 @@ fun BottomNavBar(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .navigationBarsPadding()   // عشان الشريط ما يتغطاش بأزرار النظام
+            .navigationBarsPadding()
             .padding(horizontal = 16.dp, vertical = 12.dp)
             .clip(RoundedCornerShape(28.dp))
-            .background(AppColors.Card)
+            .background(appColors.surface)
             .padding(horizontal = 12.dp, vertical = 10.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
@@ -92,6 +95,7 @@ fun BottomNavBar(
             NavBarItem(
                 item = item,
                 selected = index == selectedIndex,
+                appColors = appColors,
                 onClick = { onTabSelected(index) }
             )
         }
@@ -103,15 +107,16 @@ fun BottomNavBar(
 private fun NavBarItem(
     item: NavItem,
     selected: Boolean,
+    appColors: AppColors,
     onClick: () -> Unit
 ) {
     // الألوان بتتغير بحركة ناعمة بدل ما تقفز
     val pillColor by animateColorAsState(
-        targetValue = if (selected) AppColors.Teal else Color.Transparent,
+        targetValue = if (selected) appColors.primary else Color.Transparent,
         label = "pillColor"
     )
     val contentColor by animateColorAsState(
-        targetValue = if (selected) AppColors.Background else AppColors.TextSecondary,
+        targetValue = if (selected) appColors.background else appColors.textSecondary,
         label = "contentColor"
     )
 
@@ -122,11 +127,11 @@ private fun NavBarItem(
             .selectable(
                 selected = selected,
                 interactionSource = remember { MutableInteractionSource() },
-                indication = null,           // من غير مربع وقت الضغط
+                indication = null,
                 role = Role.Tab,
                 onClick = onClick
             )
-            .padding(horizontal = 14.dp, vertical = 12.dp),   // ارتفاع 48dp مناسب للمس
+            .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
@@ -154,13 +159,13 @@ private fun NavBarItem(
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFF16213E, widthDp = 412)
+@Preview(showBackground = true, backgroundColor = 0xFF18253F, widthDp = 412)
 @Composable
 private fun BottomNavBarHomePreview() {
     BottomNavBar(selectedIndex = 0)
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFF16213E, widthDp = 412)
+@Preview(showBackground = true, backgroundColor = 0xFF18253F, widthDp = 412)
 @Composable
 private fun BottomNavBarMessagesPreview() {
     BottomNavBar(selectedIndex = 2)

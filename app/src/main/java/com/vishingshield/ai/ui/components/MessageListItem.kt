@@ -1,5 +1,6 @@
 package com.vishingshield.ai.ui.components
 
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -24,7 +25,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
@@ -35,8 +35,8 @@ import com.vishingshield.ai.model.MessageRecord
 import com.vishingshield.ai.model.MessageType
 import com.vishingshield.ai.model.millisAgo
 import com.vishingshield.ai.model.timeLabel
-import com.vishingshield.ai.ui.theme.AppColors
 import com.vishingshield.ai.ui.theme.Dimens
+import com.vishingshield.ai.ui.theme.LocalAppColors
 import com.vishingshield.ai.ui.theme.TextSizes
 
 /*
@@ -45,47 +45,55 @@ import com.vishingshield.ai.ui.theme.TextSizes
  شكل كل نوع رسالة متعرّف هنا مرة واحدة: لون النقطة، والمربع الملون اللي على اليمين، والأيقونة.
  الرسالة المقروءة بتبان أهدى شوية (النص أخف) عن الجديدة.
  ============================================================
- */
+*/
 
 private data class MessageStyle(
     val icon: ImageVector,
-    val tileColor: Color,   // لون المربع اللي فيه الأيقونة
+    val tileColor: Color,
     val iconTint: Color,
-    val dotColor: Color     // النقطة الصغيرة قبل النص
+    val dotColor: Color
 )
 
 @Composable
-private fun MessageType.style(): MessageStyle = when (this) {
-    MessageType.Analysis -> MessageStyle(
-        icon = Icons.Filled.GraphicEq,
-        tileColor = AppColors.Blue,
-        iconTint = Color.White,
-        dotColor = AppColors.Blue
-    )
-    MessageType.SuspiciousNumber -> MessageStyle(
-        icon = Icons.Filled.GppMaybe,
-        tileColor = AppColors.Danger,
-        iconTint = Color.White,
-        dotColor = AppColors.DangerText
-    )
-    MessageType.NumberUpdate -> MessageStyle(
-        icon = Icons.Filled.Info,
-        tileColor = AppColors.Inset,
-        iconTint = AppColors.Teal,
-        dotColor = AppColors.TextSecondary
-    )
-    MessageType.Protection -> MessageStyle(
-        icon = Icons.Filled.GppGood,
-        tileColor = AppColors.Teal,
-        iconTint = AppColors.Background,
-        dotColor = AppColors.Teal
-    )
-    MessageType.Privacy -> MessageStyle(
-        icon = Icons.Filled.Lock,
-        tileColor = AppColors.TextSecondary,
-        iconTint = AppColors.Background,
-        dotColor = AppColors.TextSecondary
-    )
+private fun MessageType.style(): MessageStyle {
+    val appColors = LocalAppColors.current
+
+    return when (this) {
+        MessageType.Analysis -> MessageStyle(
+            icon = Icons.Filled.GraphicEq,
+            tileColor = appColors.primary,
+            iconTint = appColors.background,
+            dotColor = appColors.primary
+        )
+
+        MessageType.SuspiciousNumber -> MessageStyle(
+            icon = Icons.Filled.GppMaybe,
+            tileColor = appColors.warning,
+            iconTint = appColors.background,
+            dotColor = appColors.warning
+        )
+
+        MessageType.NumberUpdate -> MessageStyle(
+            icon = Icons.Filled.Info,
+            tileColor = appColors.inputBackground,
+            iconTint = appColors.primary,
+            dotColor = appColors.textSecondary
+        )
+
+        MessageType.Protection -> MessageStyle(
+            icon = Icons.Filled.GppGood,
+            tileColor = appColors.primary,
+            iconTint = appColors.background,
+            dotColor = appColors.primary
+        )
+
+        MessageType.Privacy -> MessageStyle(
+            icon = Icons.Filled.Lock,
+            tileColor = appColors.textSecondary,
+            iconTint = appColors.background,
+            dotColor = appColors.textSecondary
+        )
+    }
 }
 
 @Composable
@@ -94,17 +102,26 @@ fun MessageListItem(
     modifier: Modifier = Modifier,
     onClick: () -> Unit = {}
 ) {
+    val appColors = LocalAppColors.current
     val style = message.type.style()
+
     // المقروءة: العنوان أخف شوية عشان الجديدة تلفت النظر أكتر
-    val titleColor = if (message.isRead) AppColors.TextPrimary.copy(alpha = 0.75f) else AppColors.TextPrimary
+    val titleColor = if (message.isRead) {
+        appColors.textPrimary.copy(alpha = 0.75f)
+    } else {
+        appColors.textPrimary
+    }
 
     Row(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(Dimens.CardRadius))
-            .background(AppColors.Card)
+            .background(appColors.surface)
             .clickable { onClick() }
-            .padding(horizontal = Dimens.CardPaddingHorizontal, vertical = Dimens.CardPaddingVertical),
+            .padding(
+                horizontal = Dimens.CardPaddingHorizontal,
+                vertical = Dimens.CardPaddingVertical
+            ),
         verticalAlignment = Alignment.CenterVertically
     ) {
         // weight(1f) عشان النص الطويل ما يزقش المربع الملون
@@ -129,10 +146,12 @@ fun MessageListItem(
                         .clip(CircleShape)
                         .background(style.dotColor)
                 )
+
                 Spacer(Modifier.width(6.dp))
+
                 Text(
                     text = message.body,
-                    color = AppColors.TextSecondary,
+                    color = appColors.textSecondary,
                     fontSize = TextSizes.Body,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
@@ -142,7 +161,7 @@ fun MessageListItem(
             // الوقت: بيبدأ من نفس مكان نص الرسالة (بعد النقطة)
             Text(
                 text = message.timeLabel(),
-                color = AppColors.TextSecondary,
+                color = appColors.textSecondary,
                 fontSize = TextSizes.Caption,
                 modifier = Modifier.padding(start = 14.dp, top = 4.dp)
             )
@@ -168,7 +187,7 @@ fun MessageListItem(
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFF16213E, widthDp = 412)
+@Preview(showBackground = true, backgroundColor = 0xFF18253F, widthDp = 412)
 @Composable
 private fun MessageListItemPreview() {
     Column(
@@ -176,13 +195,34 @@ private fun MessageListItemPreview() {
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         MessageListItem(
-            MessageRecord("p1", "Suspicious Number Identified", "A number is marked suspicious.", millisAgo(minutes = 2), MessageType.SuspiciousNumber)
+            MessageRecord(
+                "p1",
+                "Suspicious Number Identified",
+                "A number is marked suspicious.",
+                millisAgo(minutes = 2),
+                MessageType.SuspiciousNumber
+            )
         )
+
         MessageListItem(
-            MessageRecord("p2", "Protection Is Active", "Your protection settings are enabled.", millisAgo(hours = 1), MessageType.Protection)
+            MessageRecord(
+                "p2",
+                "Protection Is Active",
+                "Your protection settings are enabled.",
+                millisAgo(hours = 1),
+                MessageType.Protection
+            )
         )
+
         MessageListItem(
-            MessageRecord("p3", "Privacy Reminder", "Review how Vishing Shield handles your data.", millisAgo(days = 1), MessageType.Privacy, isRead = true)
+            MessageRecord(
+                "p3",
+                "Privacy Reminder",
+                "Review how Vishing Shield handles your data.",
+                millisAgo(days = 1),
+                MessageType.Privacy,
+                isRead = true
+            )
         )
     }
 }

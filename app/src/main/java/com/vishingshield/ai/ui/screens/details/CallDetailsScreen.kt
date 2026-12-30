@@ -11,7 +11,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -25,8 +24,8 @@ import com.vishingshield.ai.ui.components.DetailHeader
 import com.vishingshield.ai.ui.components.callDateText
 import com.vishingshield.ai.ui.components.displayName
 import com.vishingshield.ai.ui.components.style
-import com.vishingshield.ai.ui.theme.AppColors
 import com.vishingshield.ai.ui.theme.Dimens
+import com.vishingshield.ai.ui.theme.LocalAppColors
 import com.vishingshield.ai.ui.theme.TextSizes
 
 // تفاصيل الرقم: سمعته وبلاغاته وبيانات المكالمة. مفيش هنا أي نتيجة تحليل صوتي
@@ -38,13 +37,14 @@ fun CallDetailsScreen(
     isReported: Boolean = false,
     onReport: () -> Unit = {}
 ) {
+    val appColors = LocalAppColors.current
     var confirmReport by rememberSaveable { mutableStateOf(false) }
     val style = call.reputation.style()
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(AppColors.Background)
+            .background(appColors.background)
             .statusBarsPadding()
     ) {
         DetailHeader(title = stringResource(R.string.details_title), onBack = onBack)
@@ -62,9 +62,24 @@ fun CallDetailsScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Icon(style.icon, contentDescription = null, tint = style.color, modifier = Modifier.size(48.dp))
-                    Text(call.number, color = AppColors.TextPrimary, fontSize = TextSizes.CardTitle, fontWeight = FontWeight.Bold)
-                    Text(call.reputation.displayName(), color = style.color, fontSize = TextSizes.Body, fontWeight = FontWeight.SemiBold)
+                    Icon(
+                        style.icon,
+                        contentDescription = null,
+                        tint = style.color,
+                        modifier = Modifier.size(48.dp)
+                    )
+                    Text(
+                        call.number,
+                        color = appColors.textPrimary,
+                        fontSize = TextSizes.CardTitle,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        call.reputation.displayName(),
+                        color = style.color,
+                        fontSize = TextSizes.Body,
+                        fontWeight = FontWeight.SemiBold
+                    )
                     // سطر بيشرح التصنيف، خصوصاً Unknown: مش في الداتا بيز، ومش معناه آمن
                     Text(
                         stringResource(
@@ -74,7 +89,7 @@ fun CallDetailsScreen(
                                 Reputation.Unknown -> R.string.reputation_unknown_desc
                             }
                         ),
-                        color = AppColors.TextSecondary,
+                        color = appColors.textSecondary,
                         fontSize = TextSizes.Body,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.padding(top = 8.dp)
@@ -88,35 +103,58 @@ fun CallDetailsScreen(
                 DetailRow(R.string.details_call_time, callDateText(call.timestamp))
                 DetailRow(
                     R.string.details_block_status,
-                    stringResource(if (call.isBlocked) R.string.status_blocked else R.string.details_not_blocked)
+                    stringResource(
+                        if (call.isBlocked) R.string.status_blocked
+                        else R.string.details_not_blocked
+                    )
                 )
             }
 
             if (call.isBlocked) {
-                Text(stringResource(R.string.details_added_blocked), color = AppColors.Warning, fontSize = TextSizes.Body)
+                Text(
+                    stringResource(R.string.details_added_blocked),
+                    color = appColors.warning,
+                    fontSize = TextSizes.Body
+                )
             }
 
             // الرقم الخطر: الحظر هو الإجراء الأساسي. غير كده الزرارين هاديين
             val risky = call.reputation == Reputation.Suspicious
             val buttonModifier = Modifier.fillMaxWidth().height(48.dp)
-            val blockText = stringResource(if (call.isBlocked) R.string.details_unblock else R.string.details_block)
+            val blockText = stringResource(
+                if (call.isBlocked) R.string.details_unblock
+                else R.string.details_block
+            )
 
             if (risky && !call.isBlocked) {
                 Button(
                     onClick = onBlockToggle,
                     modifier = buttonModifier,
-                    colors = ButtonDefaults.buttonColors(containerColor = AppColors.Danger, contentColor = Color.White)
-                ) { Text(blockText) }
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = appColors.dangerText,
+                        contentColor = appColors.background
+                    )
+                ) {
+                    Text(blockText)
+                }
             } else {
                 OutlinedButton(onClick = onBlockToggle, modifier = buttonModifier) {
-                    Text(blockText, color = AppColors.TextPrimary)
+                    Text(blockText, color = appColors.textPrimary)
                 }
             }
 
-            OutlinedButton(onClick = { confirmReport = true }, enabled = !isReported, modifier = buttonModifier) {
+            OutlinedButton(
+                onClick = { confirmReport = true },
+                enabled = !isReported,
+                modifier = buttonModifier
+            ) {
                 Text(
-                    stringResource(if (isReported) R.string.report_done else R.string.report_number),
-                    color = if (isReported) AppColors.TextSecondary else AppColors.Teal
+                    stringResource(
+                        if (isReported) R.string.report_done
+                        else R.string.report_number
+                    ),
+                    color = if (isReported) appColors.textSecondary
+                    else appColors.primary
                 )
             }
         }
@@ -143,11 +181,13 @@ fun CallDetailsScreen(
 
 @Composable
 private fun DetailsCard(content: @Composable ColumnScope.() -> Unit) {
+    val appColors = LocalAppColors.current
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(Dimens.CardRadius))
-            .background(AppColors.Card)
+            .background(appColors.surface)
             .padding(Dimens.CardPaddingHorizontal),
         verticalArrangement = Arrangement.spacedBy(12.dp),
         content = content
@@ -156,9 +196,23 @@ private fun DetailsCard(content: @Composable ColumnScope.() -> Unit) {
 
 @Composable
 private fun DetailRow(labelRes: Int, value: String) {
-    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(stringResource(labelRes), color = AppColors.TextSecondary, fontSize = TextSizes.Body)
-        Text(value, color = AppColors.TextPrimary, fontSize = TextSizes.Body, fontWeight = FontWeight.SemiBold)
+    val appColors = LocalAppColors.current
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(
+            stringResource(labelRes),
+            color = appColors.textSecondary,
+            fontSize = TextSizes.Body
+        )
+        Text(
+            value,
+            color = appColors.textPrimary,
+            fontSize = TextSizes.Body,
+            fontWeight = FontWeight.SemiBold
+        )
     }
 }
 

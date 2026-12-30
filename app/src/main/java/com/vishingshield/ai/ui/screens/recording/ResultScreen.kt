@@ -68,7 +68,7 @@ import com.vishingshield.ai.data.Finding
 import com.vishingshield.ai.data.FindingType
 import com.vishingshield.ai.ui.components.DetailHeader
 import com.vishingshield.ai.ui.components.GroupTitle
-import com.vishingshield.ai.ui.theme.AppColors
+import com.vishingshield.ai.ui.theme.LocalAppColors
 import com.vishingshield.ai.ui.theme.Dimens
 import com.vishingshield.ai.ui.theme.TextSizes
 import kotlinx.coroutines.Dispatchers
@@ -81,12 +81,15 @@ private enum class RiskLevel(val titleRes: Int, val summaryRes: Int) {
     High(R.string.result_high, R.string.result_high_summary)
 }
 
-private val RiskLevel.color: Color
-    @Composable get() = when (this) {
-        RiskLevel.Low -> AppColors.Teal
-        RiskLevel.Medium -> AppColors.Warning
-        RiskLevel.High -> AppColors.DangerText
+@Composable
+private fun riskLevelColor(level: RiskLevel): Color {
+    val appColors = LocalAppColors.current
+    return when (level) {
+        RiskLevel.Low -> appColors.primary
+        RiskLevel.Medium -> appColors.warning
+        RiskLevel.High -> appColors.dangerText
     }
+}
 
 private fun riskLevelFor(score: Int): RiskLevel = when {
     score >= 70 -> RiskLevel.High
@@ -111,6 +114,8 @@ fun ResultScreen(
     onAnalyzeAnother: () -> Unit
 ) {
     val context = LocalContext.current
+    val appColors = LocalAppColors.current
+
     val loadedFile by produceState(initialValue = RecordingFile(), uri) {
         value = withContext(Dispatchers.IO) { readRecordingFile(context, Uri.parse(uri)) }
     }
@@ -154,7 +159,7 @@ fun ResultScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(AppColors.Background)
+            .background(appColors.background)
             .statusBarsPadding()
             .navigationBarsPadding()
     ) {
@@ -193,6 +198,7 @@ fun ResultScreen(
                     }
                 }
             }
+
             if (level != RiskLevel.Low) {
                 SectionLabel(R.string.result_do_now)
                 ResultCard {
@@ -208,7 +214,7 @@ fun ResultScreen(
                 }
                 Text(
                     stringResource(R.string.result_low_note),
-                    color = AppColors.TextSecondary,
+                    color = appColors.textSecondary,
                     fontSize = TextSizes.Caption,
                     textAlign = TextAlign.Center,
                     modifier = Modifier
@@ -216,7 +222,6 @@ fun ResultScreen(
                         .padding(horizontal = 16.dp, vertical = 14.dp)
                 )
             }
-
         }
 
         Column(
@@ -227,8 +232,8 @@ fun ResultScreen(
                 onClick = onDone,
                 shape = RoundedCornerShape(Dimens.CardRadius),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = AppColors.Teal,
-                    contentColor = AppColors.Background
+                    containerColor = appColors.primary,
+                    contentColor = appColors.background
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -243,7 +248,7 @@ fun ResultScreen(
             TextButton(onClick = onAnalyzeAnother) {
                 Text(
                     stringResource(R.string.result_analyze_another),
-                    color = AppColors.Teal,
+                    color = appColors.primary,
                     fontSize = TextSizes.Body,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -254,11 +259,13 @@ fun ResultScreen(
 
 @Composable
 private fun ResultCard(content: @Composable ColumnScope.() -> Unit) {
+    val appColors = LocalAppColors.current
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(Dimens.CardRadius))
-            .background(AppColors.Card)
+            .background(appColors.surface)
             .padding(horizontal = 14.dp, vertical = 8.dp),
         content = content
     )
@@ -271,17 +278,19 @@ private fun SectionLabel(textRes: Int) {
 
 @Composable
 private fun SummaryCard(score: Int, level: RiskLevel, file: RecordingFile, findings: List<Finding>) {
+    val appColors = LocalAppColors.current
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(Dimens.CardRadius))
-            .background(AppColors.Card)
+            .background(appColors.surface)
             .padding(16.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(104.dp), contentAlignment = Alignment.Center) {
-                val trackColor = AppColors.Inset
-                val scoreColor = level.color
+                val trackColor = appColors.inset
+                val scoreColor = riskLevelColor(level)
                 Canvas(Modifier.fillMaxSize()) {
                     val width = 9.dp.toPx()
                     val topLeft = Offset(width / 2, width / 2)
@@ -300,13 +309,13 @@ private fun SummaryCard(score: Int, level: RiskLevel, file: RecordingFile, findi
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
                         score.toString(),
-                        color = AppColors.TextPrimary,
+                        color = appColors.textPrimary,
                         fontSize = 32.sp,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
                         stringResource(R.string.result_out_of),
-                        color = AppColors.TextSecondary,
+                        color = appColors.textSecondary,
                         fontSize = TextSizes.Caption
                     )
                 }
@@ -315,27 +324,27 @@ private fun SummaryCard(score: Int, level: RiskLevel, file: RecordingFile, findi
             Column(Modifier.weight(1f)) {
                 Text(
                     stringResource(level.titleRes),
-                    color = level.color,
+                    color = riskLevelColor(level),
                     fontSize = 21.sp,
                     fontWeight = FontWeight.Bold
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
                     stringResource(level.summaryRes),
-                    color = AppColors.TextSecondary,
+                    color = appColors.textSecondary,
                     fontSize = TextSizes.Body
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(
                     file.name,
-                    color = AppColors.TextSecondary,
+                    color = appColors.textSecondary,
                     fontSize = TextSizes.Caption,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
                     formatDuration(file.durationMs),
-                    color = AppColors.TextSecondary,
+                    color = appColors.textSecondary,
                     fontSize = TextSizes.Caption
                 )
             }
@@ -343,8 +352,8 @@ private fun SummaryCard(score: Int, level: RiskLevel, file: RecordingFile, findi
 
         Spacer(Modifier.height(14.dp))
 
-        val suspiciousColor = level.color
-        val normalColor = AppColors.TextSecondary.copy(alpha = 0.27f)
+        val suspiciousColor = riskLevelColor(level)
+        val normalColor = appColors.textSecondary.copy(alpha = 0.27f)
         Waveform(
             modifier = Modifier
                 .fillMaxWidth()
@@ -365,22 +374,24 @@ private fun FindingRow(
     enabled: Boolean,
     onPlayClick: () -> Unit
 ) {
+    val appColors = LocalAppColors.current
+
     Row(Modifier.padding(vertical = 10.dp)) {
         Box(
             modifier = Modifier
                 .size(42.dp)
                 .clip(RoundedCornerShape(Dimens.TileRadius))
-                .background(AppColors.DangerCard),
+                .background(appColors.dangerCard),
             contentAlignment = Alignment.Center
         ) {
-            Icon(finding.type.icon, contentDescription = null, tint = AppColors.DangerText)
+            Icon(finding.type.icon, contentDescription = null, tint = appColors.dangerText)
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     stringResource(finding.type.titleRes),
-                    color = AppColors.TextPrimary,
+                    color = appColors.textPrimary,
                     fontSize = TextSizes.Empty,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.weight(1f)
@@ -388,7 +399,7 @@ private fun FindingRow(
                 Row(
                     modifier = Modifier
                         .clip(CircleShape)
-                        .background(AppColors.DangerCard)
+                        .background(appColors.dangerCard)
                         .clickable(enabled = enabled, role = Role.Button, onClick = onPlayClick)
                         .padding(horizontal = 10.dp, vertical = 9.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -398,13 +409,13 @@ private fun FindingRow(
                         contentDescription = stringResource(
                             if (playing) R.string.recording_pause else R.string.recording_play
                         ),
-                        tint = AppColors.DangerText,
+                        tint = appColors.dangerText,
                         modifier = Modifier.size(16.dp)
                     )
                     Spacer(Modifier.width(3.dp))
                     Text(
                         time,
-                        color = AppColors.DangerText,
+                        color = appColors.dangerText,
                         fontSize = TextSizes.Caption,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -413,20 +424,20 @@ private fun FindingRow(
             Spacer(Modifier.height(4.dp))
             Text(
                 finding.quote,
-                color = AppColors.TextPrimary,
+                color = appColors.textPrimary,
                 style = TextStyle(textDirection = TextDirection.Rtl),
                 fontSize = TextSizes.Body,
                 textAlign = TextAlign.Right,
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(10.dp))
-                    .background(AppColors.Inset.copy(alpha = 0.55f))
+                    .background(appColors.inset.copy(alpha = 0.55f))
                     .padding(horizontal = 10.dp, vertical = 7.dp)
             )
             Spacer(Modifier.height(4.dp))
             Text(
                 finding.reason,
-                color = AppColors.TextSecondary,
+                color = appColors.textSecondary,
                 fontSize = TextSizes.Caption
             )
         }
@@ -435,6 +446,8 @@ private fun FindingRow(
 
 @Composable
 private fun Advice(number: Int, textRes: Int) {
+    val appColors = LocalAppColors.current
+
     Row(
         modifier = Modifier.padding(vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -443,12 +456,12 @@ private fun Advice(number: Int, textRes: Int) {
             modifier = Modifier
                 .size(24.dp)
                 .clip(CircleShape)
-                .background(AppColors.Teal.copy(alpha = 0.12f)),
+                .background(appColors.primary.copy(alpha = 0.12f)),
             contentAlignment = Alignment.Center
         ) {
             Text(
                 number.toString(),
-                color = AppColors.Teal,
+                color = appColors.primary,
                 fontSize = TextSizes.Caption,
                 fontWeight = FontWeight.SemiBold
             )
@@ -456,7 +469,7 @@ private fun Advice(number: Int, textRes: Int) {
         Spacer(Modifier.width(11.dp))
         Text(
             stringResource(textRes),
-            color = AppColors.TextPrimary,
+            color = appColors.textPrimary,
             fontSize = TextSizes.Body,
             modifier = Modifier.weight(1f)
         )

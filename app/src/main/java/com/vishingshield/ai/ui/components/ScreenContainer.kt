@@ -13,8 +13,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import com.vishingshield.ai.ui.theme.AppColors
 import com.vishingshield.ai.ui.theme.Dimens
+import com.vishingshield.ai.ui.theme.LocalAppColors
 import com.vishingshield.ai.ui.theme.TextSizes
 
 /*
@@ -23,7 +23,7 @@ import com.vishingshield.ai.ui.theme.TextSizes
  كل صفحة جديدة (Settings مثلاً) تستخدمه فتطلع بنفس الشكل بالظبط من غير ما تنسخي الكود.
  actions = الأزرار اللي على يمين العنوان (بحث، بروفايل، ...).
  ============================================================
- */
+*/
 @Composable
 fun ScreenContainer(
     title: String,
@@ -31,12 +31,14 @@ fun ScreenContainer(
     actions: @Composable RowScope.() -> Unit = {},
     content: @Composable ColumnScope.() -> Unit
 ) {
+    val appColors = LocalAppColors.current
+
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(AppColors.Background)
-            .statusBarsPadding()   // مسافة تحت شريط الساعة والبطارية
-            .imePadding()          // لما الكيبورد يفتح المحتوى يترفع فوقه
+            .background(appColors.background)
+            .statusBarsPadding()
+            .imePadding()
     ) {
         ScreenHeader(
             title = title,
@@ -50,13 +52,15 @@ fun ScreenContainer(
 // رسالة بتظهر في نص الشاشة لو مفيش حاجة تتعرض (بتتغير حسب الفلتر أو البحث)
 @Composable
 fun EmptyState(text: String, modifier: Modifier = Modifier) {
+    val appColors = LocalAppColors.current
+
     Box(
         modifier = modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = text,
-            color = AppColors.TextSecondary,
+            color = appColors.textSecondary,
             fontSize = TextSizes.Empty
         )
     }

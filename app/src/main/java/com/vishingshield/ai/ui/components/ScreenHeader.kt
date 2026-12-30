@@ -26,17 +26,17 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.vishingshield.ai.ui.theme.AppColors
-import com.vishingshield.ai.ui.theme.TextSizes
 import androidx.compose.ui.res.stringResource
 import com.vishingshield.ai.R
+import com.vishingshield.ai.ui.theme.LocalAppColors
+import com.vishingshield.ai.ui.theme.TextSizes
 
 /*
  ============================================================
  الهيدر المشترك: كل الصفحات بتستخدمه، فالعنوان والأزرار
  بيفضلوا بنفس الحجم واللون وإنتي بتنقلي بين التابات.
  ============================================================
- */
+*/
 
 // دايرة فيها أيقونة (بتستخدم للبروفايل والبحث وأي زرار جاي في الهيدر)
 @Composable
@@ -44,21 +44,23 @@ fun HeaderIconButton(
     icon: ImageVector,
     contentDescription: String,
     modifier: Modifier = Modifier,
-    tint: Color = AppColors.TextPrimary,
+    tint: Color? = null,
     onClick: () -> Unit = {}
 ) {
+    val appColors = LocalAppColors.current
+
     Box(
         modifier = modifier
-            .size(48.dp)                       // 48dp = الحد المناسب للمس بالصباع
+            .size(48.dp)
             .clip(CircleShape)
-            .background(AppColors.Card)
+            .background(appColors.surface)
             .clickable(role = Role.Button) { onClick() },
         contentAlignment = Alignment.Center
     ) {
         Icon(
             imageVector = icon,
             contentDescription = contentDescription,
-            tint = tint,
+            tint = tint ?: appColors.textPrimary,
             modifier = Modifier.size(26.dp)
         )
     }
@@ -81,6 +83,8 @@ fun ScreenHeader(
     modifier: Modifier = Modifier,
     actions: @Composable RowScope.() -> Unit = {}
 ) {
+    val appColors = LocalAppColors.current
+
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -90,7 +94,7 @@ fun ScreenHeader(
     ) {
         Text(
             text = title,
-            color = AppColors.TextPrimary,
+            color = appColors.textPrimary,
             fontSize = TextSizes.ScreenTitle,
             fontWeight = FontWeight.Bold
         )

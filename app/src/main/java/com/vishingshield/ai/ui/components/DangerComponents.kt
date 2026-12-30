@@ -24,7 +24,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.vishingshield.ai.R
-import com.vishingshield.ai.ui.theme.AppColors
+import com.vishingshield.ai.ui.theme.LocalAppColors
 import com.vishingshield.ai.ui.theme.Dimens
 import com.vishingshield.ai.ui.theme.TextSizes
 
@@ -44,13 +44,16 @@ fun DangerOutlinedButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val appColors = LocalAppColors.current
+    val dangerColor = appColors.dangerText
+
     val shape = RoundedCornerShape(Dimens.CardRadius)
     Row(
         modifier = modifier
             .fillMaxWidth()
             .height(48.dp)
             .clip(shape)
-            .border(1.dp, AppColors.DangerText.copy(alpha = 0.5f), shape)
+            .border(1.dp, dangerColor.copy(alpha = 0.5f), shape)
             .clickable(role = Role.Button, onClick = onClick),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically
@@ -58,13 +61,13 @@ fun DangerOutlinedButton(
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = AppColors.DangerText,
+            tint = dangerColor,
             modifier = Modifier.size(20.dp)
         )
         Spacer(Modifier.width(8.dp))
         Text(
             text = text,
-            color = AppColors.DangerText,
+            color = dangerColor,
             fontSize = TextSizes.SectionTitle,
             fontWeight = FontWeight.Medium
         )
@@ -80,27 +83,30 @@ fun DangerConfirmDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit
 ) {
+    val appColors = LocalAppColors.current
+    val dangerColor = appColors.dangerText
+
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = AppColors.Card,
+        containerColor = appColors.surface,
         title = {
             Text(
                 text = title,
-                color = AppColors.TextPrimary,
+                color = appColors.textPrimary,
                 fontWeight = FontWeight.SemiBold
             )
         },
         text = {
             Text(
                 text = message,
-                color = AppColors.TextSecondary
+                color = appColors.textSecondary
             )
         },
         confirmButton = {
             TextButton(onClick = onConfirm) {
                 Text(
                     text = confirmText,
-                    color = AppColors.DangerText
+                    color = dangerColor
                 )
             }
         },
@@ -108,7 +114,7 @@ fun DangerConfirmDialog(
             TextButton(onClick = onDismiss) {
                 Text(
                     text = stringResource(R.string.action_cancel),
-                    color = AppColors.Teal
+                    color = appColors.primary
                 )
             }
         }

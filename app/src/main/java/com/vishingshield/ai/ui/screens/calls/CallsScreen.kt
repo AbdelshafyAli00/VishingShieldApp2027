@@ -43,8 +43,8 @@ import com.vishingshield.ai.ui.components.FilterChipRow
 import com.vishingshield.ai.ui.components.HeaderIconButton
 import com.vishingshield.ai.ui.components.ProfileButton
 import com.vishingshield.ai.ui.components.ScreenContainer
-import com.vishingshield.ai.ui.theme.AppColors
 import com.vishingshield.ai.ui.theme.Dimens
+import com.vishingshield.ai.ui.theme.LocalAppColors
 import kotlinx.coroutines.delay
 import java.io.IOException
 
@@ -78,6 +78,8 @@ fun CallsScreen(
     onCallClick: (CallRecord) -> Unit = {},   // بتتنادى لما تدوسي على مكالمة (بتفتح التفاصيل)
     onProfileClick: () -> Unit = {}           // أيقونة البروفايل فوق
 ) {
+    val appColors = LocalAppColors.current
+
     // rememberSaveable: الفلتر والبحث ما يضيعوش لو الشاشة اتلفت
     var selectedFilter by rememberSaveable { mutableStateOf(CallFilter.All) }
     var isSearching by rememberSaveable { mutableStateOf(false) }
@@ -102,7 +104,7 @@ fun CallsScreen(
                 contentDescription = stringResource(
                     if (isSearching) R.string.cd_close_search else R.string.cd_search
                 ),
-                tint = if (isSearching) AppColors.Teal else AppColors.TextPrimary,
+                tint = if (isSearching) appColors.primary else appColors.textPrimary,
                 onClick = {
                     isSearching = !isSearching
                     if (!isSearching) searchQuery = ""   // نمسح الكلام لما نقفل البحث
@@ -156,6 +158,7 @@ private fun SearchField(
     query: String,
     onQueryChange: (String) -> Unit
 ) {
+    val appColors = LocalAppColors.current
     val focusRequester = remember { FocusRequester() }
     LaunchedEffect(Unit) { focusRequester.requestFocus() }
 
@@ -166,12 +169,17 @@ private fun SearchField(
             .fillMaxWidth()
             .padding(horizontal = Dimens.ScreenHorizontal, vertical = 4.dp)
             .focusRequester(focusRequester),
-        placeholder = { Text(stringResource(R.string.search_hint), color = AppColors.TextSecondary) },
+        placeholder = {
+            Text(
+                stringResource(R.string.search_hint),
+                color = appColors.textSecondary
+            )
+        },
         leadingIcon = {
             Icon(
                 imageVector = Icons.Filled.Search,
                 contentDescription = null,
-                tint = AppColors.TextSecondary
+                tint = appColors.textSecondary
             )
         },
         trailingIcon = if (query.isNotEmpty()) {
@@ -179,7 +187,7 @@ private fun SearchField(
                 Icon(
                     imageVector = Icons.Filled.Close,
                     contentDescription = stringResource(R.string.cd_clear),
-                    tint = AppColors.TextSecondary,
+                    tint = appColors.textSecondary,
                     modifier = Modifier.clickable { onQueryChange("") }
                 )
             }
@@ -188,11 +196,11 @@ private fun SearchField(
         shape = RoundedCornerShape(Dimens.CardRadius),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
         colors = TextFieldDefaults.colors(
-            focusedContainerColor = AppColors.InputBackground,
-            unfocusedContainerColor = AppColors.InputBackground,
-            focusedTextColor = AppColors.TextPrimary,
-            unfocusedTextColor = AppColors.TextPrimary,
-            cursorColor = AppColors.Teal,
+            focusedContainerColor = appColors.inputBackground,
+            unfocusedContainerColor = appColors.inputBackground,
+            focusedTextColor = appColors.textPrimary,
+            unfocusedTextColor = appColors.textPrimary,
+            cursorColor = appColors.primary,
             focusedIndicatorColor = Color.Transparent,
             unfocusedIndicatorColor = Color.Transparent
         )
@@ -233,5 +241,6 @@ private fun NumberSearchResult(number: String) {
             failed
         }
     }
+
     EmptyState(text = message ?: searching)
 }

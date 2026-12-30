@@ -31,8 +31,8 @@ import com.vishingshield.ai.ui.components.SettingsGroup
 import com.vishingshield.ai.ui.components.SettingsItem
 import com.vishingshield.ai.ui.components.StatusHero
 import com.vishingshield.ai.ui.components.TurnOffProtectionDialog
-import com.vishingshield.ai.ui.theme.AppColors
 import com.vishingshield.ai.ui.theme.Dimens
+import com.vishingshield.ai.ui.theme.LocalAppColors
 
 /*
  ============================================================
@@ -43,7 +43,7 @@ import com.vishingshield.ai.ui.theme.Dimens
  - لو الحماية شغالة وفحص الأرقام مقفول، الجملة بتنبّه إن مفيش فحص.
  الصفحة stateless: بتاخد الحالة من بره وتبعت الأحداث لبره (MainActivity / ViewModel).
  ============================================================
- */
+*/
 
 @Composable
 fun CallProtectionScreen(
@@ -54,6 +54,8 @@ fun CallProtectionScreen(
     onTurnOff: () -> Unit = {},   // بتتنادى بعد ما المستخدم يأكد القفل
     onDetectionChange: ((DetectionSettings) -> DetectionSettings) -> Unit = {}
 ) {
+    val appColors = LocalAppColors.current
+
     // نافذة تأكيد القفل (بتفضل مفتوحة حتى لو الشاشة اتلفت)
     var showTurnOffDialog by rememberSaveable { mutableStateOf(false) }
     val isProtected = state == ProtectionState.On
@@ -62,7 +64,7 @@ fun CallProtectionScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(AppColors.Background)
+            .background(appColors.background)
             .statusBarsPadding()
     ) {
         DetailHeader(title = stringResource(R.string.protection_title), onBack = onBack)
@@ -79,7 +81,7 @@ fun CallProtectionScreen(
             val noChecks = isProtected && !detection.checksNumbers
             StatusHero(
                 icon = if (isProtected) Icons.Outlined.GppGood else Icons.Outlined.GppBad,
-                accent = if (isProtected) AppColors.Teal else AppColors.DangerText,
+                accent = if (isProtected) appColors.primary else appColors.dangerText,
                 title = stringResource(if (isProtected) R.string.protection_on else R.string.protection_off),
                 subtitle = stringResource(
                     when {
@@ -89,7 +91,7 @@ fun CallProtectionScreen(
                         else -> R.string.protection_on_sub
                     }
                 ),
-                subtitleColor = if (noChecks) AppColors.Warning else AppColors.TextSecondary,
+                subtitleColor = if (noChecks) appColors.warning else appColors.textSecondary,
                 buttonText = stringResource(
                     when (state) {
                         ProtectionState.On -> R.string.protection_turn_off
@@ -98,7 +100,9 @@ fun CallProtectionScreen(
                     }
                 ),
                 filledButton = !isProtected,
-                onButtonClick = if (isProtected) { { showTurnOffDialog = true } } else onTurnOn
+                onButtonClick = if (isProtected) {
+                    { showTurnOffDialog = true }
+                } else onTurnOn
             )
 
             SettingsGroup(

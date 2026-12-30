@@ -29,8 +29,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.vishingshield.ai.ui.theme.AppColors
 import com.vishingshield.ai.ui.theme.Dimens
+import com.vishingshield.ai.ui.theme.LocalAppColors
 import com.vishingshield.ai.ui.theme.TextSizes
 
 /*
@@ -39,7 +39,7 @@ import com.vishingshield.ai.ui.theme.TextSizes
  دايرة بأيقونة في النص + عنوان الحالة + جملة + زرار تشغيل أو قفل.
  مكتوب مرة واحدة هنا عشان الصفحتين (وأي صفحة شبههم بعد كده) تطلع بنفس الشكل بالظبط.
  ============================================================
- */
+*/
 private val CircleSize = 104.dp
 private val CircleIconSize = 52.dp
 private val ButtonWidth = 240.dp
@@ -48,15 +48,15 @@ private val ButtonHeight = 48.dp
 @Composable
 fun StatusHero(
     icon: ImageVector,
-    accent: Color,                                  // لون الدايرة والأيقونة
+    accent: Color,
     title: String,
     subtitle: String,
     buttonText: String,
     onButtonClick: () -> Unit,
     modifier: Modifier = Modifier,
     titleColor: Color = accent,
-    subtitleColor: Color = AppColors.TextSecondary,
-    filledButton: Boolean = false                   // true = زرار تيل مصمت (تشغيل)، false = بحدود بس (قفل)
+    subtitleColor: Color = LocalAppColors.current.textSecondary,
+    filledButton: Boolean = false
 ) {
     Column(
         modifier = modifier
@@ -74,7 +74,7 @@ fun StatusHero(
         ) {
             Icon(
                 imageVector = icon,
-                contentDescription = null,   // زخرفية: العنوان تحتها هو المعنى
+                contentDescription = null,
                 tint = accent,
                 modifier = Modifier.size(CircleIconSize)
             )
@@ -111,17 +111,19 @@ private fun HeroButton(
     filled: Boolean,
     onClick: () -> Unit
 ) {
+    val appColors = LocalAppColors.current
     val shape = RoundedCornerShape(Dimens.CardRadius)
-    val contentColor = if (filled) AppColors.Background else AppColors.TextPrimary
+    val contentColor = if (filled) appColors.background else appColors.textPrimary
 
     var modifier = Modifier
         .width(ButtonWidth)
         .height(ButtonHeight)
         .clip(shape)
+
     modifier = if (filled) {
-        modifier.background(AppColors.Teal)
+        modifier.background(appColors.primary)
     } else {
-        modifier.border(1.dp, AppColors.TextSecondary.copy(alpha = 0.5f), shape)
+        modifier.border(1.dp, appColors.textSecondary.copy(alpha = 0.5f), shape)
     }
 
     Row(
@@ -138,6 +140,7 @@ private fun HeroButton(
             )
             Spacer(Modifier.width(8.dp))
         }
+
         Text(
             text = text,
             color = contentColor,

@@ -24,8 +24,8 @@ import com.vishingshield.ai.R
 import com.vishingshield.ai.ui.components.DetailHeader
 import com.vishingshield.ai.ui.components.SettingsGroup
 import com.vishingshield.ai.ui.components.SettingsItem
-import com.vishingshield.ai.ui.theme.AppColors
 import com.vishingshield.ai.ui.theme.Dimens
+import com.vishingshield.ai.ui.theme.LocalAppColors
 import com.vishingshield.ai.ui.theme.TextSizes
 
 /*
@@ -34,7 +34,7 @@ import com.vishingshield.ai.ui.theme.TextSizes
  كل صف ليه صفحته (أو إجراؤه) لوحده، هنربطه بيها لما نعملها: onFaq / onHowTo / onReport.
  لحد ما نربطهم الصفوف بتتعرض بس.
  ============================================================
- */
+*/
 @Composable
 fun HelpSupportScreen(
     onBack: () -> Unit = {},
@@ -42,10 +42,12 @@ fun HelpSupportScreen(
     onHowTo: () -> Unit = {},
     onReport: () -> Unit = {}
 ) {
+    val appColors = LocalAppColors.current
+
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(AppColors.Background)
+            .background(appColors.background)
             .statusBarsPadding()
     ) {
         DetailHeader(title = stringResource(R.string.settings_help_support), onBack = onBack)
@@ -84,7 +86,7 @@ fun HelpSupportScreen(
 
             Text(
                 text = stringResource(R.string.help_footer),
-                color = AppColors.TextSecondary,
+                color = appColors.textSecondary,
                 fontSize = TextSizes.Caption,
                 textAlign = TextAlign.Center,
                 modifier = Modifier

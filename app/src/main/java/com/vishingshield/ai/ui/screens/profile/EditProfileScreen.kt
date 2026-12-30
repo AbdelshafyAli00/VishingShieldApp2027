@@ -53,7 +53,7 @@ import com.vishingshield.ai.model.formatBirthDate
 import com.vishingshield.ai.model.sampleProfile
 import com.vishingshield.ai.ui.components.DetailHeader
 import com.vishingshield.ai.ui.components.ProfileAvatar
-import com.vishingshield.ai.ui.theme.AppColors
+import com.vishingshield.ai.ui.theme.LocalAppColors
 import com.vishingshield.ai.ui.theme.Dimens
 import com.vishingshield.ai.ui.theme.TextSizes
 import java.time.Instant
@@ -77,14 +77,14 @@ fun EditProfileScreen(
     onChangePhoto: () -> Unit = {},
     onRemovePhoto: () -> Unit = {}
 ) {
-    // rememberSaveable: اللي كتبتيه ما يضيعش لو الشاشة اتلفت
+    val appColors = LocalAppColors.current
+
     var fullName by rememberSaveable { mutableStateOf(profile.fullName) }
     var phone by rememberSaveable { mutableStateOf(profile.phone) }
     var email by rememberSaveable { mutableStateOf(profile.email) }
     var location by rememberSaveable { mutableStateOf(profile.location.orEmpty()) }
-    var dateOfBirth by rememberSaveable { mutableStateOf(profile.dateOfBirth) }   // "2000-05-21" أو null
+    var dateOfBirth by rememberSaveable { mutableStateOf(profile.dateOfBirth) }
     var showDatePicker by rememberSaveable { mutableStateOf(false) }
-    // الأخطاء بتظهر بعد ما المستخدم يحاول يحفظ، مش وهو لسه بيكتب
     var triedToSave by rememberSaveable { mutableStateOf(false) }
 
     val nameOk = fullName.isNotBlank()
@@ -95,11 +95,10 @@ fun EditProfileScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(AppColors.Background)
+            .background(appColors.background)
             .statusBarsPadding()
             .imePadding()
     ) {
-        // الهيدر: سهم رجوع + العنوان
         DetailHeader(title = stringResource(R.string.profile_edit_title), onBack = onBack)
 
         Column(
@@ -110,31 +109,36 @@ fun EditProfileScreen(
             verticalArrangement = Arrangement.spacedBy(Dimens.CardInnerGap),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // الصورة + زرار الكاميرا + مسح الصورة
             Box(modifier = Modifier.size(100.dp)) {
-                ProfileAvatar(profile = profile, size = 100.dp, textSize = 36.sp, accent = AppColors.Teal)
+                ProfileAvatar(
+                    profile = profile,
+                    size = 100.dp,
+                    textSize = 36.sp,
+                    accent = appColors.primary
+                )
                 Box(
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
                         .size(32.dp)
                         .clip(CircleShape)
-                        .background(AppColors.Teal)
+                        .background(appColors.primary)
                         .clickable(role = Role.Button, onClick = onChangePhoto),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.PhotoCamera,
                         contentDescription = stringResource(R.string.cd_change_photo),
-                        tint = AppColors.Background,
+                        tint = appColors.background,
                         modifier = Modifier.size(18.dp)
                     )
                 }
             }
+
             if (profile.photoPath != null) {
                 TextButton(onClick = onRemovePhoto) {
                     Text(
                         text = stringResource(R.string.profile_remove_photo),
-                        color = AppColors.DangerText,
+                        color = appColors.dangerText,
                         fontSize = TextSizes.Link
                     )
                 }
@@ -146,6 +150,7 @@ fun EditProfileScreen(
                 labelRes = R.string.profile_full_name,
                 error = if (triedToSave && !nameOk) R.string.profile_error_required else null
             )
+
             ProfileField(
                 value = phone,
                 onValueChange = { phone = it },
@@ -153,6 +158,7 @@ fun EditProfileScreen(
                 keyboardType = KeyboardType.Phone,
                 error = if (triedToSave && !phoneOk) R.string.profile_error_required else null
             )
+
             ProfileField(
                 value = email,
                 onValueChange = { email = it },
@@ -166,7 +172,6 @@ fun EditProfileScreen(
                 }
             )
 
-            // تاريخ الميلاد: بيفتح تقويم (مش كتابة)، وفيه زرار لمسحه
             Box {
                 ProfileField(
                     value = formatBirthDate(dateOfBirth).orEmpty(),
@@ -178,19 +183,18 @@ fun EditProfileScreen(
                             TextButton(onClick = { dateOfBirth = null }) {
                                 Text(
                                     text = stringResource(R.string.profile_clear),
-                                    color = AppColors.Teal
+                                    color = appColors.primary
                                 )
                             }
                         } else {
                             Icon(
                                 imageVector = Icons.Outlined.CalendarMonth,
                                 contentDescription = null,
-                                tint = AppColors.Teal
+                                tint = appColors.primary
                             )
                         }
                     }
                 )
-                // طبقة شفافة فوق الخانة عشان الضغطة تفتح التقويم (الخانة نفسها readOnly)
                 Box(
                     modifier = Modifier
                         .matchParentSize()
@@ -204,6 +208,7 @@ fun EditProfileScreen(
                 onValueChange = { location = it },
                 labelRes = R.string.profile_location
             )
+
             Spacer(Modifier.height(4.dp))
         }
 
@@ -213,7 +218,7 @@ fun EditProfileScreen(
                 .padding(horizontal = Dimens.ScreenHorizontal, vertical = Dimens.CardInnerGap)
         ) {
             SaveButton(
-                enabled = true,    // دايماً قابل للضغط: لو فيه خطأ بنوضحه بدل ما نخلي الزرار ميت
+                enabled = true,
                 onClick = {
                     if (allOk) {
                         onSave(
@@ -241,36 +246,43 @@ fun EditProfileScreen(
                 }.getOrNull()
             }
         )
+
         val pickerColors = DatePickerDefaults.colors(
-            containerColor = AppColors.Card,
-            titleContentColor = AppColors.TextSecondary,
-            headlineContentColor = AppColors.TextPrimary,
-            weekdayContentColor = AppColors.TextSecondary,
-            subheadContentColor = AppColors.TextSecondary,
-            yearContentColor = AppColors.TextPrimary,
-            currentYearContentColor = AppColors.Teal,
-            selectedYearContentColor = AppColors.Background,
-            selectedYearContainerColor = AppColors.Teal,
-            dayContentColor = AppColors.TextPrimary,
-            selectedDayContentColor = AppColors.Background,
-            selectedDayContainerColor = AppColors.Teal,
-            todayContentColor = AppColors.Teal,
-            todayDateBorderColor = AppColors.Teal
+            containerColor = appColors.surface,
+            titleContentColor = appColors.textSecondary,
+            headlineContentColor = appColors.textPrimary,
+            weekdayContentColor = appColors.textSecondary,
+            subheadContentColor = appColors.textSecondary,
+            yearContentColor = appColors.textPrimary,
+            currentYearContentColor = appColors.primary,
+            selectedYearContentColor = appColors.background,
+            selectedYearContainerColor = appColors.primary,
+            dayContentColor = appColors.textPrimary,
+            selectedDayContentColor = appColors.background,
+            selectedDayContainerColor = appColors.primary,
+            todayContentColor = appColors.primary,
+            todayDateBorderColor = appColors.primary
         )
+
         DatePickerDialog(
             onDismissRequest = { showDatePicker = false },
             colors = pickerColors,
             confirmButton = {
                 TextButton(onClick = {
                     pickerState.selectedDateMillis?.let { millis ->
-                        dateOfBirth = Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate().toString()
+                        dateOfBirth = Instant.ofEpochMilli(millis)
+                            .atZone(ZoneOffset.UTC)
+                            .toLocalDate()
+                            .toString()
                     }
                     showDatePicker = false
-                }) { Text(stringResource(R.string.profile_ok), color = AppColors.Teal) }
+                }) {
+                    Text(stringResource(R.string.profile_ok), color = appColors.primary)
+                }
             },
             dismissButton = {
                 TextButton(onClick = { showDatePicker = false }) {
-                    Text(stringResource(R.string.action_cancel), color = AppColors.Teal)
+                    Text(stringResource(R.string.action_cancel), color = appColors.primary)
                 }
             }
         ) {
@@ -279,7 +291,7 @@ fun EditProfileScreen(
     }
 }
 
-// إيميل بسيط: حاجة@حاجة.حاجة (مش بنحاول نغطي كل الحالات)
+// إيميل بسيط: حاجة@حاجة.حاجة
 private val EMAIL_REGEX = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
 
 @Composable
@@ -293,6 +305,8 @@ private fun ProfileField(
     error: Int? = null,
     trailing: (@Composable () -> Unit)? = null
 ) {
+    val appColors = LocalAppColors.current
+
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
@@ -306,40 +320,42 @@ private fun ProfileField(
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
         shape = RoundedCornerShape(Dimens.CardRadius),
         colors = OutlinedTextFieldDefaults.colors(
-            focusedTextColor = AppColors.TextPrimary,
-            unfocusedTextColor = AppColors.TextPrimary,
-            errorTextColor = AppColors.TextPrimary,
-            focusedContainerColor = AppColors.InputBackground,
-            unfocusedContainerColor = AppColors.InputBackground,
-            errorContainerColor = AppColors.InputBackground,
-            focusedBorderColor = AppColors.Teal,
-            unfocusedBorderColor = AppColors.TextSecondary.copy(alpha = 0.4f),
-            errorBorderColor = AppColors.DangerText,
-            focusedLabelColor = AppColors.Teal,
-            unfocusedLabelColor = AppColors.TextSecondary,
-            errorLabelColor = AppColors.DangerText,
-            cursorColor = AppColors.Teal,
-            errorCursorColor = AppColors.DangerText,
-            errorSupportingTextColor = AppColors.DangerText
+            focusedTextColor = appColors.textPrimary,
+            unfocusedTextColor = appColors.textPrimary,
+            errorTextColor = appColors.textPrimary,
+            focusedContainerColor = appColors.inputBackground,
+            unfocusedContainerColor = appColors.inputBackground,
+            errorContainerColor = appColors.inputBackground,
+            focusedBorderColor = appColors.primary,
+            unfocusedBorderColor = appColors.textSecondary.copy(alpha = 0.4f),
+            errorBorderColor = appColors.dangerText,
+            focusedLabelColor = appColors.primary,
+            unfocusedLabelColor = appColors.textSecondary,
+            errorLabelColor = appColors.dangerText,
+            cursorColor = appColors.primary,
+            errorCursorColor = appColors.dangerText,
+            errorSupportingTextColor = appColors.dangerText
         )
     )
 }
 
 @Composable
 private fun SaveButton(enabled: Boolean, onClick: () -> Unit) {
+    val appColors = LocalAppColors.current
     val shape = RoundedCornerShape(Dimens.CardRadius)
+
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .height(56.dp)
             .clip(shape)
-            .background(if (enabled) AppColors.Teal else AppColors.Card)
+            .background(if (enabled) appColors.primary else appColors.surface)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = stringResource(R.string.profile_save),
-            color = AppColors.Background,
+            color = appColors.background,
             fontSize = TextSizes.CardTitle,
             fontWeight = FontWeight.Bold
         )

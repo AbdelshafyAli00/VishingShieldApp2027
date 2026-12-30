@@ -45,18 +45,18 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import com.vishingshield.ai.R
 import com.vishingshield.ai.model.CallRecord
 import com.vishingshield.ai.model.sampleCalls
 import com.vishingshield.ai.ui.components.CallListItem
 import com.vishingshield.ai.ui.components.ProfileButton
 import com.vishingshield.ai.ui.components.ScreenHeader
-import com.vishingshield.ai.ui.theme.AppColors
-import com.vishingshield.ai.ui.theme.Dimens
-import com.vishingshield.ai.ui.theme.TextSizes
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import com.vishingshield.ai.R
 import com.vishingshield.ai.ui.components.TurnOffProtectionDialog
+import com.vishingshield.ai.ui.theme.Dimens
+import com.vishingshield.ai.ui.theme.LocalAppColors
+import com.vishingshield.ai.ui.theme.TextSizes
 
 @Composable
 fun HomeScreen(
@@ -72,6 +72,8 @@ fun HomeScreen(
     isChecking: Boolean = isProtected,   // الحماية شغالة وفحص الأرقام مفعّل
     needsPermission: Boolean = false   // المستخدم شغّلها بس صلاحية Call Log مش مسموحة
 ) {
+    val appColors = LocalAppColors.current
+
     // نافذة "تقفلي الحماية؟" (بتظهر بس لما الحماية شغالة وإنتي بتقفليها)
     var showTurnOffDialog by rememberSaveable { mutableStateOf(false) }
 
@@ -80,12 +82,13 @@ fun HomeScreen(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(AppColors.Background)
+            .background(appColors.background)
             .statusBarsPadding()            // مسافة تحت شريط الساعة والبطارية
             .padding(horizontal = Dimens.ScreenHorizontal),   // نفس مسافة الجنب في كل الصفحات
         verticalArrangement = Arrangement.spacedBy(Dimens.ListSpacing)
     ) {
         item { HomeHeader(onProfileClick = onProfileClick) }
+
         item {
             ProtectionStatusCard(
                 isProtected = isProtected,
@@ -97,7 +100,9 @@ fun HomeScreen(
                 }
             )
         }
+
         item { Spacer(Modifier.height(4.dp)) }   // مسافة إضافية بين الكارتين الكبار
+
         item {
             RecordingAnalysisCard(
                 historyCount = analysisCount,
@@ -105,6 +110,7 @@ fun HomeScreen(
                 onHistoryClick = onAnalysisHistory
             )
         }
+
         item { Spacer(Modifier.height(4.dp)) }
         item { FeaturesCard(isProtected = isChecking, onClick = onViewAll) }
         item { RecentActivityTitle(onViewAll = onViewAll) }
@@ -129,12 +135,14 @@ fun HomeScreen(
 // الهيدر بيستخدم المكون المشترك (نفس الحجم زي باقي الصفحات)
 @Composable
 private fun HomeHeader(onProfileClick: () -> Unit) {
+    val appColors = LocalAppColors.current
     val vishing = stringResource(R.string.app_title_vishing)
     val shield = stringResource(R.string.app_title_shield)
+
     ScreenHeader(
         title = buildAnnotatedString {
-            withStyle(SpanStyle(color = AppColors.TextPrimary)) { append("$vishing ") }
-            withStyle(SpanStyle(color = AppColors.Teal)) { append(shield) }
+            withStyle(SpanStyle(color = appColors.textPrimary)) { append("$vishing ") }
+            withStyle(SpanStyle(color = appColors.primary)) { append(shield) }
         }
     ) {
         ProfileButton(onClick = onProfileClick)
@@ -148,8 +156,9 @@ fun ProtectionStatusCard(
     isChecking: Boolean = isProtected,
     needsPermission: Boolean = false
 ) {
-    val cardColor = if (isProtected) AppColors.ProtectedCard else AppColors.DangerCard
-    val borderColor = if (isProtected) AppColors.Teal else AppColors.DangerText
+    val appColors = LocalAppColors.current
+    val cardColor = if (isProtected) appColors.protectedCard else appColors.dangerCard
+    val borderColor = if (isProtected) appColors.primary else appColors.dangerText
 
     Row(
         modifier = Modifier
@@ -171,7 +180,7 @@ fun ProtectionStatusCard(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = stringResource(R.string.home_call_protection),
-                color = AppColors.TextPrimary,
+                color = appColors.textPrimary,
                 fontSize = TextSizes.CardTitle,
                 fontWeight = FontWeight.Bold
             )
@@ -184,7 +193,7 @@ fun ProtectionStatusCard(
                         else -> R.string.home_checking_off
                     }
                 ),
-                color = AppColors.TextPrimary,
+                color = appColors.textPrimary,
                 fontSize = TextSizes.Body
             )
         }
@@ -195,12 +204,12 @@ fun ProtectionStatusCard(
             checked = isProtected,
             onCheckedChange = null,
             colors = SwitchDefaults.colors(
-                checkedThumbColor = AppColors.Background,
-                checkedTrackColor = AppColors.Teal,
-                checkedBorderColor = AppColors.Teal,
-                uncheckedThumbColor = AppColors.TextPrimary,
-                uncheckedTrackColor = AppColors.Inset,
-                uncheckedBorderColor = AppColors.DangerText
+                checkedThumbColor = appColors.background,
+                checkedTrackColor = appColors.primary,
+                checkedBorderColor = appColors.primary,
+                uncheckedThumbColor = appColors.textPrimary,
+                uncheckedTrackColor = appColors.inset,
+                uncheckedBorderColor = appColors.dangerText
             )
         )
     }
@@ -211,7 +220,12 @@ fun ProtectionShield(
     isProtected: Boolean,
     modifier: Modifier = Modifier
 ) {
-    val lineColor = if (isProtected) AppColors.Overlay.copy(alpha = 0.85f) else AppColors.DangerText
+    val appColors = LocalAppColors.current
+    val lineColor = if (isProtected) {
+        appColors.overlay.copy(alpha = 0.85f)
+    } else {
+        appColors.dangerText
+    }
 
     Canvas(modifier = modifier) {
         val w = size.width
@@ -263,11 +277,13 @@ fun ProtectionShield(
 
 @Composable
 fun FeaturesCard(isProtected: Boolean = true, onClick: () -> Unit = {}) {
+    val appColors = LocalAppColors.current
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(Dimens.CardRadius))
-            .background(AppColors.Card)
+            .background(appColors.surface)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(vertical = Dimens.ListSpacing)
     ) {
@@ -278,7 +294,7 @@ fun FeaturesCard(isProtected: Boolean = true, onClick: () -> Unit = {}) {
                 if (isProtected) R.string.feature_active else R.string.feature_off
             ),
             // أخضر لو شغال، ورمادي لو مقفول
-            statusColor = if (isProtected) AppColors.Teal else AppColors.TextSecondary
+            statusColor = if (isProtected) appColors.primary else appColors.textSecondary
         )
     }
 }
@@ -288,8 +304,15 @@ fun FeatureRow(
     icon: ImageVector,
     title: String,
     statusText: String,
-    statusColor: Color = AppColors.Teal
+    statusColor: Color = Color.Unspecified
 ) {
+    val appColors = LocalAppColors.current
+    val actualStatusColor = if (statusColor == Color.Unspecified) {
+        appColors.primary
+    } else {
+        statusColor
+    }
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -301,13 +324,13 @@ fun FeatureRow(
             modifier = Modifier
                 .size(Dimens.LeadingIconSize)
                 .clip(RoundedCornerShape(Dimens.TileRadius))
-                .background(AppColors.Overlay.copy(alpha = 0.12f)),
+                .background(appColors.overlay.copy(alpha = 0.12f)),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 icon,
                 contentDescription = null,
-                tint = AppColors.Teal
+                tint = appColors.primary
             )
         }
 
@@ -316,14 +339,14 @@ fun FeatureRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 title,
-                color = AppColors.TextPrimary,
+                color = appColors.textPrimary,
                 fontSize = TextSizes.SectionTitle,
                 fontWeight = FontWeight.SemiBold
             )
 
             Text(
                 statusText,
-                color = statusColor,
+                color = actualStatusColor,
                 fontSize = TextSizes.Body,
                 fontWeight = FontWeight.SemiBold
             )
@@ -333,6 +356,8 @@ fun FeatureRow(
 
 @Composable
 fun RecentActivityTitle(onViewAll: () -> Unit = {}) {
+    val appColors = LocalAppColors.current
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -342,14 +367,14 @@ fun RecentActivityTitle(onViewAll: () -> Unit = {}) {
     ) {
         Text(
             stringResource(R.string.home_recent_activity),
-            color = AppColors.TextPrimary,
+            color = appColors.textPrimary,
             fontSize = TextSizes.SectionTitle,
             fontWeight = FontWeight.SemiBold
         )
 
         Text(
             text = stringResource(R.string.home_view_all),
-            color = AppColors.Blue,
+            color = appColors.blue,
             fontSize = TextSizes.Link,
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier.clickable { onViewAll() }

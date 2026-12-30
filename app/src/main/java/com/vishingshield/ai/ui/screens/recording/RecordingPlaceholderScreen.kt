@@ -13,7 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.vishingshield.ai.R
 import com.vishingshield.ai.ui.components.DetailHeader
-import com.vishingshield.ai.ui.theme.AppColors
+import com.vishingshield.ai.ui.theme.LocalAppColors
 import com.vishingshield.ai.ui.theme.TextSizes
 
 // الصفحات اللي بتتفتح من كارت تحليل التسجيلات في Home
@@ -27,10 +27,12 @@ enum class RecordingPage(val titleRes: Int) {
 // صفحة مؤقتة لحد ما نبني Result و History
 @Composable
 fun RecordingPlaceholderScreen(page: RecordingPage, onBack: () -> Unit) {
+    val appColors = LocalAppColors.current
+
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(AppColors.Background)
+            .background(appColors.background)
             .statusBarsPadding()
             .navigationBarsPadding()
     ) {
@@ -38,7 +40,7 @@ fun RecordingPlaceholderScreen(page: RecordingPage, onBack: () -> Unit) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Text(
                 stringResource(R.string.recording_coming_soon),
-                color = AppColors.TextSecondary,
+                color = appColors.textSecondary,
                 fontSize = TextSizes.Empty
             )
         }

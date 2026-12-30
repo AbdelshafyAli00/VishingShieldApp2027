@@ -44,7 +44,7 @@ import com.vishingshield.ai.ui.components.ProfileAvatar
 import com.vishingshield.ai.ui.components.ScreenContainer
 import com.vishingshield.ai.ui.components.SettingsGroup
 import com.vishingshield.ai.ui.components.SettingsItem
-import com.vishingshield.ai.ui.theme.AppColors
+import com.vishingshield.ai.ui.theme.LocalAppColors
 import com.vishingshield.ai.ui.theme.Dimens
 import com.vishingshield.ai.ui.theme.TextSizes
 import androidx.compose.runtime.mutableStateOf
@@ -170,11 +170,13 @@ fun SettingsScreen(
 // كارت المستخدم اللي فوق: الصورة والاسم والرقم من البروفايل، وبيفتح صفحة البروفايل
 @Composable
 private fun ProfileCard(profile: UserProfile, onClick: () -> Unit) {
+    val appColors = LocalAppColors.current
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(Dimens.CardRadius))
-            .background(AppColors.Card)
+            .background(appColors.surface)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(Dimens.CardPaddingHorizontal),
         verticalAlignment = Alignment.CenterVertically
@@ -183,7 +185,7 @@ private fun ProfileCard(profile: UserProfile, onClick: () -> Unit) {
             profile = profile,
             size = Dimens.LeadingIconSize,
             textSize = 18.sp,
-            accent = AppColors.Teal
+            accent = appColors.primary
         )
 
         Spacer(Modifier.width(Dimens.CardInnerGap))
@@ -193,25 +195,25 @@ private fun ProfileCard(profile: UserProfile, onClick: () -> Unit) {
                 // لسه مفيش بيانات: دعوة لإكمال البروفايل
                 Text(
                     text = stringResource(R.string.profile_add_name),
-                    color = AppColors.Teal,
+                    color = appColors.primary,
                     fontSize = TextSizes.Title,
                     fontWeight = FontWeight.SemiBold
                 )
                 Text(
                     text = stringResource(R.string.profile_setup),
-                    color = AppColors.TextSecondary,
+                    color = appColors.textSecondary,
                     fontSize = TextSizes.Body
                 )
             } else {
                 Text(
                     text = profile.fullName,
-                    color = AppColors.TextPrimary,
+                    color = appColors.textPrimary,
                     fontSize = TextSizes.Title,
                     fontWeight = FontWeight.SemiBold
                 )
                 Text(
                     text = profile.phone.ifBlank { stringResource(R.string.profile_add_phone) },
-                    color = if (profile.phone.isBlank()) AppColors.Teal else AppColors.TextSecondary,
+                    color = if (profile.phone.isBlank()) appColors.primary else appColors.textSecondary,
                     fontSize = TextSizes.Body
                 )
             }
@@ -220,7 +222,7 @@ private fun ProfileCard(profile: UserProfile, onClick: () -> Unit) {
         Icon(
             imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
             contentDescription = null,
-            tint = AppColors.TextSecondary,
+            tint = appColors.textSecondary,
             modifier = Modifier.size(20.dp)
         )
     }
