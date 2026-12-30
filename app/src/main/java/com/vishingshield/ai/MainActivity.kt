@@ -44,9 +44,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.vishingshield.ai.model.CallRecord
-import com.vishingshield.ai.model.CallStatus
 import com.vishingshield.ai.model.stats
-import com.vishingshield.ai.model.status
 import com.vishingshield.ai.ui.MainViewModel
 import com.vishingshield.ai.ui.MainViewModelFactory
 import com.vishingshield.ai.ui.components.BottomNavBar
@@ -290,14 +288,8 @@ private fun MainScreen(
                     onBlockToggle = {
                         viewModel.setCallBlocked(
                             number = selectedCall.number,
-                            blocked = selectedCall.status != CallStatus.Blocked
+                            blocked = !selectedCall.isBlocked
                         )
-                    },
-                    onMarkSafe = {
-                        viewModel.markCallSafe(selectedCall.number)
-                    },
-                    onUndoSafe = {
-                        viewModel.undoCallSafe(selectedCall.number)
                     }
                 )
 
@@ -344,7 +336,6 @@ private fun MainScreen(
                                 0 -> HomeScreen(
                                     calls = uiState.calls,
                                     isProtected = uiState.isProtected,
-                                    isOfflineMode = uiState.isOfflineMode,
                                     onViewAll = {
                                         selectedTab = 1
                                     },
@@ -376,8 +367,6 @@ private fun MainScreen(
 
                                 3 -> SettingsScreen(
                                     isCallProtectionOn = uiState.isProtected,
-                                    isOfflineMode = uiState.isOfflineMode,
-                                    onOfflineModeChange = viewModel::setOfflineMode,
                                     profile = uiState.profile,
                                     onProfileClick = {
                                         showProfile = true
