@@ -1,0 +1,168 @@
+package com.vishingshield.ai.ui.components
+
+import androidx.compose.material.icons.filled.QuestionMark
+import com.vishingshield.ai.model.CallType
+import com.vishingshield.ai.model.Reputation
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.GppGood
+import androidx.compose.material.icons.filled.GppMaybe
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.vishingshield.ai.model.CallRecord
+import com.vishingshield.ai.model.millisAgo
+import com.vishingshield.ai.ui.theme.AppColors
+import com.vishingshield.ai.ui.theme.Dimens
+import com.vishingshield.ai.ui.theme.TextSizes
+import androidx.compose.ui.res.stringResource
+import com.vishingshield.ai.R
+
+/*
+ ============================================================
+ كارت المكالمة المشترك (Home و Calls بيستخدموه).
+ شكل كل حالة (Safe / Suspicious / Unknown) متعرّف هنا مرة واحدة:
+ لون الدايرة، والأيقونة، ولون كلمة الحالة.
+ ============================================================
+ */
+// اسم الحالة اللي بيظهر للمستخدم (من strings.xml). صفحة Calls بتستخدمه كمان.
+@Composable
+fun Reputation.displayName(): String = stringResource(
+    when (this) {
+        Reputation.Safe -> R.string.status_safe
+        Reputation.Suspicious -> R.string.status_suspicious
+        Reputation.Unknown -> R.string.status_unknown
+    }
+)
+
+@Composable
+fun CallType.displayName(): String = stringResource(
+    when (this) {
+        CallType.Incoming -> R.string.call_incoming
+        CallType.Outgoing -> R.string.call_outgoing
+        CallType.Missed -> R.string.call_missed
+    }
+)
+
+data class ReputationStyle(val icon: ImageVector, val color: Color)
+
+@Composable
+fun Reputation.style(): ReputationStyle = when (this) {
+    Reputation.Safe -> ReputationStyle(Icons.Filled.GppGood, AppColors.Teal)
+    Reputation.Suspicious -> ReputationStyle(Icons.Filled.GppMaybe, AppColors.DangerText)
+    Reputation.Unknown -> ReputationStyle(Icons.Filled.QuestionMark, AppColors.TextSecondary)
+}
+
+fun callDateText(timestamp: Long): String =
+    SimpleDateFormat("d MMM, h:mm a", Locale.ENGLISH).format(Date(timestamp))
+
+@Composable
+fun CallListItem(
+    call: CallRecord,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit = {}
+) {
+    val style = call.reputation.style()
+    val statusLabel = call.reputation.displayName()
+
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(Dimens.CardRadius))
+            .background(AppColors.Card)
+            .clickable { onClick() }
+            .padding(horizontal = Dimens.CardPaddingHorizontal, vertical = Dimens.CardPaddingVertical),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        // الدايرة الملونة (حجم ثابت)
+        Box(
+            modifier = Modifier
+                .size(Dimens.LeadingIconSize)
+                .clip(CircleShape)
+                .background(style.color.copy(alpha = 0.18f)),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = style.icon,
+                contentDescription = statusLabel,
+                tint = style.color,
+                modifier = Modifier.size(Dimens.LeadingGlyphSize)
+            )
+        }
+
+        Spacer(Modifier.width(12.dp))
+
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = call.number,
+                color = AppColors.TextPrimary,
+                fontSize = TextSizes.Title,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+
+            // الحالة + الوقت: "Safe · 2h ago"
+            Row(modifier = Modifier.padding(top = 2.dp)) {
+                Text(
+                    text = statusLabel,
+                    color = style.color,
+                    fontSize = TextSizes.Body,
+                    fontWeight = FontWeight.Medium
+                )
+                Text(
+                    text = " · ${call.type.displayName()}" +
+                            if (call.isBlocked) " · ${stringResource(R.string.status_blocked)}" else "",
+                    color = AppColors.TextSecondary,
+                    fontSize = TextSizes.Body
+                )
+            }
+
+            // السبب بيظهر بس لو المكالمة مشبوهة أو محظورة
+            Text(
+                text = callDateText(call.timestamp),
+                color = AppColors.TextSecondary,
+                fontSize = TextSizes.Caption,
+                modifier = Modifier.padding(top = 2.dp)
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFF16213E, widthDp = 412)
+@Composable
+private fun CallListItemPreview() {
+    Column(
+        modifier = Modifier.padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        CallListItem(CallRecord("+20 155 592 5145", true, millisAgo(hours = 2)))
+        CallListItem(CallRecord("+20 108 084 6306", false, millisAgo(hours = 5), reason = "Possible bank impersonation"))
+        CallListItem(CallRecord("+20 127 961 3224", false, millisAgo(days = 3), isBlocked = true, reason = "Reported as scam"))
+    }
+}
