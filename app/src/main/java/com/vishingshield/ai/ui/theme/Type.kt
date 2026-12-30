@@ -22,6 +22,6 @@ val AppTypography = Typography(
     ),
     labelLarge = TextStyle(
         fontWeight = FontWeight.Bold,
-        fontSize = 15.5.sp
+        fontSize = 18.sp
     )
 )

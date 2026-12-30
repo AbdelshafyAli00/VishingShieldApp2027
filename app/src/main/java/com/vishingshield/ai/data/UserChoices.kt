@@ -28,6 +28,10 @@ data class UserChoices(
 
     // حظر أو فك حظر. لو المكالمة كانت "آمنة بقرار المستخدم" وحظرها، نشيل علامة الأمان
     // (المستخدم غيّر رأيه)، فتبقى محظورة وتصنيفها الأصلي ظاهر.
+    // المحظور فعلياً: اختيارات المستخدم + المحظور أصلاً اللي ما اتفكش
+    fun blockedNumbers(base: List<CallRecord>): Set<String> =
+        blocked + base.map(::applyTo).filter { it.isBlocked }.map { it.number }
+
     fun withBlocked(number: String, isBlocked: Boolean): UserChoices =
         if (isBlocked) {
             copy(blocked = blocked + number, unblocked = unblocked - number, safe = safe - number)

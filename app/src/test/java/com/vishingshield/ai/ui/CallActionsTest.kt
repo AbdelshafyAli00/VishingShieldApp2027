@@ -1,4 +1,5 @@
 package com.vishingshield.ai.ui
+import com.vishingshield.ai.ui.theme.AppColors
 
 import com.vishingshield.ai.data.FakeCallsRepository
 import com.vishingshield.ai.data.FakeMessagesRepository
@@ -70,6 +71,20 @@ class CallActionsTest {
         assertFalse(call.isSafe)
         assertEquals(suspicious.reasons, call.reasons)
         assertEquals(85, call.confidence)
+    }
+
+    @Test
+    fun manuallyAddedNumber_isBlockedAndCanBeRemoved() = runTest {
+        val viewModel = createViewModel()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+
+        viewModel.setCallBlocked("+201012345678", true)
+        advanceUntilIdle()
+        assertTrue("+201012345678" in viewModel.uiState.value.blockedNumbers)
+
+        viewModel.setCallBlocked("+201012345678", false)
+        advanceUntilIdle()
+        assertFalse("+201012345678" in viewModel.uiState.value.blockedNumbers)
     }
 
     @Test

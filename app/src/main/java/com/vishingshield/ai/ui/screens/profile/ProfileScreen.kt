@@ -21,28 +21,21 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.Call
 import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.GppGood
 import androidx.compose.material.icons.outlined.GppMaybe
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.PhotoCamera
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -57,9 +50,15 @@ import com.vishingshield.ai.model.UserProfile
 import com.vishingshield.ai.model.formatBirthDate
 import com.vishingshield.ai.ui.components.ProfileAvatar
 import com.vishingshield.ai.model.sampleProfile
+import com.vishingshield.ai.ui.components.GroupTitle
 import com.vishingshield.ai.ui.theme.AppColors
 import com.vishingshield.ai.ui.theme.Dimens
 import com.vishingshield.ai.ui.theme.TextSizes
+import com.vishingshield.ai.ui.components.LogOutButton
+import com.vishingshield.ai.ui.components.LogOutDialog
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import com.vishingshield.ai.ui.components.DetailHeader
 
 /*
  ============================================================
@@ -73,6 +72,7 @@ import com.vishingshield.ai.ui.theme.TextSizes
 fun ProfileScreen(
     profile: UserProfile = sampleProfile,
     stats: CallStats = CallStats(),
+    analysisScores: List<Int> = emptyList(),
     isProtected: Boolean = true,
     onBack: () -> Unit = {},
     onEdit: () -> Unit = {},          // زرار Edit وأي صف: بيفتح صفحة تعديل البيانات
@@ -88,7 +88,16 @@ fun ProfileScreen(
             .background(AppColors.Background)
             .statusBarsPadding()
     ) {
-        ProfileHeader(onBack = onBack, onEdit = onEdit)
+        DetailHeader(title = stringResource(R.string.profile_title), onBack = onBack) {
+            TextButton(onClick = onEdit) {
+                Text(
+                    text = stringResource(R.string.profile_edit),
+                    color = AppColors.Teal,
+                    fontSize = TextSizes.SectionTitle,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+        }
 
         // المحتوى بيتسحب لو الشاشة صغيرة، وزرار الخروج تحت ثابت
         Column(
@@ -100,6 +109,7 @@ fun ProfileScreen(
         ) {
             ProfileHeroCard(profile = profile, isProtected = isProtected, onChangePhoto = onChangePhoto)
             StatsRow(stats = stats)
+            AnalysisStatsRow(scores = analysisScores)
             PersonalInfoSection(profile = profile, onEdit = onEdit)
         }
 
@@ -120,49 +130,6 @@ fun ProfileScreen(
             },
             onDismiss = { showLogOutDialog = false }
         )
-    }
-}
-
-// ------------------------------------------------------------
-// الهيدر: سهم رجوع + العنوان (نفس هيدر صفحة تفاصيل المكالمة)
-// ------------------------------------------------------------
-@Composable
-private fun ProfileHeader(onBack: () -> Unit, onEdit: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(start = 8.dp, end = Dimens.ScreenHorizontal, top = 16.dp, bottom = 16.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Box(
-            modifier = Modifier
-                .size(48.dp)                        // 48dp = الحد المناسب للمس بالصباع
-                .clip(CircleShape)
-                .clickable(role = Role.Button, onClick = onBack),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = stringResource(R.string.cd_back),
-                tint = AppColors.TextPrimary
-            )
-        }
-        Spacer(Modifier.width(8.dp))
-        Text(
-            text = stringResource(R.string.profile_title),
-            color = AppColors.TextPrimary,
-            fontSize = TextSizes.ScreenTitle,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.weight(1f)
-        )
-        TextButton(onClick = onEdit) {
-            Text(
-                text = stringResource(R.string.profile_edit),
-                color = AppColors.Teal,
-                fontSize = TextSizes.SectionTitle,
-                fontWeight = FontWeight.SemiBold
-            )
-        }
     }
 }
 
@@ -214,16 +181,18 @@ private fun ProfileHeroCard(
             }
         }
 
+        // الاسم والرقم: لو فاضيين بتظهر دعوة بنفس لون الحالة ("Add your name")
         Text(
-            text = profile.fullName,
-            color = AppColors.TextPrimary,
-            fontSize = 22.sp,
+            text = profile.fullName.ifBlank { stringResource(R.string.profile_add_name) },
+            color = if (profile.fullName.isBlank()) statusColor else AppColors.TextPrimary,
+            fontSize = TextSizes.HeroTitle,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(top = 12.dp)
         )
         Text(
-            text = profile.phone,
-            color = AppColors.TextSecondary,          // رمادي فاتح: أوضح من التيل على الكارت التيل
+            text = profile.phone.ifBlank { stringResource(R.string.profile_add_phone) },
+            // رمادي فاتح: أوضح من التيل على الكارت التيل
+            color = if (profile.phone.isBlank()) statusColor else AppColors.TextSecondary,
             fontSize = TextSizes.SectionTitle,
             modifier = Modifier.padding(top = 2.dp)
         )
@@ -260,10 +229,26 @@ private fun ProfileHeroCard(
 // ------------------------------------------------------------
 @Composable
 private fun StatsRow(stats: CallStats) {
+    Text(stringResource(R.string.profile_group_numbers), color = AppColors.TextPrimary, fontSize = TextSizes.Body)
     Row(horizontalArrangement = Arrangement.spacedBy(Dimens.ListSpacing)) {
-        StatCard(stats.analyzed, R.string.profile_stat_calls, Modifier.weight(1f))
-        StatCard(stats.scams, R.string.profile_stat_scams, Modifier.weight(1f))
+        StatCard(stats.checked, R.string.profile_stat_calls, Modifier.weight(1f))
+        StatCard(stats.suspicious, R.string.profile_stat_scams, Modifier.weight(1f))
         StatCard(stats.blocked, R.string.profile_stat_blocked, Modifier.weight(1f))
+    }
+}
+
+// نفس حدود شاشة النتيجة: 70 وأكتر High، و40 وأكتر Medium
+@Composable
+private fun AnalysisStatsRow(scores: List<Int>) {
+    Text(
+        stringResource(R.string.profile_group_analysis, scores.size),
+        color = AppColors.TextPrimary,
+        fontSize = TextSizes.Body
+    )
+    Row(horizontalArrangement = Arrangement.spacedBy(Dimens.ListSpacing)) {
+        StatCard(scores.count { it < 40 }, R.string.result_low, Modifier.weight(1f))
+        StatCard(scores.count { it in 40..69 }, R.string.result_medium, Modifier.weight(1f))
+        StatCard(scores.count { it >= 70 }, R.string.result_high, Modifier.weight(1f))
     }
 }
 
@@ -298,13 +283,8 @@ private fun StatCard(value: Int, labelRes: Int, modifier: Modifier = Modifier) {
 // ------------------------------------------------------------
 @Composable
 private fun PersonalInfoSection(profile: UserProfile, onEdit: () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            text = stringResource(R.string.profile_personal_information),
-            color = AppColors.TextSecondary,
-            fontSize = TextSizes.Body,
-            modifier = Modifier.padding(start = 4.dp)
-        )
+    Column {
+        GroupTitle(stringResource(R.string.profile_personal_information))
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -316,6 +296,7 @@ private fun PersonalInfoSection(profile: UserProfile, onEdit: () -> Unit) {
                 icon = Icons.Outlined.Email,
                 labelRes = R.string.profile_email_address,
                 value = profile.email,
+                emptyHintRes = R.string.profile_add_email,
                 onClick = onEdit
             )
             RowDivider()
@@ -387,81 +368,7 @@ private fun RowDivider() {
         modifier = Modifier
             .fillMaxWidth()
             .height(1.dp)
-            .background(Color.White.copy(alpha = 0.06f))
-    )
-}
-
-// ------------------------------------------------------------
-// زرار تسجيل الخروج (تحت، ثابت)
-// ------------------------------------------------------------
-@Composable
-private fun LogOutButton(onClick: () -> Unit) {
-    // نفس شكل زرار Log out في Settings بالظبط: حدود حمرا من غير تعبئة
-    val shape = RoundedCornerShape(Dimens.CardRadius)
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(48.dp)
-            .clip(shape)
-            .border(1.dp, AppColors.DangerText.copy(alpha = 0.5f), shape)
-            .clickable(role = Role.Button, onClick = onClick),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            imageVector = Icons.AutoMirrored.Outlined.Logout,
-            contentDescription = null,
-            tint = AppColors.DangerText,
-            modifier = Modifier.size(20.dp)
-        )
-        Spacer(Modifier.width(8.dp))
-        Text(
-            text = stringResource(R.string.settings_log_out),
-            color = AppColors.DangerText,
-            fontSize = TextSizes.SectionTitle,
-            fontWeight = FontWeight.Medium
-        )
-    }
-}
-
-// نافذة تأكيد تسجيل الخروج (نفس نصوص Settings)
-@Composable
-private fun LogOutDialog(
-    onConfirm: () -> Unit,
-    onDismiss: () -> Unit
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = AppColors.Card,
-        title = {
-            Text(
-                text = stringResource(R.string.settings_log_out_title),
-                color = AppColors.TextPrimary,
-                fontWeight = FontWeight.SemiBold
-            )
-        },
-        text = {
-            Text(
-                text = stringResource(R.string.settings_log_out_message),
-                color = AppColors.TextSecondary
-            )
-        },
-        confirmButton = {
-            TextButton(onClick = onConfirm) {
-                Text(
-                    text = stringResource(R.string.settings_log_out),
-                    color = AppColors.DangerText
-                )
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(
-                    text = stringResource(R.string.action_cancel),
-                    color = AppColors.Teal
-                )
-            }
-        }
+            .background(AppColors.Overlay.copy(alpha = 0.06f))
     )
 }
 

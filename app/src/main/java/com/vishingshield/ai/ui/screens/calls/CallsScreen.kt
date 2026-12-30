@@ -25,16 +25,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.vishingshield.ai.R
+import com.vishingshield.ai.data.NumberLookupProvider
 import com.vishingshield.ai.model.CallRecord
-import com.vishingshield.ai.model.CallStatus
+import com.vishingshield.ai.model.Reputation
 import com.vishingshield.ai.model.group
 import com.vishingshield.ai.model.sampleCalls
-import com.vishingshield.ai.model.status
 import com.vishingshield.ai.ui.components.CallListItem
 import com.vishingshield.ai.ui.components.DayGroupedList
 import com.vishingshield.ai.ui.components.EmptyState
@@ -44,16 +45,18 @@ import com.vishingshield.ai.ui.components.ProfileButton
 import com.vishingshield.ai.ui.components.ScreenContainer
 import com.vishingshield.ai.ui.theme.AppColors
 import com.vishingshield.ai.ui.theme.Dimens
+import kotlinx.coroutines.delay
+import java.io.IOException
 
 // ============================================================
-// 1) الفلاتر اللي فوق (All, Safe, Suspicious, Blocked)
+// 1) الفلاتر اللي فوق (All, Safe, Suspicious, Unknown)
 // status = null معناها "الكل". الباقي بيطابق حالة المكالمة من الموديل.
 // ============================================================
-private enum class CallFilter(@StringRes val labelRes: Int, val status: CallStatus?) {
-    All(R.string.filter_all, null),
-    Safe(R.string.status_safe, CallStatus.Safe),
-    Suspicious(R.string.status_suspicious, CallStatus.Suspicious),
-    Blocked(R.string.status_blocked, CallStatus.Blocked)
+private enum class CallFilter(@StringRes val labelRes: Int, val matches: (CallRecord) -> Boolean) {
+    All(R.string.filter_all, { true }),
+    Safe(R.string.status_safe, { it.reputation == Reputation.Safe }),
+    Suspicious(R.string.status_suspicious, { it.reputation == Reputation.Suspicious }),
+    Unknown(R.string.status_unknown, { it.reputation == Reputation.Unknown })
 }
 
 // ============================================================
@@ -86,7 +89,7 @@ fun CallsScreen(
     val filteredCalls = calls
         .sortedByDescending { it.timestamp }
         .filter { call ->
-            val matchesFilter = selectedFilter.status == null || call.status == selectedFilter.status
+            val matchesFilter = selectedFilter.matches(call)
             val matchesSearch = queryDigits.isEmpty() || call.number.digitsOnly().contains(queryDigits)
             matchesFilter && matchesSearch
         }
@@ -124,7 +127,9 @@ fun CallsScreen(
 
         // weight(1f) = خد كل المساحة الفاضية
         Box(modifier = Modifier.weight(1f)) {
-            if (filteredCalls.isEmpty()) {
+            if (filteredCalls.isEmpty() && queryDigits.length >= 10) {
+                NumberSearchResult(searchQuery)
+            } else if (filteredCalls.isEmpty()) {
                 EmptyState(
                     text = stringResource(
                         if (searchQuery.isNotEmpty()) R.string.empty_calls_search
@@ -183,8 +188,8 @@ private fun SearchField(
         shape = RoundedCornerShape(Dimens.CardRadius),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
         colors = TextFieldDefaults.colors(
-            focusedContainerColor = AppColors.Card,
-            unfocusedContainerColor = AppColors.Card,
+            focusedContainerColor = AppColors.InputBackground,
+            unfocusedContainerColor = AppColors.InputBackground,
             focusedTextColor = AppColors.TextPrimary,
             unfocusedTextColor = AppColors.TextPrimary,
             cursorColor = AppColors.Teal,
@@ -201,4 +206,32 @@ private fun SearchField(
 @Composable
 private fun CallsScreenPreview() {
     CallsScreen()
+}
+
+@Composable
+private fun NumberSearchResult(number: String) {
+    var message by remember(number) { mutableStateOf<String?>(null) }
+    val searching = stringResource(R.string.lookup_searching)
+    val notFound = stringResource(R.string.lookup_not_found)
+    val failed = stringResource(R.string.lookup_failed)
+    val context = LocalContext.current
+
+    LaunchedEffect(number) {
+        delay(500)   // نستنى المستخدم يخلص كتابة
+        message = try {
+            NumberLookupProvider.instance.lookup(number)?.let {
+                context.getString(R.string.alert_text, it.name ?: number, it.reportCount) + " · " +
+                        context.getString(
+                            when (it.reputation) {
+                                Reputation.Safe -> R.string.status_safe
+                                Reputation.Suspicious -> R.string.status_suspicious
+                                Reputation.Unknown -> R.string.status_unknown
+                            }
+                        )
+            } ?: notFound
+        } catch (e: IOException) {
+            failed
+        }
+    }
+    EmptyState(text = message ?: searching)
 }

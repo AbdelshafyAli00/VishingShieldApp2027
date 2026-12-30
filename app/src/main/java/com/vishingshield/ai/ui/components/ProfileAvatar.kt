@@ -10,6 +10,9 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -35,6 +38,7 @@ import java.io.IOException
 /*
  دايرة صورة المستخدم: الصورة لو موجودة، وإلا الحروف الأولى من الاسم.
  مستخدمة في صفحة البروفايل وصفحة التعديل وكارت Settings، فشكلها واحد في كل مكان.
+ لو لسه مفيش اسم بتظهر أيقونة شخص.
  */
 @Composable
 fun ProfileAvatar(
@@ -65,6 +69,14 @@ fun ProfileAvatar(
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.size(size)
+            )
+        } else if (profile.initials.isBlank()) {
+            // لسه مفيش اسم: أيقونة شخص بدل الحروف
+            Icon(
+                imageVector = Icons.Outlined.Person,
+                contentDescription = null,   // زخرفية
+                tint = accent,
+                modifier = Modifier.size(size * 0.55f)
             )
         } else {
             Text(

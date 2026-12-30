@@ -1,12 +1,15 @@
 package com.vishingshield.ai.model
+import com.vishingshield.ai.ui.theme.AppColors
 /*
  نوع الرسالة: بيحدد الأيقونة واللون، وهل تتحسب "Security Alert".
  لو ضفتي نوع جديد، ضيفيه هنا وفي MessageListItem (شكله) بس.
  */
-enum class MessageType(val isSecurityAlert: Boolean) {
-    SuspiciousCall(isSecurityAlert = true),   // مكالمة مشبوهة اتكشفت
-    Protection(isSecurityAlert = false),      // حالة الحماية (شغالة / اتقفلت)
-    Privacy(isSecurityAlert = false)          // تذكيرات الخصوصية
+enum class MessageType {
+    SuspiciousNumber,   // رقم مشبوه
+    NumberUpdate,       // تحديث سمعة أو بلاغ أو حظر (معلومة مش تحذير)
+    Analysis,      // نتايج تحليل التسجيلات
+    Protection,    // حالة فحص الأرقام
+    Privacy        // تذكيرات الخصوصية
 }
 
 /*
@@ -48,26 +51,11 @@ fun MessageRecord.timeLabel(now: Long = System.currentTimeMillis()): String {
 
 // بيانات تجريبية لحد ما نربط التطبيق بالموديل أو الـ Server
 val sampleMessages = listOf(
-    MessageRecord(
-        id = "m1",
-        title = "Suspicious Call Detected",
-        body = "A call showed potential scam indicators.",
-        timestamp = millisAgo(minutes = 2),
-        type = MessageType.SuspiciousCall
-    ),
-    MessageRecord(
-        id = "m2",
-        title = "Protection Is Active",
-        body = "Your protection settings are enabled.",
-        timestamp = millisAgo(hours = 1),
-        type = MessageType.Protection
-    ),
-    MessageRecord(
-        id = "m3",
-        title = "Privacy Reminder",
-        body = "Review how Vishing Shield handles your data.",
-        timestamp = millisAgo(days = 1),
-        type = MessageType.Privacy,
-        isRead = true
-    )
+    MessageRecord("m1", "Suspicious Number Identified", "A number in your history is marked suspicious.", millisAgo(minutes = 2), MessageType.SuspiciousNumber),
+    MessageRecord("m3", "Analysis Completed", "Your recording analysis result is ready.", millisAgo(hours = 1), MessageType.Analysis),
+    MessageRecord("m4", "Call History Checking Active", "Number checking is turned on.", millisAgo(hours = 3), MessageType.Protection),
+    MessageRecord("m5", "Number Reputation Updated", "The reputation of a number has changed.", millisAgo(days = 1), MessageType.NumberUpdate, isRead = true),
+    MessageRecord("m6", "Number Report Saved", "Your report was saved on this phone.", millisAgo(days = 2), MessageType.NumberUpdate, isRead = true),
+    MessageRecord("m7", "Number Added to Blocked List", "The number is on your blocked list in the app.", millisAgo(days = 3), MessageType.NumberUpdate, isRead = true),
+    MessageRecord("m8", "Privacy Reminder", "Review how Vishing Shield handles your data.", millisAgo(days = 4), MessageType.Privacy, isRead = true)
 )

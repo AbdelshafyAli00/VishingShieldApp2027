@@ -5,7 +5,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,14 +14,12 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material3.DatePicker
@@ -43,8 +40,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
@@ -54,6 +51,7 @@ import com.vishingshield.ai.R
 import com.vishingshield.ai.model.UserProfile
 import com.vishingshield.ai.model.formatBirthDate
 import com.vishingshield.ai.model.sampleProfile
+import com.vishingshield.ai.ui.components.DetailHeader
 import com.vishingshield.ai.ui.components.ProfileAvatar
 import com.vishingshield.ai.ui.theme.AppColors
 import com.vishingshield.ai.ui.theme.Dimens
@@ -102,33 +100,7 @@ fun EditProfileScreen(
             .imePadding()
     ) {
         // الهيدر: سهم رجوع + العنوان
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 8.dp, end = Dimens.ScreenHorizontal, top = 16.dp, bottom = 16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(48.dp)
-                    .clip(CircleShape)
-                    .clickable(role = Role.Button, onClick = onBack),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = stringResource(R.string.cd_back),
-                    tint = AppColors.TextPrimary
-                )
-            }
-            Spacer(Modifier.width(8.dp))
-            Text(
-                text = stringResource(R.string.profile_edit_title),
-                color = AppColors.TextPrimary,
-                fontSize = TextSizes.ScreenTitle,
-                fontWeight = FontWeight.Bold
-            )
-        }
+        DetailHeader(title = stringResource(R.string.profile_edit_title), onBack = onBack)
 
         Column(
             modifier = Modifier
@@ -337,9 +309,9 @@ private fun ProfileField(
             focusedTextColor = AppColors.TextPrimary,
             unfocusedTextColor = AppColors.TextPrimary,
             errorTextColor = AppColors.TextPrimary,
-            focusedContainerColor = AppColors.Card,
-            unfocusedContainerColor = AppColors.Card,
-            errorContainerColor = AppColors.Card,
+            focusedContainerColor = AppColors.InputBackground,
+            unfocusedContainerColor = AppColors.InputBackground,
+            errorContainerColor = AppColors.InputBackground,
             focusedBorderColor = AppColors.Teal,
             unfocusedBorderColor = AppColors.TextSecondary.copy(alpha = 0.4f),
             errorBorderColor = AppColors.DangerText,

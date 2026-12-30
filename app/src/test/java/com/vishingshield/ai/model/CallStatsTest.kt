@@ -1,4 +1,5 @@
 package com.vishingshield.ai.model
+import com.vishingshield.ai.ui.theme.AppColors
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -7,10 +8,9 @@ import org.junit.Test
 
 class CallStatsTest {
 
-    private val safe = CallRecord("1", true, 1L)
-    private val suspicious = CallRecord("2", false, 2L)
-    private val blocked = CallRecord("3", false, 3L, isBlocked = true)
-    private val markedSafe = CallRecord("4", false, 4L, userMarkedSafe = true)
+    private val safe = CallRecord("1", true, 1L, reputation = Reputation.Safe)
+    private val suspicious = CallRecord("2", false, 2L, reputation = Reputation.Suspicious)
+    private val blockedSuspicious = CallRecord("3", false, 3L, isBlocked = true, reputation = Reputation.Suspicious)
 
     @Test
     fun emptyList_givesZeros() {
@@ -18,12 +18,9 @@ class CallStatsTest {
     }
 
     @Test
-    fun countsAnalyzedScamsAndBlocked() {
-        val stats = listOf(safe, suspicious, blocked, markedSafe).stats()
-        assertEquals(4, stats.analyzed)
-        // النصب = مشبوهة + محظورة (اللي المستخدم صححها مش محسوبة)
-        assertEquals(2, stats.scams)
-        assertEquals(1, stats.blocked)
+    fun countsEachNumberOnce() {
+        val stats = listOf(safe, suspicious, blockedSuspicious, blockedSuspicious).stats()
+        assertEquals(CallStats(checked = 3, suspicious = 2, blocked = 1), stats)
     }
 
     @Test

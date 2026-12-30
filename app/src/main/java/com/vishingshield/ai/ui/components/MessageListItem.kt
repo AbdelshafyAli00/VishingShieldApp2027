@@ -16,6 +16,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.GppGood
 import androidx.compose.material.icons.filled.GppMaybe
+import androidx.compose.material.icons.filled.GraphicEq
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -34,8 +36,8 @@ import com.vishingshield.ai.model.MessageType
 import com.vishingshield.ai.model.millisAgo
 import com.vishingshield.ai.model.timeLabel
 import com.vishingshield.ai.ui.theme.AppColors
-import com.vishingshield.ai.ui.theme.TextSizes
 import com.vishingshield.ai.ui.theme.Dimens
+import com.vishingshield.ai.ui.theme.TextSizes
 
 /*
  ============================================================
@@ -52,12 +54,25 @@ private data class MessageStyle(
     val dotColor: Color     // النقطة الصغيرة قبل النص
 )
 
+@Composable
 private fun MessageType.style(): MessageStyle = when (this) {
-    MessageType.SuspiciousCall -> MessageStyle(
+    MessageType.Analysis -> MessageStyle(
+        icon = Icons.Filled.GraphicEq,
+        tileColor = AppColors.Blue,
+        iconTint = Color.White,
+        dotColor = AppColors.Blue
+    )
+    MessageType.SuspiciousNumber -> MessageStyle(
         icon = Icons.Filled.GppMaybe,
         tileColor = AppColors.Danger,
         iconTint = Color.White,
         dotColor = AppColors.DangerText
+    )
+    MessageType.NumberUpdate -> MessageStyle(
+        icon = Icons.Filled.Info,
+        tileColor = AppColors.Inset,
+        iconTint = AppColors.Teal,
+        dotColor = AppColors.TextSecondary
     )
     MessageType.Protection -> MessageStyle(
         icon = Icons.Filled.GppGood,
@@ -161,7 +176,7 @@ private fun MessageListItemPreview() {
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         MessageListItem(
-            MessageRecord("p1", "Suspicious Call Detected", "A call showed potential scam indicators.", millisAgo(minutes = 2), MessageType.SuspiciousCall)
+            MessageRecord("p1", "Suspicious Number Identified", "A number is marked suspicious.", millisAgo(minutes = 2), MessageType.SuspiciousNumber)
         )
         MessageListItem(
             MessageRecord("p2", "Protection Is Active", "Your protection settings are enabled.", millisAgo(hours = 1), MessageType.Protection)

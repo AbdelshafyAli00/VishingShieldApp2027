@@ -1,5 +1,8 @@
 package com.vishingshield.ai.ui.components
 
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -14,7 +17,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.vishingshield.ai.ui.theme.AppColors
@@ -34,11 +36,13 @@ fun <T> FilterChipRow(
     selected: T,
     label: @Composable (T) -> String,
     onSelect: (T) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    scrollable: Boolean = false   // true لما الفلاتر كتير ومش هتكفي في عرض الشاشة
 ) {
     Row(
         modifier = modifier
             .fillMaxWidth()
+            .then(if (scrollable) Modifier.horizontalScroll(rememberScrollState()) else Modifier)
             .padding(
                 start = Dimens.ScreenHorizontal,
                 end = Dimens.ScreenHorizontal,
@@ -51,12 +55,12 @@ fun <T> FilterChipRow(
             val isSelected = item == selected
             Box(
                 modifier = Modifier
-                    .weight(1f)
+                    .then(if (scrollable) Modifier else Modifier.weight(1f))
                     .height(Dimens.ChipHeight)
                     .clip(RoundedCornerShape(50))
-                    .background(if (isSelected) Color.White else AppColors.Card)
+                    .background(if (isSelected) AppColors.Overlay else AppColors.Card)
                     .clickable { onSelect(item) }
-                    .padding(horizontal = 4.dp),
+                    .padding(horizontal = if (scrollable) 16.dp else 4.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Text(

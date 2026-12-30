@@ -1,4 +1,5 @@
 package com.vishingshield.ai.model
+import com.vishingshield.ai.ui.theme.AppColors
 
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -35,7 +36,14 @@ fun formatBirthDate(iso: String?): String? {
     }.getOrDefault(iso)
 }
 
-// بيانات افتراضية لأول مرة (لحد ما نربط حساب حقيقي)
+// بروفايل فاضي: ده اللي بيظهر في أول تشغيل وبعد "Delete my data" (الصفحات بتعرض "Add your name" وهكذا)
+val emptyProfile = UserProfile(
+    fullName = "",
+    phone = "",
+    email = ""
+)
+
+// بيانات تجريبية للـ Preview بس (مش بتظهر للمستخدم)
 val sampleProfile = UserProfile(
     fullName = "Ahmed Mohamed",
     phone = "+20 128 875 3506",

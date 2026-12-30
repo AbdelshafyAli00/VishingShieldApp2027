@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.VishingShieldApp2027" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- ثيم غامق (مش Light) وخلفية كحلي، عشان مفيش وميض أبيض وقت فتح التطبيق -->
+    <style name="Theme.VishingShieldApp2027" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/app_background</item>
+        <item name="android:colorBackground">@color/app_background</item>
+    </style>
 </resources>

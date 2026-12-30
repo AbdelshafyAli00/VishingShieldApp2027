@@ -1,4 +1,5 @@
 package com.vishingshield.ai.ui
+import com.vishingshield.ai.ui.theme.AppColors
 
 import com.vishingshield.ai.data.FakeCallsRepository
 import com.vishingshield.ai.data.FakeMessagesRepository
@@ -13,6 +14,7 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -87,5 +89,27 @@ class ProfileActionsTest {
         advanceUntilIdle()
 
         assertNull(viewModel.uiState.value.profile.photoPath)
+    }
+
+    @Test
+    fun failedPhoto_keepsOldPhoto_andNotifies() = runTest {
+        val viewModel = MainViewModel(
+            callsRepository = FakeCallsRepository(emptyList()),
+            messagesRepository = FakeMessagesRepository(emptyList()),
+            protectionRepository = FakeProtectionRepository(),
+            profileRepository = FakeProfileRepository(original.copy(photoPath = "old"), photoWorks = false)
+        )
+        startCollecting(viewModel)
+        val failures = mutableListOf<Unit>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            viewModel.photoFailed.collect { failures.add(it) }
+        }
+        advanceUntilIdle()
+
+        viewModel.setProfilePhoto("new")
+        advanceUntilIdle()
+
+        assertTrue(failures.size == 1)
+        assertEquals("old", viewModel.uiState.value.profile.photoPath)
     }
 }

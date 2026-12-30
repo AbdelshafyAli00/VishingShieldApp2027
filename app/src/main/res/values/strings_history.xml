@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_empty_title">No analyses yet</string>
+    <string name="history_empty_subtitle">Recordings you analyze will appear here</string>
+    <string name="history_empty_action">Analyze a recording</string>
+    <string name="history_score">Score %1$d</string>
+    <string name="history_patterns">Patterns: %1$d</string>
+    <string name="history_no_patterns">No patterns</string>
+    <string name="history_delete">Delete analysis</string>
+    <string name="history_delete_title">Delete this analysis?</string>
+    <string name="history_delete_message">It will be removed from your history. The recording file stays on your phone.</string>
+    <string name="history_delete_confirm">Delete</string>
+    <string name="history_delete_cancel">Cancel</string>
+</resources>

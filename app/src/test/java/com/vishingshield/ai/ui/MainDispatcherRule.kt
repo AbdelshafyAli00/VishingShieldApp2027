@@ -1,4 +1,5 @@
 package com.vishingshield.ai.ui
+import com.vishingshield.ai.ui.theme.AppColors
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi

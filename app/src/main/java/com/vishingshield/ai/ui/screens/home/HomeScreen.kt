@@ -21,13 +21,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Call
-import androidx.compose.material.icons.filled.PersonOff
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -59,16 +56,21 @@ import com.vishingshield.ai.ui.theme.TextSizes
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import com.vishingshield.ai.R
+import com.vishingshield.ai.ui.components.TurnOffProtectionDialog
 
 @Composable
 fun HomeScreen(
     calls: List<CallRecord> = sampleCalls,
     isProtected: Boolean = true,  // حالة الحماية (هنربطها بحالة حقيقية بعدين)
-    isOfflineMode: Boolean = true,   // حالة Offline mode (من Settings)
     onViewAll: () -> Unit = {},   // بتتنادى لما تدوسي View All (MainActivity بتفتح بيها تاب Calls)
     onProfileClick: () -> Unit = {},   // أيقونة البروفايل فوق
     onProtectionClick: () -> Unit = {},   // بتتنادى لما تدوسي كارت الحماية
-    onCallClick: (CallRecord) -> Unit = {}   // بتتنادى لما تدوسي على مكالمة (بتفتح التفاصيل)
+    onCallClick: (CallRecord) -> Unit = {},   // بتتنادى لما تدوسي على مكالمة (بتفتح التفاصيل)
+    analysisCount: Int = 0,   // عدد التسجيلات اللي اتحللت (هنربطه لما نعمل History)
+    onAnalyzeRecording: () -> Unit = {},
+    onAnalysisHistory: () -> Unit = {},
+    isChecking: Boolean = isProtected,   // الحماية شغالة وفحص الأرقام مفعّل
+    needsPermission: Boolean = false   // المستخدم شغّلها بس صلاحية Call Log مش مسموحة
 ) {
     // نافذة "تقفلي الحماية؟" (بتظهر بس لما الحماية شغالة وإنتي بتقفليها)
     var showTurnOffDialog by rememberSaveable { mutableStateOf(false) }
@@ -87,6 +89,8 @@ fun HomeScreen(
         item {
             ProtectionStatusCard(
                 isProtected = isProtected,
+                isChecking = isChecking,
+                needsPermission = needsPermission,
                 onClick = {
                     // تشغيل الحماية بضغطة واحدة، لكن قفلها لازم تأكيد (عشان ما تتقفلش بالغلط)
                     if (isProtected) showTurnOffDialog = true else onProtectionClick()
@@ -94,7 +98,15 @@ fun HomeScreen(
             )
         }
         item { Spacer(Modifier.height(4.dp)) }   // مسافة إضافية بين الكارتين الكبار
-        item { FeaturesCard(isProtected = isProtected, isOfflineMode = isOfflineMode) }
+        item {
+            RecordingAnalysisCard(
+                historyCount = analysisCount,
+                onAnalyzeClick = onAnalyzeRecording,
+                onHistoryClick = onAnalysisHistory
+            )
+        }
+        item { Spacer(Modifier.height(4.dp)) }
+        item { FeaturesCard(isProtected = isChecking, onClick = onViewAll) }
         item { RecentActivityTitle(onViewAll = onViewAll) }
 
         // نعرض آخر 4 مكالمات بس في الصفحة الرئيسية، والباقي من "View All"
@@ -114,48 +126,6 @@ fun HomeScreen(
     }
 }
 
-// نافذة تأكيد قفل الحماية
-@Composable
-private fun TurnOffProtectionDialog(
-    onConfirm: () -> Unit,
-    onDismiss: () -> Unit
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = AppColors.Card,
-        title = {
-            Text(
-                text = stringResource(R.string.home_turn_off_title),
-                color = AppColors.TextPrimary,
-                fontWeight = FontWeight.SemiBold
-            )
-        },
-        text = {
-            Text(
-                text = stringResource(R.string.home_turn_off_message),
-                color = AppColors.TextSecondary
-            )
-        },
-        confirmButton = {
-            TextButton(onClick = onConfirm) {
-                Text(
-                    text = stringResource(R.string.home_turn_off_confirm),
-                    color = AppColors.DangerText,
-                    fontWeight = FontWeight.SemiBold
-                )
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(
-                    text = stringResource(R.string.action_cancel),
-                    color = AppColors.TextSecondary
-                )
-            }
-        }
-    )
-}
-
 // الهيدر بيستخدم المكون المشترك (نفس الحجم زي باقي الصفحات)
 @Composable
 private fun HomeHeader(onProfileClick: () -> Unit) {
@@ -172,7 +142,12 @@ private fun HomeHeader(onProfileClick: () -> Unit) {
 }
 
 @Composable
-fun ProtectionStatusCard(isProtected: Boolean, onClick: () -> Unit = {}) {
+fun ProtectionStatusCard(
+    isProtected: Boolean,
+    onClick: () -> Unit = {},
+    isChecking: Boolean = isProtected,
+    needsPermission: Boolean = false
+) {
     val cardColor = if (isProtected) AppColors.ProtectedCard else AppColors.DangerCard
     val borderColor = if (isProtected) AppColors.Teal else AppColors.DangerText
 
@@ -195,14 +170,20 @@ fun ProtectionStatusCard(isProtected: Boolean, onClick: () -> Unit = {}) {
 
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = stringResource(if (isProtected) R.string.home_protected else R.string.home_not_protected),
+                text = stringResource(R.string.home_call_protection),
                 color = AppColors.TextPrimary,
                 fontSize = TextSizes.CardTitle,
                 fontWeight = FontWeight.Bold
             )
 
             Text(
-                text = stringResource(if (isProtected) R.string.home_device_safe else R.string.home_turn_on_protection),
+                text = stringResource(
+                    when {
+                        needsPermission -> R.string.home_needs_permission
+                        isChecking -> R.string.home_checking_on
+                        else -> R.string.home_checking_off
+                    }
+                ),
                 color = AppColors.TextPrimary,
                 fontSize = TextSizes.Body
             )
@@ -218,7 +199,7 @@ fun ProtectionStatusCard(isProtected: Boolean, onClick: () -> Unit = {}) {
                 checkedTrackColor = AppColors.Teal,
                 checkedBorderColor = AppColors.Teal,
                 uncheckedThumbColor = AppColors.TextPrimary,
-                uncheckedTrackColor = AppColors.Background,
+                uncheckedTrackColor = AppColors.Inset,
                 uncheckedBorderColor = AppColors.DangerText
             )
         )
@@ -230,7 +211,7 @@ fun ProtectionShield(
     isProtected: Boolean,
     modifier: Modifier = Modifier
 ) {
-    val lineColor = if (isProtected) Color.White.copy(alpha = 0.85f) else AppColors.DangerText
+    val lineColor = if (isProtected) AppColors.Overlay.copy(alpha = 0.85f) else AppColors.DangerText
 
     Canvas(modifier = modifier) {
         val w = size.width
@@ -281,37 +262,23 @@ fun ProtectionShield(
 }
 
 @Composable
-fun FeaturesCard(isProtected: Boolean = true, isOfflineMode: Boolean = true) {
-    // لو الحماية مقفولة مفيش تحليل بيحصل أصلاً، فالكارتين لازم يبينوا كده
-    val offlineStatusRes = when {
-        !isOfflineMode -> R.string.feature_offline_status_off   // المفتاح مقفول من Settings
-        !isProtected -> R.string.feature_paused                 // المفتاح شغال بس الحماية مقفولة
-        else -> R.string.feature_offline_status
-    }
-    val offlineIsOn = isOfflineMode && isProtected
-
+fun FeaturesCard(isProtected: Boolean = true, onClick: () -> Unit = {}) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(Dimens.CardRadius))
             .background(AppColors.Card)
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(vertical = Dimens.ListSpacing)
     ) {
         FeatureRow(
             icon = Icons.Default.Call,
-            title = stringResource(R.string.feature_call_analysis),
+            title = stringResource(R.string.title_call_history),
             statusText = stringResource(
-                if (isProtected) R.string.feature_active else R.string.feature_call_analysis_off
+                if (isProtected) R.string.feature_active else R.string.feature_off
             ),
             // أخضر لو شغال، ورمادي لو مقفول
             statusColor = if (isProtected) AppColors.Teal else AppColors.TextSecondary
-        )
-
-        FeatureRow(
-            icon = Icons.Default.PersonOff,
-            title = stringResource(R.string.feature_offline_mode),
-            statusText = stringResource(offlineStatusRes),
-            statusColor = if (offlineIsOn) AppColors.Teal else AppColors.TextSecondary
         )
     }
 }
@@ -334,7 +301,7 @@ fun FeatureRow(
             modifier = Modifier
                 .size(Dimens.LeadingIconSize)
                 .clip(RoundedCornerShape(Dimens.TileRadius))
-                .background(Color.White.copy(alpha = 0.12f)),
+                .background(AppColors.Overlay.copy(alpha = 0.12f)),
             contentAlignment = Alignment.Center
         ) {
             Icon(

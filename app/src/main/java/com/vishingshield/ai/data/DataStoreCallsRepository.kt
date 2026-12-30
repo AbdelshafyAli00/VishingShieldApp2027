@@ -25,7 +25,7 @@ import java.io.IOException
  */
 
 // ملف منفصل عن ملف الإعدادات (واحد بس للتطبيق كله)، اسمه "calls"
-private val Context.callsDataStore: DataStore<Preferences> by preferencesDataStore(name = "calls")
+internal val Context.callsDataStore: DataStore<Preferences> by preferencesDataStore(name = "calls")
 
 class DataStoreCallsRepository(
     context: Context,
@@ -51,6 +51,8 @@ class DataStoreCallsRepository(
         val choices = prefs.toChoices()
         base.map(choices::applyTo)
     }
+
+    override val blockedNumbers: Flow<Set<String>> = safeData.map { it.toChoices().blockedNumbers(base) }
 
     override suspend fun setBlocked(number: String, blocked: Boolean) {
         update { it.withBlocked(number, blocked) }

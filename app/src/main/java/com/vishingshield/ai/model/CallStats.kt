@@ -1,19 +1,16 @@
 package com.vishingshield.ai.model
+import com.vishingshield.ai.ui.theme.AppColors
 
-/*
- ملخص الحماية اللي بيظهر في صفحة البروفايل. بيتحسب من المكالمات الفعلية (مش أرقام ثابتة).
-   analyzed = كل المكالمات اللي اتحللت
-   scams    = اللي التحليل اعتبرها نصب (ومش مصححة بـ "This is not a scam")
-   blocked  = المحظورة دلوقتي
- */
+// إحصائيات الأرقام، وكل رقم بيتعد مرة واحدة
 data class CallStats(
-    val analyzed: Int = 0,
-    val scams: Int = 0,
+    val checked: Int = 0,
+    val suspicious: Int = 0,
     val blocked: Int = 0
 )
 
 fun List<CallRecord>.stats(): CallStats = CallStats(
-    analyzed = size,
-    scams = count { !it.isSafe && !it.userMarkedSafe },
-    blocked = count { it.status == CallStatus.Blocked }
+    checked = map { it.number }.distinct().size,
+    suspicious = filter { it.reputation == Reputation.Suspicious }
+        .map { it.number }.distinct().size,
+    blocked = filter { it.isBlocked }.map { it.number }.distinct().size
 )
