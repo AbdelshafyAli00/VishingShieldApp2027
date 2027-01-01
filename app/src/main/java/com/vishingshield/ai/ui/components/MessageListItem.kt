@@ -1,6 +1,13 @@
 
 package com.vishingshield.ai.ui.components
 
+import com.vishingshield.ai.model.group
+import com.vishingshield.ai.model.DayGroup
+import com.vishingshield.ai.model.MINUTE_MS
+import com.vishingshield.ai.model.HOUR_MS
+import com.vishingshield.ai.model.DAY_MS
+import com.vishingshield.ai.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -89,6 +96,50 @@ private fun MessageType.style(): MessageStyle {
     }
 }
 
+// Shows built-in message texts in the selected language.
+@Composable
+private fun localizedMessageText(text: String): String = when (text) {
+    "Suspicious Number Identified" -> stringResource(R.string.msg_suspicious_title)
+    "A number in your history is marked suspicious." -> stringResource(R.string.msg_suspicious_body)
+    "Analysis Completed" -> stringResource(R.string.msg_analysis_title)
+    "Your recording analysis result is ready." -> stringResource(R.string.msg_analysis_body)
+    "Call History Checking Active" -> stringResource(R.string.msg_checking_title)
+    "Number checking is turned on." -> stringResource(R.string.msg_checking_body)
+    "Number Reputation Updated" -> stringResource(R.string.msg_reputation_title)
+    "The reputation of a number has changed." -> stringResource(R.string.msg_reputation_body)
+    "Number Report Saved" -> stringResource(R.string.msg_report_title)
+    "Your report was saved on this phone." -> stringResource(R.string.msg_report_body)
+    "Number Added to Blocked List" -> stringResource(R.string.msg_blocked_title)
+    "The number is on your blocked list in the app." -> stringResource(R.string.msg_blocked_body)
+    "Privacy Reminder" -> stringResource(R.string.msg_privacy_title)
+    "Review how Vishing Shield handles your data." -> stringResource(R.string.msg_privacy_body)
+    else -> text
+}
+
+// Same rules as MessageRecord.timeLabel(), using string resources.
+@Composable
+private fun localizedTimeLabel(message: MessageRecord): String {
+    val now = System.currentTimeMillis()
+    val diff = (now - message.timestamp).coerceAtLeast(0L)
+    val days = (diff / DAY_MS).toInt()
+
+    return when {
+        diff < MINUTE_MS -> stringResource(R.string.time_now)
+        diff < HOUR_MS -> stringResource(R.string.time_minutes, (diff / MINUTE_MS).toInt())
+        message.group(now) == DayGroup.Yesterday -> stringResource(R.string.time_yesterday)
+        diff < DAY_MS -> {
+            val hours = (diff / HOUR_MS).toInt()
+            if (hours == 1) stringResource(R.string.time_hour)
+            else stringResource(R.string.time_hours, hours)
+        }
+        days < 7 -> stringResource(R.string.time_days, days)
+        days < 14 -> stringResource(R.string.time_week)
+        days < 30 -> stringResource(R.string.time_weeks, days / 7)
+        days < 60 -> stringResource(R.string.time_month)
+        else -> stringResource(R.string.time_months, days / 30)
+    }
+}
+
 @Composable
 fun MessageListItem(
     message: MessageRecord,
@@ -120,7 +171,7 @@ fun MessageListItem(
             modifier = Modifier.weight(1f)
         ) {
             Text(
-                text = message.title,
+                text = localizedMessageText(message.title),
                 color = titleColor,
                 fontSize = TextSizes.Title,
                 fontWeight = FontWeight.SemiBold,
@@ -142,7 +193,7 @@ fun MessageListItem(
                 Spacer(Modifier.width(6.dp))
 
                 Text(
-                    text = message.body,
+                    text = localizedMessageText(message.body),
                     color = appColors.textSecondary,
                     fontSize = TextSizes.Body,
                     maxLines = 2,
@@ -151,7 +202,7 @@ fun MessageListItem(
             }
 
             Text(
-                text = message.timeLabel(),
+                text = localizedTimeLabel(message),
                 color = appColors.textSecondary,
                 fontSize = TextSizes.Caption,
                 modifier = Modifier.padding(

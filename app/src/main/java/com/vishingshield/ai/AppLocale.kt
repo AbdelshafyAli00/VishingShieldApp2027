@@ -3,6 +3,7 @@ package com.vishingshield.ai
 
 import android.content.Context
 import android.content.res.Configuration
+import android.content.res.Resources
 import java.util.Locale
 
 object AppLocale {
@@ -47,6 +48,8 @@ object AppLocale {
         val selectedLanguage = getSelectedLanguage(context)
 
         if (selectedLanguage == DEVICE) {
+            // Reset dates and numbers to the phone language.
+            Locale.setDefault(Resources.getSystem().configuration.locales[0])
             return context
         }
 

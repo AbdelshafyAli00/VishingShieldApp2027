@@ -1,6 +1,7 @@
 
 package com.vishingshield.ai.navigation
 
+import android.content.Context
 import android.Manifest
 import android.app.Activity
 import android.content.pm.PackageManager
@@ -604,7 +605,15 @@ fun MainShell(onLogOut: () -> Unit) {
                 composable("page_${SettingsPage.Theme.name}") {
                     ThemeScreen(
                         onBackClick = { back() },
-                        onApplyClick = { back() }
+                        onApplyClick = { selectedTheme ->
+
+                            context.getSharedPreferences("app_settings", Context.MODE_PRIVATE)
+                                .edit()
+                                .putString("app_theme", selectedTheme)
+                                .apply()
+
+                            (context as? Activity)?.recreate()
+                        }
                     )
                 }
 

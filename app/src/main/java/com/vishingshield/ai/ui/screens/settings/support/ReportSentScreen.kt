@@ -1,6 +1,9 @@
 
 package com.vishingshield.ai.ui.screens.settings.support
 
+import com.vishingshield.ai.ui.theme.themed
+import com.vishingshield.ai.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -21,11 +24,16 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val SuccessBackground = Color(0xFF141F3B)
-private val SuccessTurquoise = Color(0xFF4EE1C2)
-private val SuccessWhite = Color(0xFFFFFFFF)
-private val SuccessMuted = Color(0xFFA9B9D0)
-private val SuccessCircle = Color(0xFF193D4A)
+private val SuccessBackground: Color
+    @Composable get() = themed(Color(0xFF141F3B)) { background }
+private val SuccessTurquoise: Color
+    @Composable get() = themed(Color(0xFF4EE1C2)) { primary }
+private val SuccessWhite: Color
+    @Composable get() = themed(Color(0xFFFFFFFF)) { textPrimary }
+private val SuccessMuted: Color
+    @Composable get() = themed(Color(0xFFA9B9D0)) { textSecondary }
+private val SuccessCircle: Color
+    @Composable get() = themed(Color(0xFF193D4A)) { protectedCard }
 
 @Composable
 fun ReportSentScreen(
@@ -57,13 +65,14 @@ fun ReportSentScreen(
                     ),
                 contentAlignment = Alignment.Center
             ) {
+                val successTurquoiseColor = SuccessTurquoise
                 Canvas(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(34.dp)
                 ) {
                     drawLine(
-                        color = SuccessTurquoise,
+                        color = successTurquoiseColor,
                         start = Offset(
                             x = size.width * 0.08f,
                             y = size.height * 0.52f
@@ -77,7 +86,7 @@ fun ReportSentScreen(
                     )
 
                     drawLine(
-                        color = SuccessTurquoise,
+                        color = successTurquoiseColor,
                         start = Offset(
                             x = size.width * 0.38f,
                             y = size.height * 0.82f
@@ -94,7 +103,7 @@ fun ReportSentScreen(
                 // Circle border
                 Canvas(modifier = Modifier.fillMaxSize()) {
                     drawCircle(
-                        color = SuccessTurquoise.copy(alpha = 0.45f),
+                        color = successTurquoiseColor.copy(alpha = 0.45f),
                         style = androidx.compose.ui.graphics.drawscope.Stroke(
                             width = 1.dp.toPx()
                         )
@@ -105,7 +114,7 @@ fun ReportSentScreen(
             Spacer(modifier = Modifier.height(24.dp))
 
             Text(
-                text = "Report sent",
+                text = stringResource(R.string.sent_title),
                 color = SuccessWhite,
                 fontSize = 24.sp,
                 fontWeight = FontWeight.Bold,
@@ -115,8 +124,7 @@ fun ReportSentScreen(
             Spacer(modifier = Modifier.height(12.dp))
 
             Text(
-                text = "Thanks for letting us know. We received\n" +
-                        "your report and will look into it.",
+                text = stringResource(R.string.sent_body),
                 color = SuccessMuted,
                 fontSize = 15.sp,
                 lineHeight = 23.sp,
@@ -139,7 +147,7 @@ fun ReportSentScreen(
             )
         ) {
             Text(
-                text = "Done",
+                text = stringResource(R.string.sent_done),
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold
             )

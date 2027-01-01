@@ -45,12 +45,14 @@ fun LanguageScreen(
     val savedLanguage = AppLocale.getSelectedLanguage(context)
     val isChanged = selectedLanguage != savedLanguage
 
-    val deviceLanguage = remember {
+    val appLocale = context.resources.configuration.locales[0]
+
+    val deviceLanguage = remember(appLocale) {
         val systemLocale =
             android.content.res.Resources.getSystem()
                 .configuration.locales[0]
 
-        systemLocale.getDisplayLanguage(Locale.ENGLISH)
+        systemLocale.getDisplayLanguage(appLocale)
             .replaceFirstChar { it.uppercase() }
     }
 

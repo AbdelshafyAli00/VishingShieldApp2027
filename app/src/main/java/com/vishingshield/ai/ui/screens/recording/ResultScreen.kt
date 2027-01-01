@@ -589,7 +589,12 @@ private fun FindingRow(
             Spacer(Modifier.height(4.dp))
 
             Text(
-                finding.reason,
+                when (finding.reason) {
+                    "Anyone can claim to work at your bank" -> stringResource(R.string.reason_demo_impersonation)
+                    "Rushing you leaves no time to check" -> stringResource(R.string.reason_demo_pressure)
+                    "A bank will never ask for your code" -> stringResource(R.string.reason_demo_code)
+                    else -> finding.reason
+                },
                 color = appColors.textSecondary,
                 fontSize = TextSizes.Caption
             )

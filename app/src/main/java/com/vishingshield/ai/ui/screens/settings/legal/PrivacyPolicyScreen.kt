@@ -1,6 +1,8 @@
 
 package com.vishingshield.ai.ui.screens.settings.legal
 
+import androidx.compose.runtime.Composable
+import com.vishingshield.ai.ui.theme.themed
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -26,12 +28,18 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.tooling.preview.Preview
 import com.vishingshield.ai.R
 
-private val PrivacyBackground = Color(0xFF141F3B)
-private val PrivacyCard = Color(0xFF24365F)
-private val PrivacyTurquoise = Color(0xFF4EE1C2)
-private val PrivacyWhite = Color(0xFFFFFFFF)
-private val PrivacyMuted = Color(0xFFA9B9D0)
-private val PrivacyBorder = Color(0xFF405477)
+private val PrivacyBackground: Color
+    @Composable get() = themed(Color(0xFF141F3B)) { background }
+private val PrivacyCard: Color
+    @Composable get() = themed(Color(0xFF24365F)) { surface }
+private val PrivacyTurquoise: Color
+    @Composable get() = themed(Color(0xFF4EE1C2)) { primary }
+private val PrivacyWhite: Color
+    @Composable get() = themed(Color(0xFFFFFFFF)) { textPrimary }
+private val PrivacyMuted: Color
+    @Composable get() = themed(Color(0xFFA9B9D0)) { textSecondary }
+private val PrivacyBorder: Color
+    @Composable get() = themed(Color(0xFF405477)) { inputBackground }
 
 private data class PrivacySection(
     val number: String,
@@ -147,8 +155,8 @@ fun PrivacyPolicyScreen(
                         .background(
                             Brush.linearGradient(
                                 colors = listOf(
-                                    Color(0xFF20545D),
-                                    Color(0xFF24365F)
+                                    themed(Color(0xFF20545D)) { protectedCard },
+                                    themed(Color(0xFF24365F)) { surface }
                                 )
                             )
                         )
@@ -345,7 +353,7 @@ private fun PrivacySectionRow(
             modifier = Modifier
                 .size(36.dp)
                 .background(
-                    Color(0xFF28536A),
+                    themed(Color(0xFF28536A)) { protectedCard },
                     RoundedCornerShape(11.dp)
                 ),
             contentAlignment = Alignment.Center

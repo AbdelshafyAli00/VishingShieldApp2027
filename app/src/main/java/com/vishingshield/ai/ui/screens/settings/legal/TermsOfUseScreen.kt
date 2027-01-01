@@ -1,6 +1,7 @@
 
 package com.vishingshield.ai.ui.screens.settings.legal
 
+import com.vishingshield.ai.ui.theme.themed
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -22,12 +23,18 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.tooling.preview.Preview
 import com.vishingshield.ai.R
 
-private val TermsBackground = Color(0xFF141F3B)
-private val TermsCard = Color(0xFF24365F)
-private val TermsTurquoise = Color(0xFF4EE1C2)
-private val TermsWhite = Color(0xFFFFFFFF)
-private val TermsMuted = Color(0xFFA9B9D0)
-private val TermsDivider = Color(0xFF35476A)
+private val TermsBackground: Color
+    @Composable get() = themed(Color(0xFF141F3B)) { background }
+private val TermsCard: Color
+    @Composable get() = themed(Color(0xFF24365F)) { surface }
+private val TermsTurquoise: Color
+    @Composable get() = themed(Color(0xFF4EE1C2)) { primary }
+private val TermsWhite: Color
+    @Composable get() = themed(Color(0xFFFFFFFF)) { textPrimary }
+private val TermsMuted: Color
+    @Composable get() = themed(Color(0xFFA9B9D0)) { textSecondary }
+private val TermsDivider: Color
+    @Composable get() = themed(Color(0xFF35476A)) { inputBackground }
 
 private data class TermItem(
     val number: String,
@@ -144,8 +151,8 @@ fun TermsOfUseScreen(
                         .background(
                             Brush.linearGradient(
                                 colors = listOf(
-                                    Color(0xFF20545D),
-                                    Color(0xFF24365F)
+                                    themed(Color(0xFF20545D)) { protectedCard },
+                                    themed(Color(0xFF24365F)) { surface }
                                 )
                             )
                         )
@@ -267,7 +274,9 @@ private fun TermRow(
             modifier = Modifier
                 .size(30.dp)
                 .background(
-                    color = item.badgeColor,
+                    color = themed(item.badgeColor) {
+                    if (item.badgeColor == Color(0xFF51465C)) inputBackground else protectedCard
+                },
                     shape = RoundedCornerShape(9.dp)
                 ),
             contentAlignment = Alignment.Center

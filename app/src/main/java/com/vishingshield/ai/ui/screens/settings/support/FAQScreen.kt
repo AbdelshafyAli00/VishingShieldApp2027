@@ -1,6 +1,10 @@
 
 package com.vishingshield.ai.ui.screens.settings.support
 
+import androidx.compose.runtime.Composable
+import com.vishingshield.ai.ui.theme.themed
+import com.vishingshield.ai.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -24,41 +28,46 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val FaqBackground = Color(0xFF141F3B)
-private val FaqCard = Color(0xFF24365F)
-private val FaqTurquoise = Color(0xFF4EE1C2)
-private val FaqWhite = Color(0xFFFFFFFF)
-private val FaqMuted = Color(0xFFA9B9D0)
+private val FaqBackground: Color
+    @Composable get() = themed(Color(0xFF141F3B)) { background }
+private val FaqCard: Color
+    @Composable get() = themed(Color(0xFF24365F)) { surface }
+private val FaqTurquoise: Color
+    @Composable get() = themed(Color(0xFF4EE1C2)) { primary }
+private val FaqWhite: Color
+    @Composable get() = themed(Color(0xFFFFFFFF)) { textPrimary }
+private val FaqMuted: Color
+    @Composable get() = themed(Color(0xFFA9B9D0)) { textSecondary }
 
 private data class FAQItem(
-    val question: String,
-    val answer: String
+    val question: Int,
+    val answer: Int
 )
 
 private val faqItems = listOf(
     FAQItem(
-        "What is Vishing Shield?",
-        "Vishing Shield is an app that helps you spot the warning signs of voice phishing (vishing) and suspicious calls, so you can stay protected."
+        R.string.faq_q1,
+        R.string.faq_a1
     ),
     FAQItem(
-        "How does call protection work?",
-        "Vishing Shield analyzes audio recordings provided by the user. It checks for suspicious signs and provides a risk score with an explanation of the detected warning signs."
+        R.string.faq_q2,
+        R.string.faq_a2
     ),
     FAQItem(
-        "Does Vishing Shield work offline?",
-        "The current prototype may require an internet connection to perform AI-powered audio analysis. Offline availability is not guaranteed."
+        R.string.faq_q3,
+        R.string.faq_a3
     ),
     FAQItem(
-        "Does the app record my calls?",
-        "No. The current prototype analyzes audio recordings that you provide. It does not automatically record your phone calls or monitor live conversations."
+        R.string.faq_q4,
+        R.string.faq_a4
     ),
     FAQItem(
-        "What should I do if a call is flagged?",
-        "Be cautious with the caller's requests. Never share your passwords, PINs, or OTP codes. Contact the organization through its official channels if you need to verify a request."
+        R.string.faq_q5,
+        R.string.faq_a5
     ),
     FAQItem(
-        "Can it detect every scam call?",
-        "No. Vishing Shield helps identify possible warning signs, but no detection system can guarantee that every fraudulent call will be detected."
+        R.string.faq_q6,
+        R.string.faq_a6
     )
 )
 
@@ -93,7 +102,7 @@ fun FAQScreen(
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                        contentDescription = "Back",
+                        contentDescription = stringResource(R.string.common_back),
                         tint = FaqWhite,
                         modifier = Modifier.size(23.dp)
                     )
@@ -103,14 +112,14 @@ fun FAQScreen(
 
                 Column {
                     Text(
-                        text = "FAQs",
+                        text = stringResource(R.string.faq_title),
                         color = FaqWhite,
                         fontSize = 24.sp,
                         fontWeight = FontWeight.Bold
                     )
 
                     Text(
-                        text = "Find answers to common questions",
+                        text = stringResource(R.string.faq_subtitle),
                         color = FaqMuted,
                         fontSize = 14.sp
                     )
@@ -161,7 +170,7 @@ fun FAQScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = item.question,
+                                    text = stringResource(item.question),
                                     color = FaqWhite,
                                     fontSize = 15.sp,
                                     fontWeight = FontWeight.Bold,
@@ -177,9 +186,9 @@ fun FAQScreen(
                                         Icons.Outlined.KeyboardArrowDown
                                     },
                                     contentDescription = if (isExpanded) {
-                                        "Collapse answer"
+                                        stringResource(R.string.faq_collapse)
                                     } else {
-                                        "Expand answer"
+                                        stringResource(R.string.faq_expand)
                                     },
                                     tint = if (isExpanded) {
                                         FaqTurquoise
@@ -194,7 +203,7 @@ fun FAQScreen(
                                 Spacer(modifier = Modifier.height(16.dp))
 
                                 Text(
-                                    text = item.answer,
+                                    text = stringResource(item.answer),
                                     color = FaqMuted,
                                     fontSize = 14.sp,
                                     lineHeight = 21.sp
@@ -226,14 +235,14 @@ fun FAQScreen(
                     modifier = Modifier
                         .size(42.dp)
                         .background(
-                            Color(0xFF28536A),
+                            themed(Color(0xFF28536A)) { protectedCard },
                             CircleShape
                         ),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.ChatBubbleOutline,
-                        contentDescription = "Support",
+                        contentDescription = stringResource(R.string.contact_support_cd),
                         tint = FaqTurquoise,
                         modifier = Modifier.size(22.dp)
                     )
@@ -245,7 +254,7 @@ fun FAQScreen(
                     modifier = Modifier.weight(1f)
                 ) {
                     Text(
-                        text = "Still need help?",
+                        text = stringResource(R.string.faq_still_help),
                         color = FaqWhite,
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold
@@ -254,7 +263,7 @@ fun FAQScreen(
                     Spacer(modifier = Modifier.height(4.dp))
 
                     Text(
-                        text = "Our team is happy to answer.",
+                        text = stringResource(R.string.faq_team),
                         color = FaqMuted,
                         fontSize = 13.sp,
                         lineHeight = 17.sp
@@ -276,7 +285,7 @@ fun FAQScreen(
                     )
                 ) {
                     Text(
-                        text = "Contact us",
+                        text = stringResource(R.string.faq_contact),
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold
                     )

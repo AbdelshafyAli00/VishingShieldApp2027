@@ -1,5 +1,8 @@
 package com.vishingshield.ai.ui.screens.settings
 
+import androidx.compose.ui.platform.LocalContext
+import android.content.Context
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -65,6 +68,10 @@ fun SettingsScreen(
     var showLogOutDialog by rememberSaveable {
         mutableStateOf(false)
     }
+
+    val savedTheme = LocalContext.current
+        .getSharedPreferences("app_settings", Context.MODE_PRIVATE)
+        .getString("app_theme", "Dark Mode")
 
     ScreenContainer(title = stringResource(R.string.nav_settings)) {
         Column(
@@ -141,7 +148,13 @@ fun SettingsScreen(
                     SettingsItem.Link(
                         icon = Icons.Outlined.Language,
                         title = stringResource(R.string.settings_language),
-                        value = stringResource(R.string.settings_value_english),
+                        value = stringResource(
+                            if (LocalConfiguration.current.locales[0].language == "ar") {
+                                R.string.language_screen_arabic
+                            } else {
+                                R.string.settings_value_english
+                            }
+                        ),
                         onClick = {
                             onOpenPage(SettingsPage.Language)
                         }
@@ -149,7 +162,13 @@ fun SettingsScreen(
                     SettingsItem.Link(
                         icon = Icons.Outlined.Palette,
                         title = stringResource(R.string.settings_theme),
-                        value = stringResource(R.string.settings_value_dark),
+                        value = stringResource(
+                            when (savedTheme) {
+                                "Light Mode" -> R.string.settings_value_light
+                                "System Mode" -> R.string.settings_value_system
+                                else -> R.string.settings_value_dark
+                            }
+                        ),
                         onClick = {
                             onOpenPage(SettingsPage.Theme)
                         }

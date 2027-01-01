@@ -1,6 +1,8 @@
 
 package com.vishingshield.ai.ui.screens.settings.preferences
 
+import androidx.compose.ui.platform.LocalContext
+import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -29,11 +31,16 @@ fun ThemeScreen(
 ) {
     val colors = LocalAppColors.current
 
+    val context = LocalContext.current
+    val savedTheme = context
+        .getSharedPreferences("app_settings", Context.MODE_PRIVATE)
+        .getString("app_theme", "Dark Mode") ?: "Dark Mode"
+
     var selectedTheme by remember {
-        mutableStateOf("Dark Mode")
+        mutableStateOf(savedTheme)
     }
 
-    val isChanged = selectedTheme != "Dark Mode"
+    val isChanged = selectedTheme != savedTheme
 
     Box(
         modifier = Modifier

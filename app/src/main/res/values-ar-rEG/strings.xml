@@ -395,12 +395,12 @@
     <string name="my_numbers_screen_add">إضافة</string>
     <string name="my_numbers_screen_save">حفظ</string>
     <string name="my_numbers_screen_verify_title">التحقق من الرقم</string>
-    <string name="my_numbers_screen_verify_message">ده تحقق محلي مؤقت. هيتم وضع علامة تم التحقق على الرقم على الجهاز ده فقط. التحقق الفعلي باستخدام رمز OTP هيتربط لاحقًا.</string>
+    <string name="my_numbers_screen_verify_message">هذا تحقق محلي مؤقت. سيتم وضع علامة «تم التحقق» على الرقم على هذا الجهاز فقط، وسيتم ربط التحقق الفعلي باستخدام رمز OTP لاحقًا.</string>
     <string name="my_numbers_screen_confirm">تأكيد</string>
     <string name="my_numbers_screen_cancel">إلغاء</string>
     <string name="my_numbers_screen_phone_label">رقم الهاتف</string>
     <string name="my_numbers_screen_phone_placeholder">+20 1XX XXX XXXX</string>
-    <string name="my_numbers_screen_duplicate_error">رقم الهاتف ده موجود بالفعل.</string>
+    <string name="my_numbers_screen_duplicate_error">رقم الهاتف هذا موجود بالفعل.</string>
     <string name="my_numbers_screen_verified">تم التحقق</string>
     <string name="my_numbers_screen_not_verified">لم يتم التحقق</string>
     <string name="my_numbers_screen_verify">تحقق</string>

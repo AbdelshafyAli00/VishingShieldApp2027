@@ -1,6 +1,7 @@
 
 package com.vishingshield.ai.call
 
+import com.vishingshield.ai.AppLocale
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.os.Build
@@ -125,6 +126,9 @@ class BlockedCallScreeningService : CallScreeningService() {
 
         val manager = NotificationManagerCompat.from(this)
 
+        // Use the language selected inside the app.
+        val localized = AppLocale.wrapContext(this)
+
         if (!manager.areNotificationsEnabled()) {
             return
         }
@@ -134,7 +138,7 @@ class BlockedCallScreeningService : CallScreeningService() {
 
             val channel = NotificationChannel(
                 "call_alerts",
-                getString(R.string.alert_channel),
+                localized.getString(R.string.alert_channel),
                 NotificationManager.IMPORTANCE_HIGH
             )
 
@@ -142,9 +146,9 @@ class BlockedCallScreeningService : CallScreeningService() {
                 .createNotificationChannel(channel)
         }
 
-        val title = getString(R.string.alert_suspicious)
+        val title = localized.getString(R.string.alert_suspicious)
 
-        val text = getString(
+        val text = localized.getString(
             R.string.alert_text,
             info.name ?: number,
             info.reportCount
