@@ -1,3 +1,4 @@
+
 package com.vishingshield.ai.data
 
 import com.vishingshield.ai.model.DetectionSettings
@@ -6,20 +7,29 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 
 /*
- مصدر إعدادات الفحص. التعديل بيتعمل بدالة (transform) على القيمة الحالية،
- فمفيش خطر إن تعديلين متتاليين يمسحوا بعض.
+ * Source of detection settings.
+ * Updates are applied to the current value using a transform function.
  */
 interface DetectionRepository {
     val detection: Flow<DetectionSettings>
-    suspend fun update(transform: (DetectionSettings) -> DetectionSettings)
+
+    suspend fun update(
+        transform: (DetectionSettings) -> DetectionSettings
+    )
 }
 
-// نسخة تجريبية في الذاكرة (للمعاينة والاختبارات)
-class FakeDetectionRepository(initial: DetectionSettings = DetectionSettings()) : DetectionRepository {
+// In-memory implementation for previews and testing.
+class FakeDetectionRepository(
+    initial: DetectionSettings = DetectionSettings()
+) : DetectionRepository {
+
     private val state = MutableStateFlow(initial)
+
     override val detection: Flow<DetectionSettings> = state
 
-    override suspend fun update(transform: (DetectionSettings) -> DetectionSettings) {
+    override suspend fun update(
+        transform: (DetectionSettings) -> DetectionSettings
+    ) {
         state.update(transform)
     }
 }

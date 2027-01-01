@@ -1,3 +1,4 @@
+
 package com.vishingshield.ai.navigation
 
 import android.net.Uri
@@ -31,6 +32,7 @@ private object Routes {
     const val ONBOARDING1 = "onboarding1"
     const val ONBOARDING2 = "onboarding2"
     const val ONBOARDING3 = "onboarding3"
+
     const val LOGIN = "login"
 
     const val FORGET_PASSWORD = "forget_password"
@@ -44,6 +46,7 @@ private object Routes {
 
     const val ACCOUNT_INFO = "account_info"
     const val PHONE_SETUP2 = "phone_setup2"
+
     const val HOME = "home"
 }
 
@@ -230,7 +233,7 @@ fun AppNavigation() {
                 onVerifyClick = { code ->
 
                     if (flow == "signup") {
-                        // الرقم اتأكد خلاص، فزرار الرجوع مايرجعش لصفحة الكود
+                        // Phone verified: continue to account information.
                         navController.navigate(Routes.ACCOUNT_INFO) {
                             popUpTo(Routes.PHONE_SETUP1) {
                                 inclusive = true
@@ -251,7 +254,7 @@ fun AppNavigation() {
         composable(Routes.ACCOUNT_INFO) {
             AccountInfoScreen(
                 onSignUpClick = { name, email, password, confirmPassword ->
-                    // الحساب اتعمل، فمانرجعش لفورم التسجيل
+                    // Account created: continue to the second phone setup.
                     navController.navigate(Routes.PHONE_SETUP2) {
                         popUpTo(Routes.ACCOUNT_INFO) {
                             inclusive = true
@@ -279,7 +282,7 @@ fun AppNavigation() {
             )
         }
 
-        // الصفحات الرئيسية بعد تسجيل الدخول
+        // Main application pages after login
         composable(Routes.HOME) {
             MainShell(
                 onLogOut = {

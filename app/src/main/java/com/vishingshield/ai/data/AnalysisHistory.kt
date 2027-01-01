@@ -1,3 +1,4 @@
+
 package com.vishingshield.ai.data
 
 import android.content.Context
@@ -15,7 +16,7 @@ import org.json.JSONObject
 import java.io.IOException
 import java.util.UUID
 
-// تحليل واحد محفوظ في السجل
+// One saved analysis record.
 data class AnalysisRecord(
     val id: String = UUID.randomUUID().toString(),
     val uri: String,
@@ -28,69 +29,115 @@ data class AnalysisRecord(
     val timestamp: Long = System.currentTimeMillis()
 )
 
-// ملف منفصل تماماً عن المكالمات، اسمه "analysis_history"
-internal val Context.analysisDataStore: DataStore<Preferences> by preferencesDataStore(name = "analysis_history")
+// Separate DataStore for analysis history.
+// It does not share storage with call history.
+internal val Context.analysisDataStore: DataStore<Preferences> by
+preferencesDataStore(name = "analysis_history")
 
 class AnalysisHistoryStore(context: Context) {
 
     private val dataStore = context.applicationContext.analysisDataStore
+
     private val key = stringPreferencesKey("records")
 
-    // الأحدث أولاً
+    // Returns records sorted from newest to oldest.
     val records: Flow<List<AnalysisRecord>> = dataStore.data
-        .catch { error -> if (error is IOException) emit(emptyPreferences()) else throw error }
-        .map { prefs -> decode(prefs[key]) }
+        .catch { error ->
+            if (error is IOException) {
+                emit(emptyPreferences())
+            } else {
+                throw error
+            }
+        }
+        .map { preferences ->
+            decode(preferences[key])
+        }
 
+    // Add a new record at the beginning of the history.
     suspend fun add(record: AnalysisRecord) {
-        dataStore.edit { prefs -> prefs[key] = encode(listOf(record) + decode(prefs[key])) }
-    }
+        dataStore.edit { preferences ->
+            val currentRecords = decode(preferences[key])
 
-    suspend fun delete(id: String) {
-        dataStore.edit { prefs -> prefs[key] = encode(decode(prefs[key]).filter { it.id != id }) }
-    }
-
-    suspend fun clear() {
-        dataStore.edit { it.clear() }
-    }
-
-    private fun encode(records: List<AnalysisRecord>): String {
-        val array = JSONArray()
-        records.forEach {
-            array.put(
-                JSONObject()
-                    .put("id", it.id)
-                    .put("uri", it.uri)
-                    .put("name", it.name)
-                    .put("durationMs", it.durationMs)
-                    .put("sizeBytes", it.sizeBytes)
-                    .put("score", it.score)
-                    .put("patterns", it.patterns)
-                    .put("response", it.response.toJson())
-                    .put("timestamp", it.timestamp)
+            preferences[key] = encode(
+                listOf(record) + currentRecords
             )
         }
+    }
+
+    // Delete one record by its ID.
+    suspend fun delete(id: String) {
+        dataStore.edit { preferences ->
+            val updatedRecords = decode(preferences[key])
+                .filterNot { it.id == id }
+
+            preferences[key] = encode(updatedRecords)
+        }
+    }
+
+    // Clear analysis history only.
+    suspend fun clear() {
+        dataStore.edit { preferences ->
+            preferences.remove(key)
+        }
+    }
+
+    // Convert records into JSON.
+    private fun encode(records: List<AnalysisRecord>): String {
+
+        val array = JSONArray()
+
+        records.forEach { record ->
+
+            array.put(
+                JSONObject()
+                    .put("id", record.id)
+                    .put("uri", record.uri)
+                    .put("name", record.name)
+                    .put("durationMs", record.durationMs)
+                    .put("sizeBytes", record.sizeBytes)
+                    .put("score", record.score)
+                    .put("patterns", record.patterns)
+                    .put("response", record.response.toJson())
+                    .put("timestamp", record.timestamp)
+            )
+        }
+
         return array.toString()
     }
 
+    // Restore records from JSON.
     private fun decode(json: String?): List<AnalysisRecord> {
-        if (json.isNullOrEmpty()) return emptyList()
+
+        if (json.isNullOrEmpty()) {
+            return emptyList()
+        }
+
         return runCatching {
+
             val array = JSONArray(json)
-            List(array.length()) { i ->
-                val o = array.getJSONObject(i)
+
+            List(array.length()) { index ->
+
+                val obj = array.getJSONObject(index)
+
                 AnalysisRecord(
-                    id = o.getString("id"),
-                    uri = o.getString("uri"),
-                    name = o.getString("name"),
-                    durationMs = o.getLong("durationMs"),
-                    sizeBytes = o.getLong("sizeBytes"),
-                    score = o.getInt("score"),
-                    patterns = o.getInt("patterns"),
-                    response = o.optJSONObject("response")?.let(AnalysisResponse::fromJson)
-                        ?: AnalysisResponse(o.getInt("score"), isDemo = true),
-                    timestamp = o.getLong("timestamp")
+                    id = obj.getString("id"),
+                    uri = obj.getString("uri"),
+                    name = obj.getString("name"),
+                    durationMs = obj.getLong("durationMs"),
+                    sizeBytes = obj.getLong("sizeBytes"),
+                    score = obj.getInt("score"),
+                    patterns = obj.getInt("patterns"),
+                    response = obj.optJSONObject("response")
+                        ?.let(AnalysisResponse::fromJson)
+                        ?: AnalysisResponse(
+                            obj.getInt("score"),
+                            isDemo = true
+                        ),
+                    timestamp = obj.getLong("timestamp")
                 )
             }.sortedByDescending { it.timestamp }
+
         }.getOrDefault(emptyList())
     }
 }

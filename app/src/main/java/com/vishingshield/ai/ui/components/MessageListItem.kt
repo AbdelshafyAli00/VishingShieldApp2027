@@ -1,6 +1,13 @@
+
 package com.vishingshield.ai.ui.components
 
-import androidx.compose.ui.draw.clip
+import com.vishingshield.ai.model.group
+import com.vishingshield.ai.model.DayGroup
+import com.vishingshield.ai.model.MINUTE_MS
+import com.vishingshield.ai.model.HOUR_MS
+import com.vishingshield.ai.model.DAY_MS
+import com.vishingshield.ai.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -25,6 +32,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
@@ -38,14 +46,6 @@ import com.vishingshield.ai.model.timeLabel
 import com.vishingshield.ai.ui.theme.Dimens
 import com.vishingshield.ai.ui.theme.LocalAppColors
 import com.vishingshield.ai.ui.theme.TextSizes
-
-/*
- ============================================================
- كارت الرسالة المشترك (صفحة Messages، وممكن أي صفحة تانية تحتاجه).
- شكل كل نوع رسالة متعرّف هنا مرة واحدة: لون النقطة، والمربع الملون اللي على اليمين، والأيقونة.
- الرسالة المقروءة بتبان أهدى شوية (النص أخف) عن الجديدة.
- ============================================================
-*/
 
 private data class MessageStyle(
     val icon: ImageVector,
@@ -96,6 +96,50 @@ private fun MessageType.style(): MessageStyle {
     }
 }
 
+// Shows built-in message texts in the selected language.
+@Composable
+private fun localizedMessageText(text: String): String = when (text) {
+    "Suspicious Number Identified" -> stringResource(R.string.msg_suspicious_title)
+    "A number in your history is marked suspicious." -> stringResource(R.string.msg_suspicious_body)
+    "Analysis Completed" -> stringResource(R.string.msg_analysis_title)
+    "Your recording analysis result is ready." -> stringResource(R.string.msg_analysis_body)
+    "Call History Checking Active" -> stringResource(R.string.msg_checking_title)
+    "Number checking is turned on." -> stringResource(R.string.msg_checking_body)
+    "Number Reputation Updated" -> stringResource(R.string.msg_reputation_title)
+    "The reputation of a number has changed." -> stringResource(R.string.msg_reputation_body)
+    "Number Report Saved" -> stringResource(R.string.msg_report_title)
+    "Your report was saved on this phone." -> stringResource(R.string.msg_report_body)
+    "Number Added to Blocked List" -> stringResource(R.string.msg_blocked_title)
+    "The number is on your blocked list in the app." -> stringResource(R.string.msg_blocked_body)
+    "Privacy Reminder" -> stringResource(R.string.msg_privacy_title)
+    "Review how Vishing Shield handles your data." -> stringResource(R.string.msg_privacy_body)
+    else -> text
+}
+
+// Same rules as MessageRecord.timeLabel(), using string resources.
+@Composable
+private fun localizedTimeLabel(message: MessageRecord): String {
+    val now = System.currentTimeMillis()
+    val diff = (now - message.timestamp).coerceAtLeast(0L)
+    val days = (diff / DAY_MS).toInt()
+
+    return when {
+        diff < MINUTE_MS -> stringResource(R.string.time_now)
+        diff < HOUR_MS -> stringResource(R.string.time_minutes, (diff / MINUTE_MS).toInt())
+        message.group(now) == DayGroup.Yesterday -> stringResource(R.string.time_yesterday)
+        diff < DAY_MS -> {
+            val hours = (diff / HOUR_MS).toInt()
+            if (hours == 1) stringResource(R.string.time_hour)
+            else stringResource(R.string.time_hours, hours)
+        }
+        days < 7 -> stringResource(R.string.time_days, days)
+        days < 14 -> stringResource(R.string.time_week)
+        days < 30 -> stringResource(R.string.time_weeks, days / 7)
+        days < 60 -> stringResource(R.string.time_month)
+        else -> stringResource(R.string.time_months, days / 30)
+    }
+}
+
 @Composable
 fun MessageListItem(
     message: MessageRecord,
@@ -105,7 +149,6 @@ fun MessageListItem(
     val appColors = LocalAppColors.current
     val style = message.type.style()
 
-    // المقروءة: العنوان أخف شوية عشان الجديدة تلفت النظر أكتر
     val titleColor = if (message.isRead) {
         appColors.textPrimary.copy(alpha = 0.75f)
     } else {
@@ -124,10 +167,11 @@ fun MessageListItem(
             ),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // weight(1f) عشان النص الطويل ما يزقش المربع الملون
-        Column(modifier = Modifier.weight(1f)) {
+        Column(
+            modifier = Modifier.weight(1f)
+        ) {
             Text(
-                text = message.title,
+                text = localizedMessageText(message.title),
                 color = titleColor,
                 fontSize = TextSizes.Title,
                 fontWeight = FontWeight.SemiBold,
@@ -135,7 +179,6 @@ fun MessageListItem(
                 overflow = TextOverflow.Ellipsis
             )
 
-            // النقطة + نص الرسالة
             Row(
                 modifier = Modifier.padding(top = 4.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -150,7 +193,7 @@ fun MessageListItem(
                 Spacer(Modifier.width(6.dp))
 
                 Text(
-                    text = message.body,
+                    text = localizedMessageText(message.body),
                     color = appColors.textSecondary,
                     fontSize = TextSizes.Body,
                     maxLines = 2,
@@ -158,18 +201,19 @@ fun MessageListItem(
                 )
             }
 
-            // الوقت: بيبدأ من نفس مكان نص الرسالة (بعد النقطة)
             Text(
-                text = message.timeLabel(),
+                text = localizedTimeLabel(message),
                 color = appColors.textSecondary,
                 fontSize = TextSizes.Caption,
-                modifier = Modifier.padding(start = 14.dp, top = 4.dp)
+                modifier = Modifier.padding(
+                    start = 14.dp,
+                    top = 4.dp
+                )
             )
         }
 
         Spacer(Modifier.width(12.dp))
 
-        // المربع الملون اللي فيه أيقونة النوع (حجم ثابت)
         Box(
             modifier = Modifier
                 .size(Dimens.LeadingIconSize)
@@ -187,7 +231,11 @@ fun MessageListItem(
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFF18253F, widthDp = 412)
+@Preview(
+    showBackground = true,
+    backgroundColor = 0xFF18253F,
+    widthDp = 412
+)
 @Composable
 private fun MessageListItemPreview() {
     Column(

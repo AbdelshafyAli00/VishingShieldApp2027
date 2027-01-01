@@ -6,12 +6,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import com.vishingshield.ai.R
 
 data class LoginUiState(
     val email: String = "",
     val password: String = "",
-    val emailError: String? = null,
-    val passwordError: String? = null,
+    val emailError: Int? = null,
+    val passwordError: Int? = null,
     val isLoading: Boolean = false
 )
 
@@ -43,16 +44,19 @@ class LoginViewModel : ViewModel() {
         val password = uiState.password
 
         val emailError = when {
-            email.isBlank() -> "Email is required"
+            email.isBlank() ->
+                R.string.account_email_required
 
             !Patterns.EMAIL_ADDRESS.matcher(email).matches() ->
-                "Please enter a valid email"
+                R.string.login_email_invalid
 
             else -> null
         }
 
         val passwordError = when {
-            password.isBlank() -> "Password is required"
+            password.isBlank() ->
+                R.string.account_password_required
+
             else -> null
         }
 

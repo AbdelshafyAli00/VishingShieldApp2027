@@ -1,5 +1,9 @@
 package com.vishingshield.ai.ui.screens.settings.support
 
+import androidx.compose.runtime.Composable
+import com.vishingshield.ai.ui.theme.themed
+import com.vishingshield.ai.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -24,19 +28,26 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val ReportBackground = Color(0xFF141F3B)
-private val ReportCard = Color(0xFF24365F)
-private val ReportTurquoise = Color(0xFF4EE1C2)
-private val ReportWhite = Color(0xFFFFFFFF)
-private val ReportMuted = Color(0xFFA9B9D0)
-private val ReportBorder = Color(0xFF405477)
-private val ReportError = Color(0xFFFF929B)
+private val ReportBackground: Color
+    @Composable get() = themed(Color(0xFF141F3B)) { background }
+private val ReportCard: Color
+    @Composable get() = themed(Color(0xFF24365F)) { surface }
+private val ReportTurquoise: Color
+    @Composable get() = themed(Color(0xFF4EE1C2)) { primary }
+private val ReportWhite: Color
+    @Composable get() = themed(Color(0xFFFFFFFF)) { textPrimary }
+private val ReportMuted: Color
+    @Composable get() = themed(Color(0xFFA9B9D0)) { textSecondary }
+private val ReportBorder: Color
+    @Composable get() = themed(Color(0xFF405477)) { inputBackground }
+private val ReportError: Color
+    @Composable get() = themed(Color(0xFFFF929B)) { dangerText }
 
-private val issueTypes = listOf(
-    "Call detection",
-    "Notifications",
-    "Account",
-    "Other"
+private val issueTypeLabels = listOf(
+    R.string.issue_type_detection,
+    R.string.issue_type_notifications,
+    R.string.issue_type_account,
+    R.string.issue_type_other
 )
 
 @Composable
@@ -45,8 +56,11 @@ fun ReportIssueScreen(
     onSubmitClick: () -> Unit = {},
     showFailureState: Boolean = false
 ) {
+    val issueTypes = issueTypeLabels.map { stringResource(it) }
+    val failureType = stringResource(R.string.issue_type_detection)
+
     var selectedType by remember {
-        mutableStateOf(if (showFailureState) "Call detection" else "")
+        mutableStateOf(if (showFailureState) failureType else "")
     }
 
     var subject by remember {
@@ -81,7 +95,7 @@ fun ReportIssueScreen(
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                    contentDescription = "Back",
+                    contentDescription = stringResource(R.string.common_back),
                     tint = ReportWhite
                 )
             }
@@ -90,14 +104,14 @@ fun ReportIssueScreen(
 
             Column {
                 Text(
-                    text = "Report an Issue",
+                    text = stringResource(R.string.contact_report_title),
                     color = ReportWhite,
                     fontSize = 24.sp,
                     fontWeight = FontWeight.Bold
                 )
 
                 Text(
-                    text = "We're here to help",
+                    text = stringResource(R.string.contact_subtitle),
                     color = ReportMuted,
                     fontSize = 14.sp
                 )
@@ -118,7 +132,7 @@ fun ReportIssueScreen(
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
-                color = Color(0xFF19334A),
+                color = themed(Color(0xFF19334A)) { protectedCard },
                 border = BorderStroke(
                     1.dp,
                     ReportTurquoise.copy(alpha = 0.25f)
@@ -151,7 +165,7 @@ fun ReportIssueScreen(
                     Spacer(modifier = Modifier.width(13.dp))
 
                     Text(
-                        text = "Describe the issue you're experiencing and we'll look into it.",
+                        text = stringResource(R.string.issue_intro),
                         color = ReportMuted,
                         fontSize = 14.sp,
                         lineHeight = 21.sp
@@ -164,7 +178,7 @@ fun ReportIssueScreen(
             // Issue Type
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = "Issue Type",
+                    text = stringResource(R.string.issue_type_label),
                     color = ReportMuted,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold
@@ -173,7 +187,7 @@ fun ReportIssueScreen(
                 Spacer(modifier = Modifier.width(8.dp))
 
                 Text(
-                    text = "Required",
+                    text = stringResource(R.string.issue_required),
                     color = ReportMuted,
                     fontSize = 12.sp
                 )
@@ -216,7 +230,7 @@ fun ReportIssueScreen(
             // Subject
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = "Subject",
+                    text = stringResource(R.string.issue_subject),
                     color = ReportMuted,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold
@@ -225,7 +239,7 @@ fun ReportIssueScreen(
                 Spacer(modifier = Modifier.width(8.dp))
 
                 Text(
-                    text = "Required",
+                    text = stringResource(R.string.issue_required),
                     color = ReportMuted,
                     fontSize = 12.sp
                 )
@@ -241,7 +255,7 @@ fun ReportIssueScreen(
                     .height(55.dp),
                 placeholder = {
                     Text(
-                        "Enter a short title",
+                        stringResource(R.string.issue_subject_hint),
                         color = ReportMuted.copy(alpha = 0.8f),
                         fontSize = 14.sp
                     )
@@ -256,7 +270,7 @@ fun ReportIssueScreen(
             // Description
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = "Description",
+                    text = stringResource(R.string.issue_description),
                     color = ReportMuted,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold
@@ -265,7 +279,7 @@ fun ReportIssueScreen(
                 Spacer(modifier = Modifier.width(8.dp))
 
                 Text(
-                    text = "Required",
+                    text = stringResource(R.string.issue_required),
                     color = ReportMuted,
                     fontSize = 12.sp
                 )
@@ -284,7 +298,7 @@ fun ReportIssueScreen(
                         .height(130.dp),
                     placeholder = {
                         Text(
-                            "Explain what happened...",
+                            stringResource(R.string.issue_description_hint),
                             color = ReportMuted.copy(alpha = 0.8f),
                             fontSize = 14.sp
                         )
@@ -308,7 +322,7 @@ fun ReportIssueScreen(
             // Screenshot upload area
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = "Screenshot",
+                    text = stringResource(R.string.issue_screenshot),
                     color = ReportMuted,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold
@@ -317,7 +331,7 @@ fun ReportIssueScreen(
                 Spacer(modifier = Modifier.width(8.dp))
 
                 Text(
-                    text = "Optional",
+                    text = stringResource(R.string.issue_optional),
                     color = ReportMuted,
                     fontSize = 12.sp
                 )
@@ -330,7 +344,7 @@ fun ReportIssueScreen(
                     .fillMaxWidth()
                     .height(68.dp),
                 shape = RoundedCornerShape(14.dp),
-                color = Color(0xFF192A45),
+                color = themed(Color(0xFF192A45)) { inset },
                 border = BorderStroke(
                     1.dp,
                     ReportBorder
@@ -353,7 +367,7 @@ fun ReportIssueScreen(
                     Spacer(modifier = Modifier.width(10.dp))
 
                     Text(
-                        text = "Upload screenshot",
+                        text = stringResource(R.string.issue_upload),
                         color = ReportTurquoise,
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold
@@ -372,7 +386,7 @@ fun ReportIssueScreen(
                     .fillMaxWidth()
                     .padding(bottom = 12.dp),
                 shape = RoundedCornerShape(13.dp),
-                color = Color(0xFF332B40),
+                color = themed(Color(0xFF332B40)) { dangerCard },
                 border = BorderStroke(
                     1.dp,
                     ReportError.copy(alpha = 0.4f)
@@ -395,8 +409,8 @@ fun ReportIssueScreen(
                     Spacer(modifier = Modifier.width(12.dp))
 
                     Text(
-                        text = "Couldn't send your report. Check your connection and try again.",
-                        color = Color(0xFFFFC7CB),
+                        text = stringResource(R.string.issue_send_failed),
+                        color = themed(Color(0xFFFFC7CB)) { dangerText },
                         fontSize = 13.sp,
                         lineHeight = 18.sp
                     )
@@ -423,7 +437,7 @@ fun ReportIssueScreen(
                 Spacer(modifier = Modifier.width(9.dp))
 
                 Text(
-                    text = "Try Again",
+                    text = stringResource(R.string.issue_try_again),
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -438,9 +452,9 @@ fun ReportIssueScreen(
 
             Text(
                 text = if (isFormComplete)
-                    "Ready to submit your report"
+                    stringResource(R.string.issue_ready)
                 else
-                    "Complete the required fields to submit",
+                    stringResource(R.string.issue_incomplete),
                 color = ReportMuted,
                 fontSize = 12.sp,
                 modifier = Modifier
@@ -457,12 +471,12 @@ fun ReportIssueScreen(
                     .padding(bottom = 2.dp),
                 shape = RoundedCornerShape(15.dp),
                 colors = ButtonDefaults.buttonColors(
-                    disabledContainerColor = Color(0xFF344A73),
+                    disabledContainerColor = themed(Color(0xFF344A73)) { inputBackground },
                     disabledContentColor = ReportMuted
                 )
             ) {
                 Text(
-                    text = "Submit Report",
+                    text = stringResource(R.string.issue_submit),
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -483,7 +497,7 @@ private fun IssueTypeChip(
         modifier = Modifier.clickable(onClick = onClick),
         shape = CircleShape,
         color = if (selected)
-            Color(0xFF194C55)
+            themed(Color(0xFF194C55)) { protectedCard }
         else
             ReportCard,
         border = BorderStroke(

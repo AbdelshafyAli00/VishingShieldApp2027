@@ -1,3 +1,4 @@
+
 package com.vishingshield.ai.data
 
 import android.content.Context
@@ -20,13 +21,16 @@ import java.io.File
 import java.io.IOException
 
 /*
- نسخة بتحفظ بيانات البروفايل جوه الموبايل (DataStore)، فبتفضل زي ما هي بعد قفل التطبيق.
- الصورة بتتنسخ جوه ملفات التطبيق (مش بنعتمد على رابط الصورة الأصلي لأنه بيتلغي).
- أول مرة (مفيش حاجة محفوظة) بنعرض emptyProfile. لو المستخدم مسح خانة بتتحفظ فاضية.
+ * Stores profile information locally using DataStore.
+ * Profile photos are copied into the app's internal storage.
  */
-internal val Context.profileDataStore: DataStore<Preferences> by preferencesDataStore(name = "profile")
 
-class DataStoreProfileRepository(context: Context) : ProfileRepository {
+internal val Context.profileDataStore: DataStore<Preferences> by
+preferencesDataStore(name = "profile")
+
+class DataStoreProfileRepository(
+    context: Context
+) : ProfileRepository {
 
     private val appContext = context.applicationContext
     private val dataStore = appContext.profileDataStore
@@ -40,21 +44,33 @@ class DataStoreProfileRepository(context: Context) : ProfileRepository {
         val PHOTO_PATH = stringPreferencesKey("photo_path")
     }
 
-    private val safeData: Flow<Preferences> = dataStore.data.catch { error ->
-        if (error is IOException) emit(emptyPreferences()) else throw error
-    }
+    private val safeData: Flow<Preferences> =
+        dataStore.data.catch { error ->
+            if (error is IOException) {
+                emit(emptyPreferences())
+            } else {
+                throw error
+            }
+        }
 
-    override val profile: Flow<UserProfile> = safeData.map { prefs ->
-        UserProfile(
-            fullName = prefs[Keys.FULL_NAME] ?: emptyProfile.fullName,
-            phone = prefs[Keys.PHONE] ?: emptyProfile.phone,
-            email = prefs[Keys.EMAIL] ?: emptyProfile.email,
-            // لو مفيش قيمة محفوظة نستخدم الافتراضية، ولو محفوظة فاضية يبقى المستخدم مسحها
-            dateOfBirth = (prefs[Keys.DATE_OF_BIRTH] ?: emptyProfile.dateOfBirth.orEmpty()).ifBlank { null },
-            location = (prefs[Keys.LOCATION] ?: emptyProfile.location.orEmpty()).ifBlank { null },
-            photoPath = prefs[Keys.PHOTO_PATH]?.takeIf { File(it).exists() }
-        )
-    }
+    override val profile: Flow<UserProfile> =
+        safeData.map { prefs ->
+            UserProfile(
+                fullName = prefs[Keys.FULL_NAME] ?: emptyProfile.fullName,
+                phone = prefs[Keys.PHONE] ?: emptyProfile.phone,
+                email = prefs[Keys.EMAIL] ?: emptyProfile.email,
+                dateOfBirth = (
+                        prefs[Keys.DATE_OF_BIRTH]
+                            ?: emptyProfile.dateOfBirth.orEmpty()
+                        ).ifBlank { null },
+                location = (
+                        prefs[Keys.LOCATION]
+                            ?: emptyProfile.location.orEmpty()
+                        ).ifBlank { null },
+                photoPath = prefs[Keys.PHOTO_PATH]
+                    ?.takeIf { File(it).exists() }
+            )
+        }
 
     override suspend fun update(profile: UserProfile) {
         dataStore.edit { prefs ->
@@ -67,34 +83,59 @@ class DataStoreProfileRepository(context: Context) : ProfileRepository {
     }
 
     override suspend fun setPhoto(uri: String?): Boolean {
-        val oldPath = runCatching { safeData.first()[Keys.PHOTO_PATH] }.getOrNull()
+        val oldPath = runCatching {
+            safeData.first()[Keys.PHOTO_PATH]
+        }.getOrNull()
 
         val newPath: String? = if (uri == null) {
             null
         } else {
-            // لو النسخ فشل نسيب الصورة القديمة زي ما هي
-            withContext(Dispatchers.IO) { copyPhoto(Uri.parse(uri)) } ?: return false
+            withContext(Dispatchers.IO) {
+                copyPhoto(Uri.parse(uri))
+            } ?: return false
         }
 
         dataStore.edit { prefs ->
-            if (newPath == null) prefs.remove(Keys.PHOTO_PATH) else prefs[Keys.PHOTO_PATH] = newPath
+            if (newPath == null) {
+                prefs.remove(Keys.PHOTO_PATH)
+            } else {
+                prefs[Keys.PHOTO_PATH] = newPath
+            }
         }
-        if (oldPath != null) withContext(Dispatchers.IO) { File(oldPath).delete() }
+
+        if (oldPath != null) {
+            withContext(Dispatchers.IO) {
+                File(oldPath).delete()
+            }
+        }
+
         return true
     }
 
-    // بينسخ الصورة لملف جديد باسم مختلف كل مرة (فالصفحة تعرف إن الصورة اتغيرت)
+    // Copies the selected photo to a new file.
     private fun copyPhoto(uri: Uri): String? {
-        val file = File(appContext.filesDir, "profile_photo_${System.currentTimeMillis()}.jpg")
+        val file = File(
+            appContext.filesDir,
+            "profile_photo_${System.currentTimeMillis()}.jpg"
+        )
+
         return try {
-            val input = appContext.contentResolver.openInputStream(uri) ?: return null
-            input.use { source -> file.outputStream().use { source.copyTo(it) } }
+            val input = appContext.contentResolver.openInputStream(uri)
+                ?: return null
+
+            input.use { source ->
+                file.outputStream().use { output ->
+                    source.copyTo(output)
+                }
+            }
+
             file.absolutePath
+
         } catch (e: IOException) {
             file.delete()
             null
+
         } catch (e: SecurityException) {
-            // الصلاحية على الصورة اتسحبت قبل ما ننسخها: نتجاهل الاختيار بدل ما التطبيق يقفل
             file.delete()
             null
         }

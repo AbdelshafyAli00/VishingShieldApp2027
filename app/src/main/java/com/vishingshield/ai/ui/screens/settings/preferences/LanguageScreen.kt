@@ -5,131 +5,134 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.*
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.tooling.preview.Preview
-
-private val LanguageBackground = Color(0xFF141F3B)
-private val LanguageCard = Color(0xFF24365F)
-private val LanguageTurquoise = Color(0xFF4EE1C2)
-private val LanguageWhite = Color(0xFFFFFFFF)
-private val LanguageMuted = Color(0xFFA9B9D0)
-private val LanguageBorder = Color(0xFF405477)
+import com.vishingshield.ai.AppLocale
+import com.vishingshield.ai.R
+import com.vishingshield.ai.ui.components.DetailHeader
+import com.vishingshield.ai.ui.theme.Dimens
+import com.vishingshield.ai.ui.theme.LocalAppColors
+import com.vishingshield.ai.ui.theme.VishingShieldTheme
+import java.util.Locale
 
 @Composable
 fun LanguageScreen(
     onBackClick: () -> Unit = {},
     onApplyClick: (String) -> Unit = {}
 ) {
+    val context = LocalContext.current
+    val appColors = LocalAppColors.current
+
     var selectedLanguage by remember {
-        mutableStateOf("English")
+        mutableStateOf(AppLocale.getSelectedLanguage(context))
     }
 
-    val isChanged = selectedLanguage != "English"
+    val savedLanguage = AppLocale.getSelectedLanguage(context)
+    val isChanged = selectedLanguage != savedLanguage
 
-    Box(
+    val appLocale = context.resources.configuration.locales[0]
+
+    val deviceLanguage = remember(appLocale) {
+        val systemLocale =
+            android.content.res.Resources.getSystem()
+                .configuration.locales[0]
+
+        systemLocale.getDisplayLanguage(appLocale)
+            .replaceFirstChar { it.uppercase() }
+    }
+
+    Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(LanguageBackground)
+            .background(appColors.background)
+            .statusBarsPadding()
+            .navigationBarsPadding()
     ) {
+
+        DetailHeader(
+            title = stringResource(R.string.language_screen_title),
+            onBack = onBackClick
+        )
+
         Column(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(
-                    horizontal = 20.dp,
-                    vertical = 28.dp
-                )
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = Dimens.ScreenHorizontal)
+                .padding(bottom = Dimens.SectionGap),
+            verticalArrangement = Arrangement.spacedBy(Dimens.CardInnerGap)
         ) {
 
-            // Header
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "←",
-                    color = LanguageWhite,
-                    fontSize = 30.sp,
-                    modifier = Modifier.clickable {
-                        onBackClick()
-                    }
-                )
-
-                Spacer(modifier = Modifier.width(18.dp))
-
-                Column {
-                    Text(
-                        text = "Language",
-                        color = LanguageWhite,
-                        fontSize = 24.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-
-                    Text(
-                        text = "Choose the language for the app",
-                        color = LanguageMuted,
-                        fontSize = 13.sp
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            // English Option
-            LanguageOption(
-                title = "English",
-                subtitle = "English",
-                selected = selectedLanguage == "English",
-                onClick = {
-                    selectedLanguage = "English"
-                }
-            )
-
-            Spacer(modifier = Modifier.height(14.dp))
-
-            // Arabic Option
-            LanguageOption(
-                title = "Arabic",
-                subtitle = "العربية",
-                selected = selectedLanguage == "Arabic",
-                onClick = {
-                    selectedLanguage = "Arabic"
-                }
-            )
-
-            Spacer(modifier = Modifier.height(14.dp))
-
-            // Device Language Option
-            LanguageOption(
-                title = "Device Language",
-                subtitle = "Currently: English",
-                selected = selectedLanguage == "Device Language",
-                onClick = {
-                    selectedLanguage = "Device Language"
-                }
-            )
-
-            Spacer(modifier = Modifier.height(18.dp))
-
-            // Information Text
             Text(
-                text = "The app will reload when you change the language.\nArabic switches the layout to right-to-left.",
-                color = LanguageMuted,
+                text = stringResource(R.string.language_screen_description),
+                color = appColors.textSecondary,
+                fontSize = 13.sp
+            )
+
+            LanguageOption(
+                title = stringResource(R.string.language_screen_english),
+                subtitle = stringResource(R.string.language_screen_english_native),
+                selected = selectedLanguage == AppLocale.ENGLISH,
+                onClick = {
+                    selectedLanguage = AppLocale.ENGLISH
+                }
+            )
+
+            LanguageOption(
+                title = stringResource(R.string.language_screen_arabic),
+                subtitle = stringResource(R.string.language_screen_arabic_native),
+                selected = selectedLanguage == AppLocale.ARABIC,
+                onClick = {
+                    selectedLanguage = AppLocale.ARABIC
+                }
+            )
+
+            LanguageOption(
+                title = stringResource(R.string.language_screen_device_language),
+                subtitle = stringResource(
+                    R.string.language_screen_currently,
+                    deviceLanguage
+                ),
+                selected = selectedLanguage == AppLocale.DEVICE,
+                onClick = {
+                    selectedLanguage = AppLocale.DEVICE
+                }
+            )
+
+            Text(
+                text = stringResource(R.string.language_screen_reload_note),
+                color = appColors.textSecondary,
                 fontSize = 14.sp,
                 lineHeight = 20.sp,
                 modifier = Modifier.padding(horizontal = 4.dp)
             )
+        }
 
-            Spacer(modifier = Modifier.weight(1f))
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(appColors.background)
+                .padding(horizontal = Dimens.ScreenHorizontal)
+                .padding(top = 8.dp, bottom = 12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
 
-            // Apply Button
             Button(
                 onClick = {
                     onApplyClick(selectedLanguage)
@@ -137,35 +140,34 @@ fun LanguageScreen(
                 enabled = isChanged,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(56.dp),
-                shape = RoundedCornerShape(16.dp),
+                    .height(52.dp),
+                shape = RoundedCornerShape(Dimens.CardRadius),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = LanguageTurquoise,
-                    contentColor = LanguageBackground,
-                    disabledContainerColor = Color(0xFF344B78),
-                    disabledContentColor = LanguageMuted
+                    containerColor = appColors.primary,
+                    contentColor = appColors.background,
+                    disabledContainerColor = appColors.inputBackground,
+                    disabledContentColor = appColors.textSecondary
                 )
             ) {
                 Text(
-                    text = "Apply",
+                    text = stringResource(R.string.language_screen_apply),
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold
                 )
             }
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = if (isChanged) {
-                    "Tap Apply to change the language"
-                } else {
-                    "Select a different language to enable"
-                },
-                color = LanguageMuted,
-                fontSize = 12.sp,
-                modifier = Modifier
-                    .align(Alignment.CenterHorizontally)
-                    .padding(bottom = 2.dp)
+                text = stringResource(
+                    if (isChanged) {
+                        R.string.language_screen_apply_hint
+                    } else {
+                        R.string.language_screen_select_hint
+                    }
+                ),
+                color = appColors.textSecondary,
+                fontSize = 12.sp
             )
         }
     }
@@ -178,48 +180,45 @@ private fun LanguageOption(
     selected: Boolean,
     onClick: () -> Unit
 ) {
-    val borderColor = if (selected) {
-        LanguageTurquoise
-    } else {
-        LanguageBorder
-    }
+    val appColors = LocalAppColors.current
 
     val backgroundColor = if (selected) {
-        Color(0xFF1D4051)
+        appColors.protectedCard
     } else {
-        LanguageCard
+        appColors.surface
+    }
+
+    val borderColor = if (selected) {
+        appColors.primary
+    } else {
+        appColors.inputBackground
     }
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .height(80.dp)
-            .background(
-                color = backgroundColor,
-                shape = RoundedCornerShape(16.dp)
-            )
+            .clip(RoundedCornerShape(Dimens.CardRadius))
+            .background(backgroundColor)
             .border(
                 width = if (selected) 1.5.dp else 1.dp,
                 color = borderColor,
-                shape = RoundedCornerShape(16.dp)
+                shape = RoundedCornerShape(Dimens.CardRadius)
             )
-            .clickable {
-                onClick()
-            }
-            .padding(horizontal = 16.dp),
+            .clickable(onClick = onClick)
+            .padding(horizontal = Dimens.CardPaddingHorizontal),
         verticalAlignment = Alignment.CenterVertically
     ) {
 
-        // Radio Button
         Box(
             modifier = Modifier
                 .size(24.dp)
                 .border(
                     width = if (selected) 2.dp else 1.5.dp,
                     color = if (selected) {
-                        LanguageTurquoise
+                        appColors.primary
                     } else {
-                        LanguageMuted
+                        appColors.textSecondary
                     },
                     shape = CircleShape
                 ),
@@ -230,19 +229,19 @@ private fun LanguageOption(
                     modifier = Modifier
                         .size(12.dp)
                         .background(
-                            color = LanguageTurquoise,
+                            color = appColors.primary,
                             shape = CircleShape
                         )
                 )
             }
         }
 
-        Spacer(modifier = Modifier.width(16.dp))
+        Spacer(modifier = Modifier.width(Dimens.CardInnerGap))
 
         Column {
             Text(
                 text = title,
-                color = LanguageWhite,
+                color = appColors.textPrimary,
                 fontSize = 17.sp,
                 fontWeight = FontWeight.Bold
             )
@@ -251,15 +250,20 @@ private fun LanguageOption(
 
             Text(
                 text = subtitle,
-                color = LanguageMuted,
+                color = appColors.textSecondary,
                 fontSize = 14.sp
             )
         }
     }
 }
 
-@Preview(showBackground = true)
+@Preview(
+    name = "Language - Dark Mode",
+    showBackground = true
+)
 @Composable
-private fun LanguageScreenPreview() {
-    LanguageScreen()
+private fun LanguagePreview() {
+    VishingShieldTheme(darkTheme = true) {
+        LanguageScreen()
+    }
 }

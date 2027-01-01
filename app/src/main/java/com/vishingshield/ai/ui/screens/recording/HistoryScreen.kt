@@ -2,7 +2,6 @@ package com.vishingshield.ai.ui.screens.recording
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -26,8 +25,8 @@ import com.vishingshield.ai.data.AnalysisRecord
 import com.vishingshield.ai.model.dayGroupOf
 import com.vishingshield.ai.ui.components.DayGroupedList
 import com.vishingshield.ai.ui.components.DetailHeader
-import com.vishingshield.ai.ui.theme.LocalAppColors
 import com.vishingshield.ai.ui.theme.Dimens
+import com.vishingshield.ai.ui.theme.LocalAppColors
 import com.vishingshield.ai.ui.theme.TextSizes
 
 @Composable
@@ -40,8 +39,13 @@ fun HistoryScreen(
 ) {
     val appColors = LocalAppColors.current
 
-    var deleteId by rememberSaveable { mutableStateOf<String?>(null) }
-    val toDelete = records.firstOrNull { it.id == deleteId }
+    var deleteId by rememberSaveable {
+        mutableStateOf<String?>(null)
+    }
+
+    val toDelete = records.firstOrNull {
+        it.id == deleteId
+    }
 
     Column(
         modifier = Modifier
@@ -79,13 +83,19 @@ fun HistoryScreen(
             containerColor = appColors.surface,
             titleContentColor = appColors.textPrimary,
             textContentColor = appColors.textSecondary,
-            title = { Text(stringResource(R.string.history_delete_title)) },
-            text = { Text(stringResource(R.string.history_delete_message)) },
+            title = {
+                Text(stringResource(R.string.history_delete_title))
+            },
+            text = {
+                Text(stringResource(R.string.history_delete_message))
+            },
             confirmButton = {
-                TextButton(onClick = {
-                    deleteId = null
-                    onDelete(toDelete)
-                }) {
+                TextButton(
+                    onClick = {
+                        deleteId = null
+                        onDelete(toDelete)
+                    }
+                ) {
                     Text(
                         stringResource(R.string.history_delete_confirm),
                         color = appColors.dangerText
@@ -93,7 +103,9 @@ fun HistoryScreen(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { deleteId = null }) {
+                TextButton(
+                    onClick = { deleteId = null }
+                ) {
                     Text(
                         stringResource(R.string.history_delete_cancel),
                         color = appColors.textPrimary
@@ -112,15 +124,23 @@ private fun HistoryItem(
 ) {
     val appColors = LocalAppColors.current
 
-    // نفس حدود صفحة Result
+    // Same score thresholds used on the Result screen.
     val (color, levelRes) = when {
-        record.score >= 70 -> appColors.dangerText to R.string.result_high
-        record.score >= 40 -> appColors.warning to R.string.result_medium
-        else -> appColors.primary to R.string.result_low
+        record.score >= 70 ->
+            appColors.dangerText to R.string.result_high
+
+        record.score >= 40 ->
+            appColors.warning to R.string.result_medium
+
+        else ->
+            appColors.primary to R.string.result_low
     }
 
     val patterns = if (record.patterns > 0) {
-        stringResource(R.string.history_patterns, record.patterns)
+        stringResource(
+            R.string.history_patterns,
+            record.patterns
+        )
     } else {
         stringResource(R.string.history_no_patterns)
     }
@@ -130,7 +150,10 @@ private fun HistoryItem(
             .fillMaxWidth()
             .clip(RoundedCornerShape(Dimens.CardRadius))
             .background(appColors.surface)
-            .clickable(role = Role.Button, onClick = onClick)
+            .clickable(
+                role = Role.Button,
+                onClick = onClick
+            )
             .padding(
                 start = Dimens.CardPaddingHorizontal,
                 top = 12.dp,
@@ -156,7 +179,9 @@ private fun HistoryItem(
 
         Spacer(Modifier.width(12.dp))
 
-        Column(Modifier.weight(1f)) {
+        Column(
+            Modifier.weight(1f)
+        ) {
             Text(
                 record.name,
                 color = appColors.textPrimary,
@@ -165,12 +190,14 @@ private fun HistoryItem(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
+
             Text(
                 stringResource(levelRes),
                 color = color,
                 fontSize = TextSizes.Body,
                 fontWeight = FontWeight.SemiBold
             )
+
             Text(
                 "${formatDuration(record.durationMs)} · $patterns",
                 color = appColors.textSecondary,
@@ -178,7 +205,9 @@ private fun HistoryItem(
             )
         }
 
-        IconButton(onClick = onDeleteClick) {
+        IconButton(
+            onClick = onDeleteClick
+        ) {
             Icon(
                 Icons.Outlined.DeleteOutline,
                 contentDescription = stringResource(R.string.history_delete),
@@ -189,7 +218,9 @@ private fun HistoryItem(
 }
 
 @Composable
-private fun EmptyHistory(onAnalyze: () -> Unit) {
+private fun EmptyHistory(
+    onAnalyze: () -> Unit
+) {
     val appColors = LocalAppColors.current
 
     Column(
@@ -210,7 +241,9 @@ private fun EmptyHistory(onAnalyze: () -> Unit) {
                 Icons.Default.History,
                 contentDescription = null,
                 tint = appColors.primary,
-                modifier = Modifier.offset(x = (-2).dp).size(40.dp)
+                modifier = Modifier
+                    .offset(x = (-2).dp)
+                    .size(40.dp)
             )
         }
 

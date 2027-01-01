@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import com.vishingshield.ai.R
 import com.vishingshield.ai.utils.PasswordValidator
 
 data class AccountInfoUiState(
@@ -13,10 +14,10 @@ data class AccountInfoUiState(
     val password: String = "",
     val confirmPassword: String = "",
 
-    val nameError: String? = null,
-    val emailError: String? = null,
-    val passwordError: String? = null,
-    val confirmPasswordError: String? = null
+    val nameError: Int? = null,
+    val emailError: Int? = null,
+    val passwordError: Int? = null,
+    val confirmPasswordError: Int? = null
 )
 
 class AccountInfoViewModel : ViewModel() {
@@ -55,39 +56,40 @@ class AccountInfoViewModel : ViewModel() {
 
     fun validateAccountInfo(): Boolean {
 
-        val nameError =
-            if (uiState.name.isBlank()) {
-                "Name is required"
-            } else null
+        val nameError = if (uiState.name.isBlank()) {
+            R.string.account_name_required
+        } else {
+            null
+        }
 
         val emailError = when {
             uiState.email.isBlank() ->
-                "Email is required"
+                R.string.account_email_required
 
             !android.util.Patterns.EMAIL_ADDRESS
                 .matcher(uiState.email.trim())
                 .matches() ->
-                "Enter a valid email address"
+                R.string.account_email_invalid
 
             else -> null
         }
 
         val passwordError = when {
             uiState.password.isBlank() ->
-                "Password is required"
+                R.string.account_password_required
 
             !PasswordValidator.isValid(uiState.password) ->
-                "\"Password must be at least 8 characters and contain a capital letter, a number, and one of @ # & _\""
+                R.string.account_password_invalid
 
             else -> null
         }
 
         val confirmPasswordError = when {
             uiState.confirmPassword.isBlank() ->
-                "Please confirm your password"
+                R.string.account_confirm_password_required
 
             uiState.confirmPassword != uiState.password ->
-                "Passwords do not match"
+                R.string.account_passwords_not_match
 
             else -> null
         }

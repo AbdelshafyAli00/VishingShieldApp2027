@@ -37,6 +37,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -46,9 +47,9 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.createBitmap
 import com.vishingshield.ai.R
+import com.vishingshield.ai.ui.theme.LightColors
 import com.vishingshield.ai.ui.theme.LocalAppColors
 import com.vishingshield.ai.ui.theme.VishingShieldTheme
-import com.vishingshield.ai.ui.theme.LightColors
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -84,10 +85,14 @@ fun Onboarding3Screen(
 
         // Same illustration sizing and spacing system as Onboarding Screen 1 & 2
         val maxIllustrationWidth = minOf(screenWidth * 0.84f, 304.dp)
-        val maxIllustrationHeight = (screenHeight * 0.34f).coerceIn(220.dp, 290.dp)
-        val illustrationToHeadingGap = (screenHeight * 0.028f).coerceIn(16.dp, 24.dp)
-        val descriptionToIndicatorsGap = (screenHeight * 0.052f).coerceIn(28.dp, 46.dp)
-        val indicatorsToButtonGap = (screenHeight * 0.050f).coerceIn(26.dp, 44.dp)
+        val maxIllustrationHeight =
+            (screenHeight * 0.34f).coerceIn(220.dp, 290.dp)
+        val illustrationToHeadingGap =
+            (screenHeight * 0.028f).coerceIn(16.dp, 24.dp)
+        val descriptionToIndicatorsGap =
+            (screenHeight * 0.052f).coerceIn(28.dp, 46.dp)
+        val indicatorsToButtonGap =
+            (screenHeight * 0.050f).coerceIn(26.dp, 44.dp)
 
         // Exact button positioning calculation from LoginScreen
         val illustrationHeight = maxIllustrationHeight
@@ -140,7 +145,7 @@ fun Onboarding3Screen(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
-                        text = "Your Privacy\nMatters",
+                        text = stringResource(R.string.onboarding3_title),
                         style = MaterialTheme.typography.headlineMedium,
                         lineHeight = 23.sp,
                         color = colors.textPrimary,
@@ -150,7 +155,7 @@ fun Onboarding3Screen(
                     Spacer(modifier = Modifier.height(14.dp))
 
                     Text(
-                        text = "You control your app permissions\nand the recordings you choose\nto analyze.",
+                        text = stringResource(R.string.onboarding3_description),
                         style = MaterialTheme.typography.bodyMedium.copy(
                             fontSize = 14.sp,
                             lineHeight = 21.sp,
@@ -160,7 +165,9 @@ fun Onboarding3Screen(
                         textAlign = TextAlign.Center
                     )
 
-                    Spacer(modifier = Modifier.height(descriptionToIndicatorsGap))
+                    Spacer(
+                        modifier = Modifier.height(descriptionToIndicatorsGap)
+                    )
 
                     // Third page indicator selected (index 2)
                     Onboarding3PageIndicators(
@@ -217,7 +224,9 @@ private fun Onboarding3HeroIllustration(
     ) {
         Image(
             painter = painterResource(id = imageRes),
-            contentDescription = "Your Safety and Privacy Illustration",
+            contentDescription = stringResource(
+                R.string.onboarding3_illustration_content_description
+            ),
             contentScale = ContentScale.Fit,
             modifier = Modifier
                 .requiredSize(width = canvasWidth, height = canvasHeight)
@@ -244,7 +253,7 @@ private fun Onboarding3GetStartedButton(
         contentPadding = PaddingValues(0.dp)
     ) {
         Text(
-            text = "Get Started",
+            text = stringResource(R.string.onboarding3_get_started),
             style = MaterialTheme.typography.labelLarge,
             color = colors.background,
             textAlign = TextAlign.Center
@@ -263,7 +272,10 @@ private fun Onboarding3PageIndicators(
 
     Row(
         modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally),
+        horizontalArrangement = Arrangement.spacedBy(
+            14.dp,
+            Alignment.CenterHorizontally
+        ),
         verticalAlignment = Alignment.CenterVertically
     ) {
         repeat(totalCount) { index ->
@@ -370,7 +382,9 @@ private fun rememberOnboarding3ImageBounds(
         var visMaxY = -1
 
         val centralMinX = (width * 0.20f).roundToInt()
-        val centralMaxX = (width * 0.80f).roundToInt().coerceAtMost(width - 1)
+        val centralMaxX = (width * 0.80f)
+            .roundToInt()
+            .coerceAtMost(width - 1)
 
         var shieldMinX = width
         var shieldMaxX = -1
@@ -395,7 +409,13 @@ private fun rememberOnboarding3ImageBounds(
                     val g = (pixel ushr 8) and 0xFF
                     val b = pixel and 0xFF
 
-                    if (alpha > 210 && g > 195 && b > 165 && g > b && (g - r) > 85) {
+                    if (
+                        alpha > 210 &&
+                        g > 195 &&
+                        b > 165 &&
+                        g > b &&
+                        (g - r) > 85
+                    ) {
                         if (x < shieldMinX) shieldMinX = x
                         if (x > shieldMaxX) shieldMaxX = x
                     }
@@ -404,7 +424,6 @@ private fun rememberOnboarding3ImageBounds(
         }
 
         if (visMaxX >= visMinX && visMaxY >= visMinY) {
-
             val centerX = if (shieldMaxX >= shieldMinX) {
                 (shieldMinX + shieldMaxX) / 2f
             } else {

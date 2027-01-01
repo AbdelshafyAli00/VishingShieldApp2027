@@ -6,6 +6,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -54,6 +56,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
@@ -74,8 +77,6 @@ import com.vishingshield.ai.R
 import com.vishingshield.ai.ui.theme.LocalAppColors
 import com.vishingshield.ai.ui.theme.VishingShieldTheme
 import com.vishingshield.ai.viewmodel.PhoneSetup2ViewModel
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsFocusedAsState
 
 private const val PHONE_SETUP2_SIM_OPTION = "SIM"
 private const val PHONE_SETUP2_ESIM_OPTION = "eSIM"
@@ -233,13 +234,12 @@ fun PhoneSetup2Screen(
                     .padding(horizontal = 24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-
                 Spacer(
                     modifier = Modifier.height(setup2BrandToHeadingGap)
                 )
 
                 Text(
-                    text = "Add Another Number",
+                    text = stringResource(R.string.phone_setup2_title),
                     style = MaterialTheme.typography.headlineMedium.copy(
                         fontSize = 24.sp,
                         lineHeight = 28.sp,
@@ -252,7 +252,7 @@ fun PhoneSetup2Screen(
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
-                    text = "Add another number to monitor its reputation and stay informed about suspicious calls",
+                    text = stringResource(R.string.phone_setup2_description),
                     style = MaterialTheme.typography.bodyMedium.copy(
                         fontSize = 16.sp,
                         lineHeight = 19.sp,
@@ -270,7 +270,7 @@ fun PhoneSetup2Screen(
                 )
 
                 PhoneSetup2InputLabel(
-                    text = "Phone Number"
+                    text = stringResource(R.string.phone_setup2_phone_label)
                 )
 
                 Spacer(modifier = Modifier.height(6.dp))
@@ -290,7 +290,7 @@ fun PhoneSetup2Screen(
 
                 uiState.phoneNumberError?.let { error ->
                     Text(
-                        text = error,
+                        text = stringResource(error),
                         color = Color(0xFFFF6B6B),
                         fontSize = 12.sp,
                         modifier = Modifier
@@ -302,7 +302,7 @@ fun PhoneSetup2Screen(
                 Spacer(modifier = Modifier.height(fieldSpacing))
 
                 PhoneSetup2InputLabel(
-                    text = "SIM Type"
+                    text = stringResource(R.string.phone_setup2_sim_type)
                 )
 
                 Spacer(modifier = Modifier.height(6.dp))
@@ -314,7 +314,6 @@ fun PhoneSetup2Screen(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-
                     PhoneSetup2SimOptionCard(
                         label = PHONE_SETUP2_SIM_OPTION,
                         selected = uiState.selectedType ==
@@ -356,7 +355,7 @@ fun PhoneSetup2Screen(
 
                 uiState.selectedTypeError?.let { error ->
                     Text(
-                        text = error,
+                        text = stringResource(error),
                         color = Color(0xFFFF6B6B),
                         fontSize = 12.sp,
                         modifier = Modifier
@@ -369,7 +368,7 @@ fun PhoneSetup2Screen(
             }
 
             PhoneSetup2PrimaryButton(
-                text = "Add Number",
+                text = stringResource(R.string.phone_setup2_add_number),
                 onClick = {
                     focusManager.clearFocus()
 
@@ -389,7 +388,7 @@ fun PhoneSetup2Screen(
             )
 
             PhoneSetup2PrimaryButton(
-                text = "Skip",
+                text = stringResource(R.string.phone_setup2_skip),
                 onClick = {
                     focusManager.clearFocus()
                     phoneSetup2ViewModel.skipPhoneSetup()
@@ -419,7 +418,9 @@ private fun PhoneSetup2BrandHeader(
     ) {
         Image(
             painter = painterResource(id = R.drawable.vishing_shield_logo),
-            contentDescription = "Vishing Shield Logo",
+            contentDescription = stringResource(
+                R.string.phone_setup2_logo_content_description
+            ),
             contentScale = ContentScale.Fit,
             modifier = Modifier.size(logoSize)
         )
@@ -446,7 +447,7 @@ private fun PhoneSetup2BrandHeader(
         Spacer(modifier = Modifier.height(4.dp))
 
         Text(
-            text = "Check, Report, Stay Safe.",
+            text = stringResource(R.string.phone_setup2_brand_tagline),
             style = MaterialTheme.typography.bodyMedium.copy(
                 fontSize = 16.sp,
                 lineHeight = 19.sp,
@@ -562,7 +563,9 @@ private fun PhoneSetup2PhoneInputField(
                 ) {
                     if (value.isEmpty()) {
                         Text(
-                            text = "Enter your phone number",
+                            text = stringResource(
+                                R.string.phone_setup2_phone_placeholder
+                            ),
                             style = MaterialTheme.typography.bodyLarge.copy(
                                 fontSize = 16.sp,
                                 lineHeight = 18.sp,

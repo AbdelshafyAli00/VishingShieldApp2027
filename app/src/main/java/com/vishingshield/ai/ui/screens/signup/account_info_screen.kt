@@ -35,6 +35,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
@@ -117,7 +118,7 @@ fun AccountInfoScreen(
         val bottomSpacerHeight =
             remainingHeight * (0.7f / 2.9f)
 
-        // مكان الزر ثابت
+        // Keep the button position fixed.
         val buttonTop =
             screenHeight - bottomSpacerHeight - 48.dp
 
@@ -161,7 +162,7 @@ fun AccountInfoScreen(
 
         val errorSlotHeight = 18.dp
 
-        // أربع مجموعات: Name, Email, Password, Confirm Password
+        // Four groups: Name, Email, Password, Confirm Password.
         val fourGroupsHeight = with(density) {
             (19.sp.toDp() + 6.dp + 48.dp) * 4
         } + errorSlotHeight * 4
@@ -214,11 +215,11 @@ fun AccountInfoScreen(
                 Spacer(modifier = Modifier.height(headerToFormGap))
 
                 AccountInfoLabeledField(
-                    label = "Name",
+                    label = stringResource(R.string.signup_name_label),
                     value = uiState.name,
                     onValueChange = accountInfoViewModel::onNameChange,
                     errorMessage = uiState.nameError,
-                    placeholder = "Name",
+                    placeholder = stringResource(R.string.signup_name_placeholder),
                     keyboardOptions = KeyboardOptions(
                         capitalization = KeyboardCapitalization.Words,
                         keyboardType = KeyboardType.Text,
@@ -234,11 +235,11 @@ fun AccountInfoScreen(
                 Spacer(modifier = Modifier.height(inputGroupGap))
 
                 AccountInfoLabeledField(
-                    label = "Email",
+                    label = stringResource(R.string.signup_email_label),
                     value = uiState.email,
                     onValueChange = accountInfoViewModel::onEmailChange,
                     errorMessage = uiState.emailError,
-                    placeholder = "Email",
+                    placeholder = stringResource(R.string.signup_email_placeholder),
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Email,
                         imeAction = ImeAction.Next
@@ -253,11 +254,11 @@ fun AccountInfoScreen(
                 Spacer(modifier = Modifier.height(inputGroupGap))
 
                 AccountInfoLabeledField(
-                    label = "Password",
+                    label = stringResource(R.string.signup_password_label),
                     value = uiState.password,
                     onValueChange = accountInfoViewModel::onPasswordChange,
                     errorMessage = uiState.passwordError,
-                    placeholder = "Password",
+                    placeholder = stringResource(R.string.signup_password_placeholder),
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Password,
                         imeAction = ImeAction.Next
@@ -278,7 +279,9 @@ fun AccountInfoScreen(
                             onToggle = {
                                 passwordVisible = !passwordVisible
                             },
-                            fieldLabel = "password"
+                            fieldLabel = stringResource(
+                                R.string.signup_password_label
+                            )
                         )
                     }
                 )
@@ -286,18 +289,22 @@ fun AccountInfoScreen(
                 Spacer(modifier = Modifier.height(inputGroupGap))
 
                 AccountInfoLabeledField(
-                    label = "Confirm Password",
+                    label = stringResource(R.string.signup_confirm_password_label),
                     value = uiState.confirmPassword,
                     onValueChange =
                         accountInfoViewModel::onConfirmPasswordChange,
                     errorMessage = uiState.confirmPasswordError,
-                    placeholder = "Confirm Password",
+                    placeholder = stringResource(
+                        R.string.signup_confirm_password_placeholder
+                    ),
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Password,
                         imeAction = ImeAction.Done
                     ),
                     keyboardActions = KeyboardActions(
-                        onDone = { focusManager.clearFocus() }
+                        onDone = {
+                            focusManager.clearFocus()
+                        }
                     ),
                     visualTransformation = if (confirmPasswordVisible) {
                         VisualTransformation.None
@@ -311,7 +318,9 @@ fun AccountInfoScreen(
                                 confirmPasswordVisible =
                                     !confirmPasswordVisible
                             },
-                            fieldLabel = "confirm password"
+                            fieldLabel = stringResource(
+                                R.string.signup_confirm_password_label
+                            )
                         )
                     }
                 )
@@ -356,7 +365,9 @@ private fun AccountInfoBrandHeader(
     ) {
         Image(
             painter = painterResource(id = R.drawable.vishing_shield_logo),
-            contentDescription = "Vishing Shield Logo",
+            contentDescription = stringResource(
+                R.string.signup_logo_content_description
+            ),
             contentScale = ContentScale.Fit,
             modifier = Modifier.size(logoSize)
         )
@@ -383,7 +394,7 @@ private fun AccountInfoBrandHeader(
         Spacer(modifier = Modifier.height(4.dp))
 
         Text(
-            text = "Check, Report, Stay Safe.",
+            text = stringResource(R.string.signup_brand_tagline),
             style = MaterialTheme.typography.bodyMedium.copy(
                 fontSize = 16.sp,
                 lineHeight = 19.sp,
@@ -419,7 +430,7 @@ private fun AccountInfoLabeledField(
     label: String,
     value: String,
     onValueChange: (String) -> Unit,
-    errorMessage: String?,
+    errorMessage: Int?,
     placeholder: String,
     keyboardOptions: KeyboardOptions,
     keyboardActions: KeyboardActions,
@@ -443,16 +454,16 @@ private fun AccountInfoLabeledField(
             .height(48.dp)
     )
 
-    // مساحة ثابتة لرسالة الخطأ حتى لا تتحرك الحقول أو الزر
+    // Keep a fixed error-message area to prevent layout movement.
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .height(18.dp),
         contentAlignment = Alignment.CenterStart
     ) {
-        if (errorMessage != null) {
+        errorMessage?.let { errorRes ->
             Text(
-                text = errorMessage,
+                text = stringResource(errorRes),
                 color = Color(0xFFFF6B6B),
                 fontSize = 11.sp,
                 maxLines = 1
@@ -544,14 +555,22 @@ private fun PasswordVisibilityToggle(
     onToggle: () -> Unit,
     fieldLabel: String
 ) {
-    val description =
-        if (visible) "Hide $fieldLabel" else "Show $fieldLabel"
+    val description = stringResource(
+        if (visible) {
+            R.string.signup_hide_password
+        } else {
+            R.string.signup_show_password
+        },
+        fieldLabel
+    )
 
     IconButton(
         onClick = onToggle,
         modifier = Modifier
             .size(40.dp)
-            .semantics { contentDescription = description }
+            .semantics {
+                contentDescription = description
+            }
     ) {
         PasswordVisibilityIcon(
             visible = visible,
@@ -641,7 +660,7 @@ private fun AccountInfoPrimaryButton(
         contentPadding = PaddingValues(0.dp)
     ) {
         Text(
-            text = "Sign Up",
+            text = stringResource(R.string.signup_button),
             style = MaterialTheme.typography.labelLarge,
             color = colors.background,
             textAlign = TextAlign.Center

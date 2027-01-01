@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -161,7 +162,9 @@ fun PasswordResetSuccessScreen(
                     painter = painterResource(
                         id = R.drawable.successful_logo
                     ),
-                    contentDescription = "Password Reset Successful",
+                    contentDescription = stringResource(
+                        R.string.password_reset_success_image_cd
+                    ),
                     contentScale = ContentScale.Fit,
                     modifier = Modifier
                         .size(successLogoSize)
@@ -176,7 +179,9 @@ fun PasswordResetSuccessScreen(
                 )
 
                 Text(
-                    text = "Password Reset\nSuccessful!",
+                    text = stringResource(
+                        R.string.password_reset_success_title
+                    ),
                     style = MaterialTheme.typography.headlineMedium.copy(
                         fontSize = 28.sp,
                         lineHeight = 34.sp,
@@ -191,7 +196,9 @@ fun PasswordResetSuccessScreen(
                 )
 
                 Text(
-                    text = "Your password has been reset\nsuccessfully.",
+                    text = stringResource(
+                        R.string.password_reset_success_description
+                    ),
                     style = MaterialTheme.typography.bodyMedium.copy(
                         fontSize = 16.sp,
                         lineHeight = 21.sp,
@@ -237,7 +244,9 @@ private fun SuccessPrimaryButton(
         contentPadding = PaddingValues(0.dp)
     ) {
         Text(
-            text = "Back To Login",
+            text = stringResource(
+                R.string.password_reset_success_back_to_login
+            ),
             style = MaterialTheme.typography.labelLarge,
             color = colors.background,
             textAlign = TextAlign.Center

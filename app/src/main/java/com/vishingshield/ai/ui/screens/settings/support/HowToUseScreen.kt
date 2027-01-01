@@ -1,6 +1,9 @@
 
 package com.vishingshield.ai.ui.screens.settings.support
 
+import com.vishingshield.ai.ui.theme.themed
+import com.vishingshield.ai.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -28,49 +31,55 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val HowBackground = Color(0xFF141F3B)
-private val HowCard = Color(0xFF24365F)
-private val HowTurquoise = Color(0xFF4EE1C2)
-private val HowWhite = Color(0xFFFFFFFF)
-private val HowMuted = Color(0xFFA9B9D0)
-private val HowOrange = Color(0xFFFFB66D)
+private val HowBackground: Color
+    @Composable get() = themed(Color(0xFF141F3B)) { background }
+private val HowCard: Color
+    @Composable get() = themed(Color(0xFF24365F)) { surface }
+private val HowTurquoise: Color
+    @Composable get() = themed(Color(0xFF4EE1C2)) { primary }
+private val HowWhite: Color
+    @Composable get() = themed(Color(0xFFFFFFFF)) { textPrimary }
+private val HowMuted: Color
+    @Composable get() = themed(Color(0xFFA9B9D0)) { textSecondary }
+private val HowOrange: Color
+    @Composable get() = themed(Color(0xFFFFB66D)) { warning }
 
 private data class HowStep(
-    val number: String,
-    val title: String,
-    val description: String,
+    val number: Int,
+    val title: Int,
+    val description: Int,
     val icon: ImageVector,
     val color: Color
 )
 
 private val howSteps = listOf(
     HowStep(
-        "STEP 1",
-        "Set Up Your Account",
-        "Register using your phone number and complete the initial setup.",
+        R.string.how_n1,
+        R.string.how_t1,
+        R.string.how_d1,
         Icons.Outlined.PersonOutline,
-        HowTurquoise
+        Color(0xFF4EE1C2)
     ),
     HowStep(
-        "STEP 2",
-        "Enable Protection",
-        "Review the required permissions and turn on the supported call protection features.",
+        R.string.how_n2,
+        R.string.how_t2,
+        R.string.how_d2,
         Icons.Outlined.VerifiedUser,
-        HowTurquoise
+        Color(0xFF4EE1C2)
     ),
     HowStep(
-        "STEP 3",
-        "Receive a Call",
-        "Use your phone normally and check any warning the app provides.",
+        R.string.how_n3,
+        R.string.how_t3,
+        R.string.how_d3,
         Icons.Outlined.Call,
-        HowTurquoise
+        Color(0xFF4EE1C2)
     ),
     HowStep(
-        "STEP 4",
-        "Stay Alert",
-        "Never share OTPs, passwords, or banking details with an unverified caller.",
+        R.string.how_n4,
+        R.string.how_t4,
+        R.string.how_d4,
         Icons.Outlined.ErrorOutline,
-        HowOrange
+        Color(0xFFFFB66D)
     )
 )
 
@@ -96,7 +105,7 @@ fun HowToUseScreen(
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                    contentDescription = "Back",
+                    contentDescription = stringResource(R.string.common_back),
                     tint = HowWhite,
                     modifier = Modifier.size(23.dp)
                 )
@@ -106,14 +115,14 @@ fun HowToUseScreen(
 
             Column {
                 Text(
-                    text = "How to Use",
+                    text = stringResource(R.string.how_title),
                     color = HowWhite,
                     fontSize = 24.sp,
                     fontWeight = FontWeight.Bold
                 )
 
                 Text(
-                    text = "Get started in four simple steps",
+                    text = stringResource(R.string.how_subtitle),
                     color = HowMuted,
                     fontSize = 14.sp
                 )
@@ -131,6 +140,10 @@ fun HowToUseScreen(
         ) {
             howSteps.forEachIndexed { index, step ->
 
+                val stepColor = themed(step.color) {
+                    if (step.color == Color(0xFFFFB66D)) warning else primary
+                }
+
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -146,11 +159,12 @@ fun HowToUseScreen(
                         contentAlignment = Alignment.TopCenter
                     ) {
                         if (index != howSteps.lastIndex) {
+                            val howTurquoiseColor = HowTurquoise
                             Canvas(
                                 modifier = Modifier.fillMaxSize()
                             ) {
                                 drawLine(
-                                    color = HowTurquoise.copy(alpha = 0.75f),
+                                    color = howTurquoiseColor.copy(alpha = 0.75f),
                                     start = Offset(
                                         x = size.width / 2,
                                         y = 21.dp.toPx()
@@ -168,7 +182,7 @@ fun HowToUseScreen(
                             modifier = Modifier
                                 .size(42.dp)
                                 .background(
-                                    color = step.color.copy(alpha = 0.12f),
+                                    color = stepColor.copy(alpha = 0.12f),
                                     shape = CircleShape
                                 ),
                             contentAlignment = Alignment.Center
@@ -179,14 +193,14 @@ fun HowToUseScreen(
                                 color = Color.Transparent,
                                 border = BorderStroke(
                                     1.dp,
-                                    step.color.copy(alpha = 0.85f)
+                                    stepColor.copy(alpha = 0.85f)
                                 )
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
                                     Icon(
                                         imageVector = step.icon,
                                         contentDescription = null,
-                                        tint = step.color,
+                                        tint = stepColor,
                                         modifier = Modifier.size(21.dp)
                                     )
                                 }
@@ -210,8 +224,8 @@ fun HowToUseScreen(
                             )
                     ) {
                         Text(
-                            text = step.number,
-                            color = step.color,
+                            text = stringResource(step.number),
+                            color = stepColor,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -219,7 +233,7 @@ fun HowToUseScreen(
                         Spacer(modifier = Modifier.height(5.dp))
 
                         Text(
-                            text = step.title,
+                            text = stringResource(step.title),
                             color = HowWhite,
                             fontSize = 17.sp,
                             fontWeight = FontWeight.Bold
@@ -228,7 +242,7 @@ fun HowToUseScreen(
                         Spacer(modifier = Modifier.height(5.dp))
 
                         Text(
-                            text = step.description,
+                            text = stringResource(step.description),
                             color = HowMuted,
                             fontSize = 14.sp,
                             lineHeight = 21.sp
@@ -265,7 +279,7 @@ fun HowToUseScreen(
                 .fillMaxWidth()
                 .padding(bottom = 32.dp),
             shape = RoundedCornerShape(17.dp),
-            color = Color(0xFF19334A),
+            color = themed(Color(0xFF19334A)) { protectedCard },
             border = BorderStroke(
                 1.dp,
                 HowTurquoise.copy(alpha = 0.35f)
@@ -280,7 +294,7 @@ fun HowToUseScreen(
             ) {
                 Icon(
                     imageVector = Icons.Outlined.Info,
-                    contentDescription = "Information",
+                    contentDescription = stringResource(R.string.how_info_cd),
                     tint = HowTurquoise,
                     modifier = Modifier.size(22.dp)
                 )
@@ -288,7 +302,7 @@ fun HowToUseScreen(
                 Spacer(modifier = Modifier.width(13.dp))
 
                 Text(
-                    text = "Protection depends on the features and permissions supported by your device and app version.",
+                    text = stringResource(R.string.how_info),
                     color = HowMuted,
                     fontSize = 13.sp,
                     lineHeight = 19.sp

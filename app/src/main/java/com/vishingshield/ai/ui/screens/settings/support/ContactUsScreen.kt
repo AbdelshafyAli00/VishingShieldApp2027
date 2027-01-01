@@ -1,5 +1,9 @@
 package com.vishingshield.ai.ui.screens.settings.support
 
+import androidx.compose.runtime.Composable
+import com.vishingshield.ai.ui.theme.themed
+import com.vishingshield.ai.R
+import androidx.compose.ui.res.stringResource
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
@@ -33,11 +37,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.tooling.preview.Preview
 
-private val ContactBackground = Color(0xFF141F3B)
-private val ContactCard = Color(0xFF24365F)
-private val ContactTurquoise = Color(0xFF4EE1C2)
-private val ContactWhite = Color(0xFFFFFFFF)
-private val ContactMuted = Color(0xFFA9B9D0)
+private val ContactBackground: Color
+    @Composable get() = themed(Color(0xFF141F3B)) { background }
+private val ContactCard: Color
+    @Composable get() = themed(Color(0xFF24365F)) { surface }
+private val ContactTurquoise: Color
+    @Composable get() = themed(Color(0xFF4EE1C2)) { primary }
+private val ContactWhite: Color
+    @Composable get() = themed(Color(0xFFFFFFFF)) { textPrimary }
+private val ContactMuted: Color
+    @Composable get() = themed(Color(0xFFA9B9D0)) { textSecondary }
 
 private const val SUPPORT_EMAIL = "support@example.com"
 
@@ -78,7 +87,7 @@ fun ContactUsScreen(
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                        contentDescription = "Back",
+                        contentDescription = stringResource(R.string.common_back),
                         tint = ContactWhite,
                         modifier = Modifier.size(24.dp)
                     )
@@ -88,14 +97,14 @@ fun ContactUsScreen(
 
                 Column {
                     Text(
-                        text = "Contact Us",
+                        text = stringResource(R.string.contact_title),
                         color = ContactWhite,
                         fontSize = 24.sp,
                         fontWeight = FontWeight.Bold
                     )
 
                     Text(
-                        text = "We're here to help",
+                        text = stringResource(R.string.contact_subtitle),
                         color = ContactMuted,
                         fontSize = 14.sp
                     )
@@ -110,14 +119,14 @@ fun ContactUsScreen(
                     .align(Alignment.CenterHorizontally)
                     .size(98.dp)
                     .background(
-                        Color(0xFF1D4050),
+                        themed(Color(0xFF1D4050)) { protectedCard },
                         CircleShape
                     ),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = Icons.Outlined.HeadsetMic,
-                    contentDescription = "Support",
+                    contentDescription = stringResource(R.string.contact_support_cd),
                     tint = ContactTurquoise,
                     modifier = Modifier.size(43.dp)
                 )
@@ -127,7 +136,7 @@ fun ContactUsScreen(
 
             // Help Title
             Text(
-                text = "How can we help?",
+                text = stringResource(R.string.contact_help_title),
                 color = ContactWhite,
                 fontSize = 21.sp,
                 fontWeight = FontWeight.Bold,
@@ -137,7 +146,7 @@ fun ContactUsScreen(
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = "Questions or feedback about Vishing Shield? We'd love to hear from you.",
+                text = stringResource(R.string.contact_help_body),
                 color = ContactMuted,
                 fontSize = 14.sp,
                 lineHeight = 21.sp,
@@ -167,7 +176,7 @@ fun ContactUsScreen(
                             modifier = Modifier
                                 .size(40.dp)
                                 .background(
-                                    Color(0xFF28536A),
+                                    themed(Color(0xFF28536A)) { protectedCard },
                                     CircleShape
                                 ),
                             contentAlignment = Alignment.Center
@@ -184,14 +193,14 @@ fun ContactUsScreen(
 
                         Column {
                             Text(
-                                text = "Email Support",
+                                text = stringResource(R.string.contact_email_title),
                                 color = ContactWhite,
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.Bold
                             )
 
                             Text(
-                                text = "Our official support email",
+                                text = stringResource(R.string.contact_email_sub),
                                 color = ContactMuted,
                                 fontSize = 13.sp
                             )
@@ -214,7 +223,7 @@ fun ContactUsScreen(
                                 )
                                 Toast.makeText(
                                     context,
-                                    "Email copied",
+                                    context.getString(R.string.contact_email_copied),
                                     Toast.LENGTH_SHORT
                                 ).show()
                             }
@@ -234,7 +243,7 @@ fun ContactUsScreen(
 
                         Icon(
                             imageVector = Icons.Outlined.ContentCopy,
-                            contentDescription = "Copy email",
+                            contentDescription = stringResource(R.string.contact_copy_cd),
                             tint = ContactTurquoise,
                             modifier = Modifier.size(20.dp)
                         )
@@ -255,7 +264,7 @@ fun ContactUsScreen(
                             } catch (e: Exception) {
                                 Toast.makeText(
                                     context,
-                                    "No email app found on this device",
+                                    context.getString(R.string.contact_no_app),
                                     Toast.LENGTH_SHORT
                                 ).show()
                             }
@@ -278,7 +287,7 @@ fun ContactUsScreen(
                         Spacer(modifier = Modifier.width(10.dp))
 
                         Text(
-                            text = "Send an Email",
+                            text = stringResource(R.string.contact_send),
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -310,7 +319,7 @@ fun ContactUsScreen(
                         modifier = Modifier
                             .size(40.dp)
                             .background(
-                                Color(0xFF51465C),
+                                themed(Color(0xFF51465C)) { inputBackground },
                                 CircleShape
                             ),
                         contentAlignment = Alignment.Center
@@ -318,7 +327,7 @@ fun ContactUsScreen(
                         Icon(
                             imageVector = Icons.Outlined.ErrorOutline,
                             contentDescription = null,
-                            tint = Color(0xFFFFB66D),
+                            tint = themed(Color(0xFFFFB66D)) { warning },
                             modifier = Modifier.size(21.dp)
                         )
                     }
@@ -329,14 +338,14 @@ fun ContactUsScreen(
                         modifier = Modifier.weight(1f)
                     ) {
                         Text(
-                            text = "Report an Issue",
+                            text = stringResource(R.string.contact_report_title),
                             color = ContactWhite,
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold
                         )
 
                         Text(
-                            text = "Found a problem? Let us know.",
+                            text = stringResource(R.string.contact_report_sub),
                             color = ContactMuted,
                             fontSize = 13.sp
                         )
@@ -344,7 +353,7 @@ fun ContactUsScreen(
 
                     Icon(
                         imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
-                        contentDescription = "Open report",
+                        contentDescription = stringResource(R.string.contact_report_cd),
                         tint = ContactMuted,
                         modifier = Modifier.size(23.dp)
                     )
@@ -362,7 +371,7 @@ fun ContactUsScreen(
                     vertical = 8.dp
                 )
                 .background(
-                    Color(0xFF193449),
+                    themed(Color(0xFF193449)) { protectedCard },
                     RoundedCornerShape(14.dp)
                 )
                 .padding(15.dp),
@@ -378,7 +387,7 @@ fun ContactUsScreen(
             Spacer(modifier = Modifier.width(10.dp))
 
             Text(
-                text = "Our team will never ask for your passwords, PINs, or verification codes.",
+                text = stringResource(R.string.contact_warning),
                 color = ContactMuted,
                 fontSize = 13.sp,
                 lineHeight = 19.sp

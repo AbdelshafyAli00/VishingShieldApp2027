@@ -1,3 +1,4 @@
+
 package com.vishingshield.ai.ui.components
 
 import androidx.compose.foundation.background
@@ -26,13 +27,6 @@ import com.vishingshield.ai.ui.theme.Dimens
 import com.vishingshield.ai.ui.theme.LocalAppColors
 import com.vishingshield.ai.ui.theme.TextSizes
 
-/*
- ============================================================
- كارت ملخص الحالة اللي فوق صفحات Permissions و Privacy and security:
- دايرة بأيقونة على الشمال + عنوان بلون الحالة + جملة تحته، وحدود بنفس لون الحالة.
- مكتوب مرة واحدة هنا عشان الصفحتين (وأي صفحة شبههم) تطلع بنفس الشكل بالظبط.
- ============================================================
-*/
 @Composable
 fun SummaryCard(
     icon: ImageVector,
@@ -72,13 +66,16 @@ fun SummaryCard(
 
         Spacer(Modifier.width(Dimens.CardInnerGap))
 
-        Column(modifier = Modifier.weight(1f)) {
+        Column(
+            modifier = Modifier.weight(1f)
+        ) {
             Text(
                 text = title,
                 color = accent,
                 fontSize = TextSizes.CardTitle,
                 fontWeight = FontWeight.Bold
             )
+
             Text(
                 text = subtitle,
                 color = appColors.textSecondary,

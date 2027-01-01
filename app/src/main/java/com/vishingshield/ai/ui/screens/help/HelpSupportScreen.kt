@@ -1,3 +1,4 @@
+
 package com.vishingshield.ai.ui.screens.help
 
 import androidx.compose.foundation.background
@@ -28,13 +29,6 @@ import com.vishingshield.ai.ui.theme.Dimens
 import com.vishingshield.ai.ui.theme.LocalAppColors
 import com.vishingshield.ai.ui.theme.TextSizes
 
-/*
- ============================================================
- صفحة Help and support: تلات صفوف (FAQ / How to use / Report an issue).
- كل صف ليه صفحته (أو إجراؤه) لوحده، هنربطه بيها لما نعملها: onFaq / onHowTo / onReport.
- لحد ما نربطهم الصفوف بتتعرض بس.
- ============================================================
-*/
 @Composable
 fun HelpSupportScreen(
     onBack: () -> Unit = {},
@@ -50,7 +44,10 @@ fun HelpSupportScreen(
             .background(appColors.background)
             .statusBarsPadding()
     ) {
-        DetailHeader(title = stringResource(R.string.settings_help_support), onBack = onBack)
+        DetailHeader(
+            title = stringResource(R.string.settings_help_support),
+            onBack = onBack
+        )
 
         Column(
             modifier = Modifier
@@ -61,7 +58,7 @@ fun HelpSupportScreen(
             verticalArrangement = Arrangement.spacedBy(Dimens.CardInnerGap)
         ) {
             SettingsGroup(
-                title = "",   // من غير عنوان فوق الكارت
+                title = "",
                 items = listOf(
                     SettingsItem.Link(
                         icon = Icons.AutoMirrored.Outlined.HelpOutline,

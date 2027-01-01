@@ -1,3 +1,4 @@
+
 package com.vishingshield.ai.ui.components
 
 import androidx.compose.foundation.background
@@ -17,13 +18,6 @@ import com.vishingshield.ai.ui.theme.Dimens
 import com.vishingshield.ai.ui.theme.LocalAppColors
 import com.vishingshield.ai.ui.theme.TextSizes
 
-/*
- ============================================================
- هيكل الصفحة المشترك: الخلفية + المسافة تحت شريط الساعة + الهيدر + مكان المحتوى.
- كل صفحة جديدة (Settings مثلاً) تستخدمه فتطلع بنفس الشكل بالظبط من غير ما تنسخي الكود.
- actions = الأزرار اللي على يمين العنوان (بحث، بروفايل، ...).
- ============================================================
-*/
 @Composable
 fun ScreenContainer(
     title: String,
@@ -42,16 +36,21 @@ fun ScreenContainer(
     ) {
         ScreenHeader(
             title = title,
-            modifier = Modifier.padding(horizontal = Dimens.ScreenHorizontal),
+            modifier = Modifier.padding(
+                horizontal = Dimens.ScreenHorizontal
+            ),
             actions = actions
         )
+
         content()
     }
 }
 
-// رسالة بتظهر في نص الشاشة لو مفيش حاجة تتعرض (بتتغير حسب الفلتر أو البحث)
 @Composable
-fun EmptyState(text: String, modifier: Modifier = Modifier) {
+fun EmptyState(
+    text: String,
+    modifier: Modifier = Modifier
+) {
     val appColors = LocalAppColors.current
 
     Box(

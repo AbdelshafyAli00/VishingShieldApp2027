@@ -1,3 +1,4 @@
+
 package com.vishingshield.ai.ui.components
 
 import androidx.compose.foundation.background
@@ -31,14 +32,6 @@ import com.vishingshield.ai.R
 import com.vishingshield.ai.ui.theme.LocalAppColors
 import com.vishingshield.ai.ui.theme.TextSizes
 
-/*
- ============================================================
- الهيدر المشترك: كل الصفحات بتستخدمه، فالعنوان والأزرار
- بيفضلوا بنفس الحجم واللون وإنتي بتنقلي بين التابات.
- ============================================================
-*/
-
-// دايرة فيها أيقونة (بتستخدم للبروفايل والبحث وأي زرار جاي في الهيدر)
 @Composable
 fun HeaderIconButton(
     icon: ImageVector,
@@ -54,7 +47,11 @@ fun HeaderIconButton(
             .size(48.dp)
             .clip(CircleShape)
             .background(appColors.surface)
-            .clickable(role = Role.Button) { onClick() },
+            .clickable(
+                role = Role.Button
+            ) {
+                onClick()
+            },
         contentAlignment = Alignment.Center
     ) {
         Icon(
@@ -66,9 +63,10 @@ fun HeaderIconButton(
     }
 }
 
-// زرار البروفايل: نفس الشكل في كل الصفحات
 @Composable
-fun ProfileButton(onClick: () -> Unit = {}) {
+fun ProfileButton(
+    onClick: () -> Unit = {}
+) {
     HeaderIconButton(
         icon = Icons.Filled.Person,
         contentDescription = stringResource(R.string.cd_profile),
@@ -76,7 +74,6 @@ fun ProfileButton(onClick: () -> Unit = {}) {
     )
 }
 
-// العنوان على الشمال والأزرار (actions) على اليمين
 @Composable
 fun ScreenHeader(
     title: AnnotatedString,
@@ -88,7 +85,10 @@ fun ScreenHeader(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(top = 16.dp, bottom = 16.dp),
+            .padding(
+                top = 16.dp,
+                bottom = 16.dp
+            ),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -98,6 +98,7 @@ fun ScreenHeader(
             fontSize = TextSizes.ScreenTitle,
             fontWeight = FontWeight.Bold
         )
+
         Row(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -106,19 +107,29 @@ fun ScreenHeader(
     }
 }
 
-// نسخة مختصرة لو العنوان نص عادي بلون واحد
 @Composable
 fun ScreenHeader(
     title: String,
     modifier: Modifier = Modifier,
     actions: @Composable RowScope.() -> Unit = {}
-) = ScreenHeader(AnnotatedString(title), modifier, actions)
+) = ScreenHeader(
+    AnnotatedString(title),
+    modifier,
+    actions
+)
 
-@Preview(showBackground = true, backgroundColor = 0xFF16213E, widthDp = 412)
+@Preview(
+    showBackground = true,
+    backgroundColor = 0xFF16213E,
+    widthDp = 412
+)
 @Composable
 private fun ScreenHeaderPreview() {
     ScreenHeader(title = "Call History") {
-        HeaderIconButton(Icons.Filled.Search, "Search")
+        HeaderIconButton(
+            Icons.Filled.Search,
+            "Search"
+        )
         ProfileButton()
     }
 }

@@ -1,198 +1,279 @@
 
 package com.vishingshield.ai.ui.screens.settings.notifications
 
+import android.content.Context
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.NotificationsNone
 import androidx.compose.material.icons.outlined.Send
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.vishingshield.ai.R
+import com.vishingshield.ai.ui.components.DetailHeader
+import com.vishingshield.ai.ui.theme.Dimens
+import com.vishingshield.ai.ui.theme.LocalAppColors
+import com.vishingshield.ai.ui.theme.TextSizes
+import com.vishingshield.ai.ui.theme.VishingShieldTheme
 
-private val NavyBackground = Color(0xFF141F3B)
-private val CardColor = Color(0xFF24365F)
-private val Turquoise = Color(0xFF4EE1C2)
-private val White = Color(0xFFFFFFFF)
-private val MutedText = Color(0xFFA9B9D0)
-private val BorderColor = Color(0xFF405477)
+private const val NOTIFICATIONS_PREFS = "notifications_preferences"
+
+private const val KEY_PROTECTION_ALERTS = "protection_alerts"
+private const val KEY_SUSPICIOUS_CALL = "suspicious_call"
+private const val KEY_PROTECTION_STATUS = "protection_status"
+private const val KEY_WEEKLY_SUMMARY = "weekly_summary"
+private const val KEY_ALERT_PRIORITY = "alert_priority"
+
+private const val PRIORITY_HIGH = "HIGH"
+private const val PRIORITY_STANDARD = "STANDARD"
 
 @Composable
 fun NotificationsScreen(
     onBackClick: () -> Unit = {}
 ) {
-    var protectionAlerts by remember { mutableStateOf(true) }
-    var suspiciousCall by remember { mutableStateOf(true) }
-    var protectionStatus by remember { mutableStateOf(true) }
-    var weeklySummary by remember { mutableStateOf(false) }
+    val appColors = LocalAppColors.current
+    val context = LocalContext.current
+
+    val preferences = remember(context) {
+        context.getSharedPreferences(
+            NOTIFICATIONS_PREFS,
+            Context.MODE_PRIVATE
+        )
+    }
+
+    var protectionAlerts by remember {
+        mutableStateOf(
+            preferences.getBoolean(KEY_PROTECTION_ALERTS, true)
+        )
+    }
+
+    var suspiciousCall by remember {
+        mutableStateOf(
+            preferences.getBoolean(KEY_SUSPICIOUS_CALL, true)
+        )
+    }
+
+    var protectionStatus by remember {
+        mutableStateOf(
+            preferences.getBoolean(KEY_PROTECTION_STATUS, true)
+        )
+    }
+
+    var weeklySummary by remember {
+        mutableStateOf(
+            preferences.getBoolean(KEY_WEEKLY_SUMMARY, false)
+        )
+    }
 
     var selectedPriority by remember {
-        mutableStateOf("Standard")
+        mutableStateOf(
+            when (
+                preferences.getString(
+                    KEY_ALERT_PRIORITY,
+                    PRIORITY_STANDARD
+                )
+            ) {
+                PRIORITY_HIGH, "High priority" -> PRIORITY_HIGH
+                else -> PRIORITY_STANDARD
+            }
+        )
     }
 
     var showTestAlertDialog by remember {
         mutableStateOf(false)
     }
 
-    Box(
+    fun saveBoolean(key: String, value: Boolean) {
+        preferences.edit()
+            .putBoolean(key, value)
+            .apply()
+    }
+
+    fun savePriority(value: String) {
+        preferences.edit()
+            .putString(KEY_ALERT_PRIORITY, value)
+            .apply()
+    }
+
+    Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(NavyBackground)
+            .background(appColors.background)
+            .statusBarsPadding()
+            .navigationBarsPadding()
     ) {
 
-        // Scrollable Screen Content
+        DetailHeader(
+            title = stringResource(R.string.notifications_screen_title),
+            onBack = onBackClick
+        )
+
+        // Scrollable Content
         Column(
             modifier = Modifier
-                .fillMaxSize()
+                .weight(1f)
+                .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(
-                    start = 20.dp,
-                    end = 20.dp,
-                    top = 28.dp,
-                    bottom = 90.dp
-                )
+                .padding(horizontal = Dimens.ScreenHorizontal)
+                .padding(bottom = Dimens.SectionGap),
+            verticalArrangement = Arrangement.spacedBy(Dimens.CardInnerGap)
         ) {
-
-            // Header
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                IconButton(
-                    onClick = onBackClick,
-                    modifier = Modifier.size(32.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                        contentDescription = "Back",
-                        tint = White,
-                        modifier = Modifier.size(24.dp)
-                    )
-                }
-
-                Spacer(modifier = Modifier.width(12.dp))
-
-                Column {
-                    Text(
-                        text = "Notifications",
-                        color = White,
-                        fontSize = 22.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-
-                    Text(
-                        text = "Manage your security alerts",
-                        color = MutedText,
-                        fontSize = 13.sp
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(22.dp))
 
             // Security Alerts Card
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(17.dp),
+                shape = RoundedCornerShape(Dimens.CardRadius),
                 colors = CardDefaults.cardColors(
-                    containerColor = CardColor
+                    containerColor = appColors.surface
                 )
             ) {
                 Column(
                     modifier = Modifier.padding(
-                        horizontal = 16.dp,
-                        vertical = 16.dp
+                        horizontal = Dimens.CardPaddingHorizontal,
+                        vertical = Dimens.CardPaddingVertical
                     )
                 ) {
                     Text(
-                        text = "Security Alerts",
-                        color = Turquoise,
-                        fontSize = 15.sp,
+                        text = stringResource(
+                            R.string.notifications_security_alerts
+                        ),
+                        color = appColors.primary,
+                        fontSize = TextSizes.SectionTitle,
                         fontWeight = FontWeight.Bold
                     )
 
                     Spacer(modifier = Modifier.height(8.dp))
 
                     NotificationSettingRow(
-                        title = "Protection alerts",
-                        description = "Important security notifications",
+                        title = stringResource(
+                            R.string.notifications_protection_alerts
+                        ),
+                        description = stringResource(
+                            R.string.notifications_protection_alerts_description
+                        ),
                         checked = protectionAlerts,
                         onCheckedChange = {
                             protectionAlerts = it
+                            saveBoolean(KEY_PROTECTION_ALERTS, it)
                         }
                     )
 
                     HorizontalDivider(
-                        color = BorderColor.copy(alpha = 0.45f)
+                        color = appColors.textSecondary.copy(alpha = 0.2f)
                     )
 
                     NotificationSettingRow(
-                        title = "Suspicious call detected",
-                        description = "Get alerted about risky calls",
+                        title = stringResource(
+                            R.string.notifications_suspicious_call
+                        ),
+                        description = stringResource(
+                            R.string.notifications_suspicious_call_description
+                        ),
                         checked = suspiciousCall,
                         onCheckedChange = {
                             suspiciousCall = it
+                            saveBoolean(KEY_SUSPICIOUS_CALL, it)
                         }
                     )
 
                     HorizontalDivider(
-                        color = BorderColor.copy(alpha = 0.45f)
+                        color = appColors.textSecondary.copy(alpha = 0.2f)
                     )
 
                     NotificationSettingRow(
-                        title = "Protection status",
-                        description = "Know when protection is inactive",
+                        title = stringResource(
+                            R.string.notifications_protection_status
+                        ),
+                        description = stringResource(
+                            R.string.notifications_protection_status_description
+                        ),
                         checked = protectionStatus,
                         onCheckedChange = {
                             protectionStatus = it
+                            saveBoolean(KEY_PROTECTION_STATUS, it)
                         }
                     )
 
                     HorizontalDivider(
-                        color = BorderColor.copy(alpha = 0.45f)
+                        color = appColors.textSecondary.copy(alpha = 0.2f)
                     )
 
                     NotificationSettingRow(
-                        title = "Weekly security summary",
-                        description = "A weekly overview of your protection",
+                        title = stringResource(
+                            R.string.notifications_weekly_summary
+                        ),
+                        description = stringResource(
+                            R.string.notifications_weekly_summary_description
+                        ),
                         checked = weeklySummary,
                         onCheckedChange = {
                             weeklySummary = it
+                            saveBoolean(KEY_WEEKLY_SUMMARY, it)
                         }
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(20.dp))
-
             // Alert Priority Card
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(17.dp),
+                shape = RoundedCornerShape(Dimens.CardRadius),
                 colors = CardDefaults.cardColors(
-                    containerColor = CardColor
+                    containerColor = appColors.surface
                 )
             ) {
                 Column(
-                    modifier = Modifier.padding(16.dp)
+                    modifier = Modifier.padding(
+                        horizontal = Dimens.CardPaddingHorizontal,
+                        vertical = Dimens.CardPaddingVertical
+                    )
                 ) {
                     Text(
-                        text = "Alert Priority",
-                        color = Turquoise,
-                        fontSize = 15.sp,
+                        text = stringResource(
+                            R.string.notifications_alert_priority
+                        ),
+                        color = appColors.primary,
+                        fontSize = TextSizes.SectionTitle,
                         fontWeight = FontWeight.Bold
                     )
 
@@ -200,27 +281,39 @@ fun NotificationsScreen(
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        horizontalArrangement = Arrangement.spacedBy(
+                            Dimens.CardInnerGap
+                        )
                     ) {
                         PriorityCard(
-                            title = "High priority",
-                            description = "Sound alert, even in Do Not Disturb",
-                            isSelected = selectedPriority == "High priority",
+                            title = stringResource(
+                                R.string.notifications_high_priority
+                            ),
+                            description = stringResource(
+                                R.string.notifications_high_priority_description
+                            ),
+                            isSelected = selectedPriority == PRIORITY_HIGH,
                             isHighPriority = true,
                             modifier = Modifier.weight(1f),
                             onClick = {
-                                selectedPriority = "High priority"
+                                selectedPriority = PRIORITY_HIGH
+                                savePriority(PRIORITY_HIGH)
                             }
                         )
 
                         PriorityCard(
-                            title = "Standard",
-                            description = "Regular notification, follows your phone settings",
-                            isSelected = selectedPriority == "Standard",
+                            title = stringResource(
+                                R.string.notifications_standard_priority
+                            ),
+                            description = stringResource(
+                                R.string.notifications_standard_priority_description
+                            ),
+                            isSelected = selectedPriority == PRIORITY_STANDARD,
                             isHighPriority = false,
                             modifier = Modifier.weight(1f),
                             onClick = {
-                                selectedPriority = "Standard"
+                                selectedPriority = PRIORITY_STANDARD
+                                savePriority(PRIORITY_STANDARD)
                             }
                         )
                     }
@@ -234,17 +327,17 @@ fun NotificationsScreen(
                 showTestAlertDialog = true
             },
             modifier = Modifier
-                .align(Alignment.BottomCenter)
                 .fillMaxWidth()
-                .padding(
-                    horizontal = 20.dp,
-                    vertical = 28.dp
-                )
-                .height(54.dp),
-            shape = RoundedCornerShape(15.dp),
-            border = BorderStroke(1.dp, Turquoise),
+                .padding(horizontal = Dimens.ScreenHorizontal)
+                .padding(top = 8.dp, bottom = 12.dp)
+                .height(52.dp),
+            shape = RoundedCornerShape(Dimens.CardRadius),
+            border = BorderStroke(
+                1.dp,
+                appColors.primary
+            ),
             colors = ButtonDefaults.outlinedButtonColors(
-                contentColor = Turquoise
+                contentColor = appColors.primary
             )
         ) {
             Icon(
@@ -253,11 +346,13 @@ fun NotificationsScreen(
                 modifier = Modifier.size(20.dp)
             )
 
-            Spacer(modifier = Modifier.width(9.dp))
+            Spacer(modifier = Modifier.size(9.dp))
 
             Text(
-                text = "Send test alert",
-                fontSize = 15.sp,
+                text = stringResource(
+                    R.string.notifications_send_test_alert
+                ),
+                fontSize = TextSizes.SectionTitle,
                 fontWeight = FontWeight.Bold
             )
         }
@@ -269,18 +364,22 @@ fun NotificationsScreen(
             onDismissRequest = {
                 showTestAlertDialog = false
             },
-            containerColor = CardColor,
+            containerColor = appColors.surface,
             title = {
                 Text(
-                    text = "Test Alert",
-                    color = White,
+                    text = stringResource(
+                        R.string.notifications_test_alert_title
+                    ),
+                    color = appColors.textPrimary,
                     fontWeight = FontWeight.Bold
                 )
             },
             text = {
                 Text(
-                    text = "Your test alert button is working. Actual system notifications will be connected later.",
-                    color = MutedText
+                    text = stringResource(
+                        R.string.notifications_test_alert_message
+                    ),
+                    color = appColors.textSecondary
                 )
             },
             confirmButton = {
@@ -290,8 +389,10 @@ fun NotificationsScreen(
                     }
                 ) {
                     Text(
-                        text = "OK",
-                        color = Turquoise
+                        text = stringResource(
+                            R.string.notifications_ok
+                        ),
+                        color = appColors.primary
                     )
                 }
             }
@@ -306,6 +407,8 @@ private fun NotificationSettingRow(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit
 ) {
+    val appColors = LocalAppColors.current
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -317,8 +420,8 @@ private fun NotificationSettingRow(
         ) {
             Text(
                 text = title,
-                color = White,
-                fontSize = 15.sp,
+                color = appColors.textPrimary,
+                fontSize = TextSizes.Body,
                 fontWeight = FontWeight.Bold
             )
 
@@ -326,23 +429,22 @@ private fun NotificationSettingRow(
 
             Text(
                 text = description,
-                color = MutedText,
-                fontSize = 12.sp,
-                lineHeight = 16.sp
+                color = appColors.textSecondary,
+                fontSize = TextSizes.Caption
             )
         }
 
-        Spacer(modifier = Modifier.width(8.dp))
+        Spacer(modifier = Modifier.size(8.dp))
 
         Switch(
             checked = checked,
             onCheckedChange = onCheckedChange,
             colors = SwitchDefaults.colors(
-                checkedThumbColor = White,
-                checkedTrackColor = Turquoise,
-                uncheckedThumbColor = White,
-                uncheckedTrackColor = Color(0xFF657493),
-                uncheckedBorderColor = Color.Transparent
+                checkedThumbColor = appColors.background,
+                checkedTrackColor = appColors.primary,
+                uncheckedThumbColor = appColors.textSecondary,
+                uncheckedTrackColor = appColors.surface,
+                uncheckedBorderColor = appColors.textSecondary
             )
         )
     }
@@ -357,24 +459,26 @@ private fun PriorityCard(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
+    val appColors = LocalAppColors.current
+
     val accentColor = if (isSelected) {
-        Turquoise
+        appColors.primary
     } else {
-        BorderColor
+        appColors.textSecondary.copy(alpha = 0.5f)
     }
 
     Card(
         modifier = modifier
-            .height(145.dp)
+            .heightIn(min = 145.dp)
             .clickable {
                 onClick()
             },
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(Dimens.TileRadius),
         colors = CardDefaults.cardColors(
             containerColor = if (isSelected) {
-                Color(0xFF294966)
+                appColors.primary.copy(alpha = 0.12f)
             } else {
-                CardColor
+                appColors.surface
             }
         ),
         border = BorderStroke(
@@ -385,7 +489,7 @@ private fun PriorityCard(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(13.dp)
+                .padding(Dimens.CardPaddingHorizontal)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -399,15 +503,17 @@ private fun PriorityCard(
                         Icons.Outlined.NotificationsNone
                     },
                     contentDescription = null,
-                    tint = if (isSelected) Turquoise else MutedText,
+                    tint = accentColor,
                     modifier = Modifier.size(25.dp)
                 )
 
                 if (isSelected) {
                     Icon(
                         imageVector = Icons.Outlined.CheckCircle,
-                        contentDescription = "Selected",
-                        tint = Turquoise,
+                        contentDescription = stringResource(
+                            R.string.notifications_selected
+                        ),
+                        tint = appColors.primary,
                         modifier = Modifier.size(21.dp)
                     )
                 }
@@ -417,8 +523,8 @@ private fun PriorityCard(
 
             Text(
                 text = title,
-                color = White,
-                fontSize = 14.sp,
+                color = appColors.textPrimary,
+                fontSize = TextSizes.Body,
                 fontWeight = FontWeight.Bold
             )
 
@@ -426,9 +532,8 @@ private fun PriorityCard(
 
             Text(
                 text = description,
-                color = MutedText,
-                fontSize = 11.sp,
-                lineHeight = 15.sp
+                color = appColors.textSecondary,
+                fontSize = TextSizes.Caption
             )
         }
     }
@@ -437,5 +542,7 @@ private fun PriorityCard(
 @Preview(showBackground = true)
 @Composable
 private fun NotificationsScreenPreview() {
-    NotificationsScreen()
+    VishingShieldTheme(darkTheme = true) {
+        NotificationsScreen()
+    }
 }

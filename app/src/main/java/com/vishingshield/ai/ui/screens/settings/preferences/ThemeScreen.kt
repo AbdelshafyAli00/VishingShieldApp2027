@@ -1,6 +1,8 @@
 
 package com.vishingshield.ai.ui.screens.settings.preferences
 
+import androidx.compose.ui.platform.LocalContext
+import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -12,33 +14,38 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.tooling.preview.Preview
-
-private val ThemeBackground = Color(0xFF141F3B)
-private val ThemeCard = Color(0xFF24365F)
-private val ThemeTurquoise = Color(0xFF4EE1C2)
-private val ThemeWhite = Color(0xFFFFFFFF)
-private val ThemeMuted = Color(0xFFA9B9D0)
-private val ThemeBorder = Color(0xFF405477)
+import com.vishingshield.ai.R
+import com.vishingshield.ai.ui.theme.LocalAppColors
+import com.vishingshield.ai.ui.theme.DarkColors
+import com.vishingshield.ai.ui.theme.LightColors
 
 @Composable
 fun ThemeScreen(
     onBackClick: () -> Unit = {},
     onApplyClick: (String) -> Unit = {}
 ) {
+    val colors = LocalAppColors.current
+
+    val context = LocalContext.current
+    val savedTheme = context
+        .getSharedPreferences("app_settings", Context.MODE_PRIVATE)
+        .getString("app_theme", "Dark Mode") ?: "Dark Mode"
+
     var selectedTheme by remember {
-        mutableStateOf("Dark Mode")
+        mutableStateOf(savedTheme)
     }
 
-    val isChanged = selectedTheme != "Dark Mode"
+    val isChanged = selectedTheme != savedTheme
 
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(ThemeBackground)
+            .background(colors.background)
     ) {
         Column(
             modifier = Modifier
@@ -55,7 +62,7 @@ fun ThemeScreen(
             ) {
                 Text(
                     text = "←",
-                    color = ThemeWhite,
+                    color = colors.textPrimary,
                     fontSize = 30.sp,
                     modifier = Modifier.clickable {
                         onBackClick()
@@ -66,15 +73,15 @@ fun ThemeScreen(
 
                 Column {
                     Text(
-                        text = "Theme",
-                        color = ThemeWhite,
+                        text = stringResource(R.string.theme_screen_title),
+                        color = colors.textPrimary,
                         fontSize = 24.sp,
                         fontWeight = FontWeight.Bold
                     )
 
                     Text(
-                        text = "Choose how the app looks",
-                        color = ThemeMuted,
+                        text = stringResource(R.string.theme_screen_description),
+                        color = colors.textSecondary,
                         fontSize = 13.sp
                     )
                 }
@@ -84,8 +91,8 @@ fun ThemeScreen(
 
             // Dark Mode
             ThemeOption(
-                title = "Dark Mode",
-                description = "Easier on the eyes at night",
+                title = stringResource(R.string.theme_screen_dark_mode),
+                description = stringResource(R.string.theme_screen_dark_description),
                 selected = selectedTheme == "Dark Mode",
                 themeType = "dark",
                 onClick = {
@@ -97,8 +104,8 @@ fun ThemeScreen(
 
             // Light Mode
             ThemeOption(
-                title = "Light Mode",
-                description = "Bright and clear in daylight",
+                title = stringResource(R.string.theme_screen_light_mode),
+                description = stringResource(R.string.theme_screen_light_description),
                 selected = selectedTheme == "Light Mode",
                 themeType = "light",
                 onClick = {
@@ -110,8 +117,8 @@ fun ThemeScreen(
 
             // System Mode
             ThemeOption(
-                title = "System Mode",
-                description = "Matches your device settings",
+                title = stringResource(R.string.theme_screen_system_mode),
+                description = stringResource(R.string.theme_screen_system_description),
                 selected = selectedTheme == "System Mode",
                 themeType = "system",
                 onClick = {
@@ -132,14 +139,14 @@ fun ThemeScreen(
                     .height(56.dp),
                 shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = ThemeTurquoise,
-                    contentColor = ThemeBackground,
-                    disabledContainerColor = Color(0xFF344B78),
-                    disabledContentColor = ThemeMuted
+                    containerColor = colors.primary,
+                    contentColor = colors.background,
+                    disabledContainerColor = colors.inputBackground,
+                    disabledContentColor = colors.textSecondary
                 )
             ) {
                 Text(
-                    text = "Apply",
+                    text = stringResource(R.string.theme_screen_apply),
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -149,11 +156,11 @@ fun ThemeScreen(
 
             Text(
                 text = if (isChanged) {
-                    "Tap Apply to change the theme"
+                    stringResource(R.string.theme_screen_apply_hint)
                 } else {
-                    "Select a different theme to enable"
+                    stringResource(R.string.theme_screen_select_hint)
                 },
-                color = ThemeMuted,
+                color = colors.textSecondary,
                 fontSize = 12.sp,
                 modifier = Modifier
                     .align(Alignment.CenterHorizontally)
@@ -171,16 +178,18 @@ private fun ThemeOption(
     themeType: String,
     onClick: () -> Unit
 ) {
+    val colors = LocalAppColors.current
+
     val borderColor = if (selected) {
-        ThemeTurquoise
+        colors.primary
     } else {
-        ThemeBorder
+        colors.textSecondary.copy(alpha = 0.45f)
     }
 
     val backgroundColor = if (selected) {
-        Color(0xFF1D4051)
+        colors.inputBackground
     } else {
-        ThemeCard
+        colors.surface
     }
 
     Row(
@@ -210,9 +219,9 @@ private fun ThemeOption(
                 .border(
                     width = if (selected) 2.dp else 1.5.dp,
                     color = if (selected) {
-                        ThemeTurquoise
+                        colors.primary
                     } else {
-                        ThemeMuted
+                        colors.textSecondary
                     },
                     shape = CircleShape
                 ),
@@ -223,7 +232,7 @@ private fun ThemeOption(
                     modifier = Modifier
                         .size(12.dp)
                         .background(
-                            ThemeTurquoise,
+                            colors.primary,
                             CircleShape
                         )
                 )
@@ -238,7 +247,7 @@ private fun ThemeOption(
         ) {
             Text(
                 text = title,
-                color = ThemeWhite,
+                color = colors.textPrimary,
                 fontSize = 17.sp,
                 fontWeight = FontWeight.Bold
             )
@@ -247,7 +256,7 @@ private fun ThemeOption(
 
             Text(
                 text = description,
-                color = ThemeMuted,
+                color = colors.textSecondary,
                 fontSize = 13.sp
             )
         }
@@ -265,19 +274,17 @@ private fun ThemeOption(
 private fun ThemePreviewIllustration(
     themeType: String
 ) {
-    val phoneBackground = when (themeType) {
-        "light" -> Color(0xFFF5F7FC)
-        "system" -> Color(0xFFF5F7FC)
-        else -> Color(0xFF101A32)
+    val colors = LocalAppColors.current
+
+    val previewColors = when (themeType) {
+        "light" -> LightColors
+        "system" -> LightColors
+        else -> DarkColors
     }
 
-    val lineColor = when (themeType) {
-        "light" -> Color(0xFFDCE2EE)
-        "system" -> Color(0xFFDCE2EE)
-        else -> Color(0xFF293A60)
-    }
-
-    val buttonColor = Color(0xFF28B99D)
+    val phoneBackground = previewColors.background
+    val lineColor = previewColors.inputBackground
+    val buttonColor = previewColors.primary
 
     Box(
         modifier = Modifier
@@ -289,7 +296,7 @@ private fun ThemePreviewIllustration(
             )
             .border(
                 width = 1.dp,
-                color = ThemeBorder,
+                color = colors.textSecondary.copy(alpha = 0.45f),
                 shape = RoundedCornerShape(11.dp)
             )
             .padding(5.dp)
@@ -303,13 +310,7 @@ private fun ThemePreviewIllustration(
                     .fillMaxWidth(0.65f)
                     .height(4.dp)
                     .background(
-                        if (themeType == "system") {
-                            Color(0xFF18253F)
-                        } else if (themeType == "light") {
-                            Color(0xFF18253F)
-                        } else {
-                            ThemeWhite
-                        },
+                        previewColors.textPrimary,
                         RoundedCornerShape(4.dp)
                     )
             )
@@ -340,7 +341,7 @@ private fun ThemePreviewIllustration(
                         .fillMaxWidth()
                         .height(7.dp)
                         .background(
-                            Color(0xFF18253F),
+                            DarkColors.background,
                             RoundedCornerShape(4.dp)
                         )
                 ) {
@@ -348,8 +349,9 @@ private fun ThemePreviewIllustration(
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxHeight()
-                            .background(ThemeWhite)
+                            .background(LightColors.background)
                     )
+
                     Box(
                         modifier = Modifier
                             .weight(1f)

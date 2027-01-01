@@ -1,7 +1,14 @@
+
 package com.vishingshield.ai.ui.screens.blocked
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -15,15 +22,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.text.input.KeyboardType
-import com.vishingshield.ai.model.normalizePhone
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
 import com.vishingshield.ai.R
 import com.vishingshield.ai.model.CallRecord
+import com.vishingshield.ai.model.normalizePhone
 import com.vishingshield.ai.ui.components.DetailHeader
 import com.vishingshield.ai.ui.components.InfoNote
 import com.vishingshield.ai.ui.components.displayName
@@ -44,7 +52,10 @@ fun BlockedNumbersScreen(
 ) {
     val appColors = LocalAppColors.current
 
-    var input by rememberSaveable { mutableStateOf("") }
+    var input by rememberSaveable {
+        mutableStateOf("")
+    }
+
     val normalized = normalizePhone(input)
 
     Column(
@@ -53,20 +64,27 @@ fun BlockedNumbersScreen(
             .background(appColors.background)
             .statusBarsPadding()
     ) {
-        DetailHeader(title = stringResource(R.string.blocked_title), onBack = onBack)
+        DetailHeader(
+            title = stringResource(R.string.blocked_title),
+            onBack = onBack
+        )
 
         LazyColumn(
-            modifier = Modifier.padding(horizontal = Dimens.ScreenHorizontal),
+            modifier = Modifier.padding(
+                horizontal = Dimens.ScreenHorizontal
+            ),
             verticalArrangement = Arrangement.spacedBy(Dimens.ListSpacing)
         ) {
             item {
-                InfoNote(text = stringResource(R.string.blocked_note))
+                InfoNote(
+                    text = stringResource(R.string.blocked_note)
+                )
             }
 
             if (!blockingEnabled) {
                 item {
                     Text(
-                        stringResource(R.string.blocked_off_warning),
+                        text = stringResource(R.string.blocked_off_warning),
                         color = appColors.warning,
                         fontSize = TextSizes.Body
                     )
@@ -75,18 +93,28 @@ fun BlockedNumbersScreen(
                         onClick = onEnableBlocking,
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text(stringResource(R.string.blocked_enable))
+                        Text(
+                            text = stringResource(R.string.blocked_enable)
+                        )
                     }
                 }
             }
 
             item {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     OutlinedTextField(
                         value = input,
                         onValueChange = { input = it },
-                        label = { Text(stringResource(R.string.blocked_add_hint)) },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                        label = {
+                            Text(
+                                stringResource(R.string.blocked_add_hint)
+                            )
+                        },
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Phone
+                        ),
                         singleLine = true,
                         modifier = Modifier.weight(1f)
                     )
@@ -94,19 +122,24 @@ fun BlockedNumbersScreen(
                     TextButton(
                         enabled = normalized.length in 3..15,
                         onClick = {
-                            // لو الرقم موجود في المكالمات بنستخدم نفس شكله عشان ما يتكررش
+                            // Reuse the original number format when it exists in call history.
                             val known = calls.firstOrNull {
                                 normalizePhone(it.number) == normalized
                             }?.number
 
                             onBlock(
-                                known ?: if (normalized.length >= 10) "+$normalized" else normalized
+                                known ?: if (normalized.length >= 10) {
+                                    "+$normalized"
+                                } else {
+                                    normalized
+                                }
                             )
+
                             input = ""
                         }
                     ) {
                         Text(
-                            stringResource(R.string.blocked_add),
+                            text = stringResource(R.string.blocked_add),
                             color = appColors.primary
                         )
                     }
@@ -116,14 +149,20 @@ fun BlockedNumbersScreen(
             if (blockedNumbers.isEmpty()) {
                 item {
                     Text(
-                        stringResource(R.string.blocked_empty),
+                        text = stringResource(R.string.blocked_empty),
                         color = appColors.textSecondary
                     )
                 }
             }
 
-            items(blockedNumbers.sorted(), key = { it }) { number ->
-                val call = calls.firstOrNull { it.number == number }
+            items(
+                items = blockedNumbers.sorted(),
+                key = { it }
+            ) { number ->
+
+                val call = calls.firstOrNull {
+                    it.number == number
+                }
 
                 Row(
                     modifier = Modifier
@@ -133,9 +172,11 @@ fun BlockedNumbersScreen(
                         .padding(Dimens.CardPaddingHorizontal),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column(modifier = Modifier.weight(1f)) {
+                    Column(
+                        modifier = Modifier.weight(1f)
+                    ) {
                         Text(
-                            number,
+                            text = number,
                             color = appColors.textPrimary,
                             fontSize = TextSizes.Title,
                             fontWeight = FontWeight.SemiBold
@@ -143,16 +184,20 @@ fun BlockedNumbersScreen(
 
                         if (call != null) {
                             Text(
-                                call.reputation.displayName(),
+                                text = call.reputation.displayName(),
                                 color = call.reputation.style().color,
                                 fontSize = TextSizes.Body
                             )
                         }
                     }
 
-                    TextButton(onClick = { onUnblock(number) }) {
+                    TextButton(
+                        onClick = {
+                            onUnblock(number)
+                        }
+                    ) {
                         Text(
-                            stringResource(R.string.blocked_unblock),
+                            text = stringResource(R.string.blocked_unblock),
                             color = appColors.primary
                         )
                     }

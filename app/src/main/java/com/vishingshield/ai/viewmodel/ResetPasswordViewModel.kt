@@ -5,12 +5,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import com.vishingshield.ai.R
 import com.vishingshield.ai.utils.PasswordValidator
 
 data class ResetPasswordUiState(
     val newPassword: String = "",
     val confirmNewPassword: String = "",
-    val errorMessage: String? = null
+    val errorMessage: Int? = null
 )
 
 class ResetPasswordViewModel : ViewModel() {
@@ -39,16 +40,16 @@ class ResetPasswordViewModel : ViewModel() {
 
         val error = when {
             newPassword.isBlank() ->
-                "New password is required."
+                R.string.reset_new_password_required
 
             !PasswordValidator.isValid(newPassword) ->
-                "Password must contain a capital letter, a number, and one of @ # & _."
+                R.string.account_password_invalid
 
             confirmPassword.isBlank() ->
-                "Please confirm your new password."
+                R.string.reset_confirm_password_required
 
             newPassword != confirmPassword ->
-                "Passwords do not match."
+                R.string.account_passwords_not_match
 
             else -> null
         }

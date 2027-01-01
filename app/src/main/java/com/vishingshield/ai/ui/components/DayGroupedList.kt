@@ -1,3 +1,4 @@
+
 package com.vishingshield.ai.ui.components
 
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -13,23 +14,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.vishingshield.ai.model.DayGroup
-import com.vishingshield.ai.ui.theme.Dimens
-import com.vishingshield.ai.ui.theme.TextSizes
-import com.vishingshield.ai.ui.theme.LocalAppColors
 import androidx.compose.ui.res.stringResource
 import com.vishingshield.ai.R
-
-/*
- ============================================================
- القائمة المشتركة المقسمة بالأيام (Today / Yesterday / ...): Calls و Messages بيستخدموها.
- العنوان، والمسافات، وتثبيت العنوان فوق وإنتي بتسحبي، كلهم متعرّفين هنا مرة واحدة.
-
- entries = العناصر، groupOf = بتحدد كل عنصر في أنهي يوم،
- key = معرّف ثابت لكل عنصر (اختياري) عشان الكارت يفضل ثابت مكانه لو القائمة اتغيرت،
- itemContent = شكل الكارت الواحد.
- ============================================================
-*/
+import com.vishingshield.ai.model.DayGroup
+import com.vishingshield.ai.ui.theme.Dimens
+import com.vishingshield.ai.ui.theme.LocalAppColors
+import com.vishingshield.ai.ui.theme.TextSizes
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -51,19 +41,28 @@ fun <T> DayGroupedList(
         verticalArrangement = Arrangement.spacedBy(Dimens.ListSpacing)
     ) {
         entries.groupBy(groupOf).forEach { (group, groupEntries) ->
-            stickyHeader(key = "header_${group.name}") {
+
+            stickyHeader(
+                key = "header_${group.name}"
+            ) {
                 DayGroupHeader(group)
             }
-            items(groupEntries, key = key) { entry ->
+
+            items(
+                items = groupEntries,
+                key = key
+            ) { entry ->
                 itemContent(entry)
             }
         }
     }
 }
 
-// عنوان المجموعة (TODAY / YESTERDAY ...)
 @Composable
-fun DayGroupHeader(group: DayGroup, modifier: Modifier = Modifier) {
+fun DayGroupHeader(
+    group: DayGroup,
+    modifier: Modifier = Modifier
+) {
     val appColors = LocalAppColors.current
 
     Text(
@@ -74,11 +73,14 @@ fun DayGroupHeader(group: DayGroup, modifier: Modifier = Modifier) {
         modifier = modifier
             .fillMaxWidth()
             .background(appColors.background)
-            .padding(start = 4.dp, top = 12.dp, bottom = 6.dp)
+            .padding(
+                start = 4.dp,
+                top = 12.dp,
+                bottom = 6.dp
+            )
     )
 }
 
-// اسم المجموعة اللي بيظهر للمستخدم (من strings.xml)
 @Composable
 private fun DayGroup.displayName(): String = stringResource(
     when (this) {

@@ -1,6 +1,7 @@
 
 package com.vishingshield.ai.ui.screens.settings.legal
 
+import com.vishingshield.ai.ui.theme.themed
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -15,54 +16,62 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.tooling.preview.Preview
+import com.vishingshield.ai.R
 
-private val TermsBackground = Color(0xFF141F3B)
-private val TermsCard = Color(0xFF24365F)
-private val TermsTurquoise = Color(0xFF4EE1C2)
-private val TermsWhite = Color(0xFFFFFFFF)
-private val TermsMuted = Color(0xFFA9B9D0)
-private val TermsDivider = Color(0xFF35476A)
+private val TermsBackground: Color
+    @Composable get() = themed(Color(0xFF141F3B)) { background }
+private val TermsCard: Color
+    @Composable get() = themed(Color(0xFF24365F)) { surface }
+private val TermsTurquoise: Color
+    @Composable get() = themed(Color(0xFF4EE1C2)) { primary }
+private val TermsWhite: Color
+    @Composable get() = themed(Color(0xFFFFFFFF)) { textPrimary }
+private val TermsMuted: Color
+    @Composable get() = themed(Color(0xFFA9B9D0)) { textSecondary }
+private val TermsDivider: Color
+    @Composable get() = themed(Color(0xFF35476A)) { inputBackground }
 
 private data class TermItem(
     val number: String,
-    val title: String,
-    val description: String,
+    val titleRes: Int,
+    val descriptionRes: Int,
     val badgeColor: Color
 )
 
 private val termsItems = listOf(
     TermItem(
         number = "1",
-        title = "Purpose of the app",
-        description = "Vishing Shield helps identify possible warning signs of voice phishing and suspicious calls.",
+        titleRes = R.string.terms_screen_section_1_title,
+        descriptionRes = R.string.terms_screen_section_1_description,
         badgeColor = Color(0xFF28576A)
     ),
     TermItem(
         number = "2",
-        title = "Detection Limitations",
-        description = "The app cannot guarantee that every fraudulent call will be detected. Always verify sensitive requests independently.",
+        titleRes = R.string.terms_screen_section_2_title,
+        descriptionRes = R.string.terms_screen_section_2_description,
         badgeColor = Color(0xFF51465C)
     ),
     TermItem(
         number = "3",
-        title = "User Responsibilities",
-        description = "Never share your passwords, PINs, or one-time verification codes with untrusted callers.",
+        titleRes = R.string.terms_screen_section_3_title,
+        descriptionRes = R.string.terms_screen_section_3_description,
         badgeColor = Color(0xFF28576A)
     ),
     TermItem(
         number = "4",
-        title = "Permissions & Features",
-        description = "Some features depend on your Android version, granted permissions, and device capabilities.",
+        titleRes = R.string.terms_screen_section_4_title,
+        descriptionRes = R.string.terms_screen_section_4_description,
         badgeColor = Color(0xFF28576A)
     ),
     TermItem(
         number = "5",
-        title = "Updates to These Terms",
-        description = "Terms may be updated as the application develops. The latest version will be available to users.",
+        titleRes = R.string.terms_screen_section_5_title,
+        descriptionRes = R.string.terms_screen_section_5_description,
         badgeColor = Color(0xFF28576A)
     )
 )
@@ -96,7 +105,9 @@ fun TermsOfUseScreen(
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                        contentDescription = "Back",
+                        contentDescription = stringResource(
+                            R.string.terms_screen_back
+                        ),
                         tint = TermsWhite,
                         modifier = Modifier.size(24.dp)
                     )
@@ -106,14 +117,18 @@ fun TermsOfUseScreen(
 
                 Column {
                     Text(
-                        text = "Terms of Use",
+                        text = stringResource(
+                            R.string.terms_screen_title
+                        ),
                         color = TermsWhite,
                         fontSize = 24.sp,
                         fontWeight = FontWeight.Bold
                     )
 
                     Text(
-                        text = "Please review before using the app",
+                        text = stringResource(
+                            R.string.terms_screen_subtitle
+                        ),
                         color = TermsMuted,
                         fontSize = 14.sp
                     )
@@ -136,8 +151,8 @@ fun TermsOfUseScreen(
                         .background(
                             Brush.linearGradient(
                                 colors = listOf(
-                                    Color(0xFF20545D),
-                                    Color(0xFF24365F)
+                                    themed(Color(0xFF20545D)) { protectedCard },
+                                    themed(Color(0xFF24365F)) { surface }
                                 )
                             )
                         )
@@ -150,7 +165,9 @@ fun TermsOfUseScreen(
                             modifier = Modifier.weight(1f)
                         ) {
                             Text(
-                                text = "Using Vishing Shield",
+                                text = stringResource(
+                                    R.string.terms_screen_intro_title
+                                ),
                                 color = TermsWhite,
                                 fontSize = 21.sp,
                                 fontWeight = FontWeight.Bold
@@ -159,7 +176,9 @@ fun TermsOfUseScreen(
                             Spacer(modifier = Modifier.height(7.dp))
 
                             Text(
-                                text = "Please review these terms before using the application.",
+                                text = stringResource(
+                                    R.string.terms_screen_intro_description
+                                ),
                                 color = TermsMuted,
                                 fontSize = 14.sp,
                                 lineHeight = 21.sp
@@ -179,7 +198,9 @@ fun TermsOfUseScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Outlined.Description,
-                                contentDescription = "Terms document",
+                                contentDescription = stringResource(
+                                    R.string.terms_screen_document_description
+                                ),
                                 tint = TermsTurquoise,
                                 modifier = Modifier.size(24.dp)
                             )
@@ -222,7 +243,9 @@ fun TermsOfUseScreen(
 
             // Effective Date
             Text(
-                text = "Effective date: December 1, 2026",
+                text = stringResource(
+                    R.string.terms_screen_effective_date
+                ),
                 color = TermsMuted,
                 fontSize = 13.sp,
                 modifier = Modifier
@@ -251,7 +274,9 @@ private fun TermRow(
             modifier = Modifier
                 .size(30.dp)
                 .background(
-                    color = item.badgeColor,
+                    color = themed(item.badgeColor) {
+                    if (item.badgeColor == Color(0xFF51465C)) inputBackground else protectedCard
+                },
                     shape = RoundedCornerShape(9.dp)
                 ),
             contentAlignment = Alignment.Center
@@ -271,7 +296,7 @@ private fun TermRow(
             modifier = Modifier.weight(1f)
         ) {
             Text(
-                text = item.title,
+                text = stringResource(item.titleRes),
                 color = TermsWhite,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold
@@ -280,7 +305,7 @@ private fun TermRow(
             Spacer(modifier = Modifier.height(7.dp))
 
             Text(
-                text = item.description,
+                text = stringResource(item.descriptionRes),
                 color = TermsMuted,
                 fontSize = 14.sp,
                 lineHeight = 21.sp

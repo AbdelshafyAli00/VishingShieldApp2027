@@ -1,3 +1,4 @@
+
 package com.vishingshield.ai.data
 
 import com.vishingshield.ai.model.Reputation
@@ -8,12 +9,17 @@ data class NumberInfo(
     val name: String? = null
 )
 
-// مكان الربط الوحيد مع الـ API: null معناها الرقم مش موجود في قاعدة البيانات
+// The only integration point with the API.
+// null means the number was not found in the database.
 fun interface NumberLookup {
     suspend fun lookup(number: String): NumberInfo?
 }
 
 object NumberLookupProvider {
-    // قاعدة البيانات فاضية حالياً. لما الـ API يجهز بدّلي السطر ده بالـ implementation الحقيقي
-    val instance: NumberLookup = NumberLookup { null }
+
+    // Empty database for now.
+    // Replace this implementation when the real API is ready.
+    val instance: NumberLookup = NumberLookup {
+        null
+    }
 }

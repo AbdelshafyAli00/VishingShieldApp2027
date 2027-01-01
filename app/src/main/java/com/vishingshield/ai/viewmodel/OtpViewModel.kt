@@ -5,10 +5,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import com.vishingshield.ai.R
 
 data class OtpUiState(
     val otpSlots: String = "      ",
-    val otpError: String? = null
+    val otpError: Int? = null
 )
 
 class OtpViewModel : ViewModel() {
@@ -35,10 +36,10 @@ class OtpViewModel : ViewModel() {
 
         val error = when {
             otp.isEmpty() ->
-                "Please enter the verification code."
+                R.string.otp_required
 
             otp.length != 6 ->
-                "Verification code must contain 6 digits."
+                R.string.otp_invalid_length
 
             else -> null
         }

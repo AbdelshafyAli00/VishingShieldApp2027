@@ -1,3 +1,4 @@
+
 package com.vishingshield.ai.ui.screens.messages
 
 import androidx.annotation.StringRes
@@ -23,36 +24,53 @@ import com.vishingshield.ai.ui.components.ProfileButton
 import com.vishingshield.ai.ui.components.ScreenContainer
 
 // ============================================================
-// 1) الفلاتر اللي فوق (All, Unread, Numbers, Recordings)
-// matches = الشرط اللي بيحدد الرسالة تظهر في الفلتر ده ولا لأ
+// Message filters
 // ============================================================
+
 private enum class MessageFilter(
     @StringRes val labelRes: Int,
     val matches: (MessageRecord) -> Boolean
 ) {
-    All(R.string.filter_all, { true }),
-    Unread(R.string.filter_unread, { !it.isRead }),
-    Numbers(R.string.filter_numbers, { it.type != MessageType.Analysis && it.type != MessageType.Privacy }),
-    Recordings(R.string.filter_recordings, { it.type == MessageType.Analysis })
+    All(
+        R.string.filter_all,
+        { true }
+    ),
+
+    Unread(
+        R.string.filter_unread,
+        { !it.isRead }
+    ),
+
+    Numbers(
+        R.string.filter_numbers,
+        {
+            it.type != MessageType.Analysis &&
+                    it.type != MessageType.Privacy
+        }
+    ),
+
+    Recordings(
+        R.string.filter_recordings,
+        { it.type == MessageType.Analysis }
+    )
 }
 
 // ============================================================
-// 2) الشاشة الرئيسية
-// الهيدر والفلاتر والقائمة والرسالة الفاضية كلها من الـ components المشتركة
-// (نفس اللي بتستخدمه صفحة Calls)، فهنا بس اللي يخص الرسايل.
-// messages جاية من برّه (زي Home و Calls)، فلما الداتا تبقى حقيقية مش هنغيّر هنا حاجة.
-// onMessageClick: لما يدوس على رسالة (هنستخدمها بعدين نعلّمها "مقروءة" ونفتح تفاصيلها).
+// Messages screen
 // ============================================================
+
 @Composable
 fun MessagesScreen(
     messages: List<MessageRecord> = sampleMessages,
     onMessageClick: (MessageRecord) -> Unit = {},
-    onProfileClick: () -> Unit = {}   // أيقونة البروفايل فوق
+    onProfileClick: () -> Unit = {}
 ) {
-    // rememberSaveable: الفلتر ما يضيعش لو الشاشة اتلفت
-    var selectedFilter by rememberSaveable { mutableStateOf(MessageFilter.All) }
+    // Keep the selected filter when the screen is recreated.
+    var selectedFilter by rememberSaveable {
+        mutableStateOf(MessageFilter.All)
+    }
 
-    // الأحدث الأول، وبعدين نطبق الفلتر
+    // Show the newest messages first, then apply the selected filter.
     val visibleMessages = messages
         .sortedByDescending { it.timestamp }
         .filter { selectedFilter.matches(it) }
@@ -66,25 +84,36 @@ fun MessagesScreen(
         FilterChipRow(
             items = MessageFilter.entries,
             selected = selectedFilter,
-            label = { stringResource(it.labelRes) },
-            onSelect = { selectedFilter = it }
+            label = {
+                stringResource(it.labelRes)
+            },
+            onSelect = {
+                selectedFilter = it
+            }
         )
 
-        // weight(1f) = خد كل المساحة الفاضية
-        Box(modifier = Modifier.weight(1f)) {
+        Box(
+            modifier = Modifier.weight(1f)
+        ) {
             if (visibleMessages.isEmpty()) {
                 EmptyState(
                     text = stringResource(
                         when (selectedFilter) {
-                            MessageFilter.All -> R.string.empty_messages_all
-                            MessageFilter.Unread -> R.string.empty_messages_unread
-                            MessageFilter.Numbers -> R.string.empty_messages_numbers
-                            MessageFilter.Recordings -> R.string.empty_messages_recordings
+                            MessageFilter.All ->
+                                R.string.empty_messages_all
+
+                            MessageFilter.Unread ->
+                                R.string.empty_messages_unread
+
+                            MessageFilter.Numbers ->
+                                R.string.empty_messages_numbers
+
+                            MessageFilter.Recordings ->
+                                R.string.empty_messages_recordings
                         }
                     )
                 )
             } else {
-                // key = id الرسالة، عشان لو حاجة اتغيرت (اتقرت مثلًا) الكارت يفضل ثابت مكانه
                 DayGroupedList(
                     entries = visibleMessages,
                     groupOf = { it.group() },
@@ -92,7 +121,9 @@ fun MessagesScreen(
                 ) { message ->
                     MessageListItem(
                         message = message,
-                        onClick = { onMessageClick(message) }
+                        onClick = {
+                            onMessageClick(message)
+                        }
                     )
                 }
             }
@@ -101,9 +132,14 @@ fun MessagesScreen(
 }
 
 // ============================================================
-// 3) المعاينة (Preview)
+// Preview
 // ============================================================
-@Preview(showBackground = true, widthDp = 412, heightDp = 917)
+
+@Preview(
+    showBackground = true,
+    widthDp = 412,
+    heightDp = 917
+)
 @Composable
 private fun MessagesScreenPreview() {
     MessagesScreen()

@@ -1,15 +1,20 @@
+
 package com.vishingshield.ai.model
 
 /*
- إعدادات فحص الأرقام (صفحة Call protection). كلها شغالة افتراضياً.
- لحد ما تتربط قراءة سجل المكالمات وقاعدة السمعة، الإعدادات دي بتتحفظ بس.
+ * Number checking settings (Call Protection screen).
+ * All settings are enabled by default.
+ *
+ * Until call history and reputation database integration,
+ * these settings are only stored.
  */
 data class DetectionSettings(
-    val callHistory: Boolean = true,        // فحص سجل المكالمات
-    val reputation: Boolean = true,         // البحث عن سمعة الرقم
-    val suspiciousAlerts: Boolean = true    // تنبيه للأرقام المشبوهة
+    val callHistory: Boolean = true,       // Check call history
+    val reputation: Boolean = true,        // Check number reputation
+    val suspiciousAlerts: Boolean = true   // Alert for suspicious numbers
 ) {
-    // فحص الأرقام محتاج الاتنين مع بعض
+
+    // Number checking requires both checks to be enabled.
     val checksNumbers: Boolean
         get() = callHistory && reputation
 }

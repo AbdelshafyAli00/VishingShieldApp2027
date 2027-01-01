@@ -1,5 +1,5 @@
+
 package com.vishingshield.ai.data
-import com.vishingshield.ai.ui.theme.AppColors
 
 import android.content.Context
 import androidx.datastore.core.DataStore
@@ -14,33 +14,41 @@ import kotlinx.coroutines.flow.map
 import java.io.IOException
 
 /*
- نسخة حقيقية من ProtectionRepository: بتحفظ الإعدادات جوه الموبايل (DataStore)،
- فالقيم بتفضل زي ما هي حتى بعد قفل التطبيق.
- لو لسه مفيش قيمة محفوظة (أول مرة تفتحي التطبيق)، الافتراضي "شغال" للاتنين.
+ * Stores protection settings locally using DataStore.
+ * Protection is enabled by default when no saved value exists.
  */
 
-// ملف الإعدادات نفسه (واحد بس للتطبيق كله)، اسمه "settings"
-internal val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
+// DataStore dedicated to protection settings.
+internal val Context.settingsDataStore: DataStore<Preferences> by
+preferencesDataStore(name = "settings")
 
-class DataStoreProtectionRepository(context: Context) : ProtectionRepository {
+class DataStoreProtectionRepository(
+    context: Context
+) : ProtectionRepository {
 
-    // applicationContext عشان منحتفظش بـ Activity في الذاكرة
     private val dataStore = context.applicationContext.settingsDataStore
 
     private object Keys {
         val IS_PROTECTED = booleanPreferencesKey("is_protected")
     }
 
-    // لو حصل خطأ في قراءة الملف، نرجع للقيم الافتراضية بدل ما التطبيق يقفل
-    private val safeData: Flow<Preferences> = dataStore.data.catch { error ->
-        if (error is IOException) emit(emptyPreferences()) else throw error
-    }
+    private val safeData: Flow<Preferences> =
+        dataStore.data.catch { error ->
+            if (error is IOException) {
+                emit(emptyPreferences())
+            } else {
+                throw error
+            }
+        }
 
-    override val isProtected: Flow<Boolean> = safeData.map { it[Keys.IS_PROTECTED] ?: true }
+    override val isProtected: Flow<Boolean> =
+        safeData.map { preferences ->
+            preferences[Keys.IS_PROTECTED] ?: true
+        }
 
     override suspend fun setProtected(value: Boolean) {
-        dataStore.edit { it[Keys.IS_PROTECTED] = value }
+        dataStore.edit { preferences ->
+            preferences[Keys.IS_PROTECTED] = value
+        }
     }
-
-
 }

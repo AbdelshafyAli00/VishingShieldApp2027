@@ -1,43 +1,65 @@
+
 package com.vishingshield.ai.data
 
 import android.content.Context
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/*
- مسح بيانات المستخدم كلها من الموبايل (زرار Delete my data في Privacy and security).
- بيمسح البروفايل وصورته، وقرارات المكالمات (الحظر و"مش نصب")، وإعدادات الحماية
- وإعدادات الفحص، فكل حاجة بترجع لقيمتها الأولى.
- المكالمات والرسايل التجريبية مش بتاعة المستخدم، فمش بتتمسح.
- */
 interface DataResetRepository {
     suspend fun deleteAll()
 }
 
-// النسخة التجريبية (للـ Preview): مفيش حاجة محفوظة أصلاً
 class FakeDataResetRepository : DataResetRepository {
     override suspend fun deleteAll() = Unit
 }
 
-class DataStoreDataResetRepository(context: Context) : DataResetRepository {
+class DataStoreDataResetRepository(
+    context: Context
+) : DataResetRepository {
 
-    // applicationContext عشان منحتفظش بـ Activity في الذاكرة
     private val appContext = context.applicationContext
 
     override suspend fun deleteAll() {
-        // نفس نسخ DataStore اللي بتستخدمها الـ Repositories (مينفعش نعمل نسخة تانية بنفس الاسم)
-        appContext.profileDataStore.edit { it.clear() }
-        appContext.callsDataStore.edit { it.clear() }
-        appContext.settingsDataStore.edit { it.clear() }
-        appContext.detectionDataStore.edit { it.clear() }
-        appContext.reportsDataStore.edit { it.clear() }
 
-        // صور البروفايل المنسوخة جوه ملفات التطبيق
+        // Clear profile information.
+        appContext.profileDataStore.edit { preferences ->
+            preferences.clear()
+        }
+
+        // Remove only user call decisions.
+        appContext.callsDataStore.edit { preferences ->
+            preferences.remove(stringSetPreferencesKey("blocked_numbers"))
+            preferences.remove(stringSetPreferencesKey("unblocked_numbers"))
+            preferences.remove(stringSetPreferencesKey("safe_numbers"))
+        }
+
+        // Clear protection settings.
+        appContext.settingsDataStore.edit { preferences ->
+            preferences.clear()
+        }
+
+        // Clear detection settings.
+        appContext.detectionDataStore.edit { preferences ->
+            preferences.clear()
+        }
+
+        // Clear user reports.
+        appContext.reportsDataStore.edit { preferences ->
+            preferences.clear()
+        }
+
+        // Delete copied profile photos.
         withContext(Dispatchers.IO) {
             appContext.filesDir
-                .listFiles { file -> file.name.startsWith("profile_photo_") }
-                ?.forEach { it.delete() }
+                .listFiles { file ->
+                    file.isFile &&
+                            file.name.startsWith("profile_photo_")
+                }
+                ?.forEach { file ->
+                    file.delete()
+                }
         }
     }
 }

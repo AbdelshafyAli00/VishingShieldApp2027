@@ -54,6 +54,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
@@ -172,7 +173,7 @@ fun LoginScreen(
                 Spacer(modifier = Modifier.weight(0.55f))
 
                 Text(
-                    text = "Welcome Back",
+                    text = stringResource(R.string.login_welcome_title),
                     style = MaterialTheme.typography.headlineMedium.copy(
                         fontSize = 24.sp,
                         lineHeight = 28.sp,
@@ -185,7 +186,7 @@ fun LoginScreen(
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
-                    text = "Sign in to stay protected from suspicious calls",
+                    text = stringResource(R.string.login_description),
                     style = MaterialTheme.typography.bodyMedium.copy(
                         fontSize = 16.sp,
                         lineHeight = 19.sp,
@@ -197,14 +198,18 @@ fun LoginScreen(
 
                 Spacer(modifier = Modifier.weight(0.45f))
 
-                LoginInputLabel(text = "Email")
+                LoginInputLabel(
+                    text = stringResource(R.string.login_email_label)
+                )
 
                 Spacer(modifier = Modifier.height(6.dp))
 
                 LoginInputField(
                     value = uiState.email,
                     onValueChange = loginViewModel::onEmailChange,
-                    placeholder = "Enter your Email",
+                    placeholder = stringResource(
+                        R.string.login_email_placeholder
+                    ),
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Email,
                         imeAction = ImeAction.Next
@@ -221,7 +226,7 @@ fun LoginScreen(
 
                 if (uiState.emailError != null) {
                     Text(
-                        text = uiState.emailError,
+                        text = stringResource(uiState.emailError),
                         color = Color(0xFFFF6B6B),
                         fontSize = 12.sp,
                         modifier = Modifier
@@ -232,14 +237,18 @@ fun LoginScreen(
 
                 Spacer(modifier = Modifier.height(fieldSpacing))
 
-                LoginInputLabel(text = "Password")
+                LoginInputLabel(
+                    text = stringResource(R.string.login_password_label)
+                )
 
                 Spacer(modifier = Modifier.height(6.dp))
 
                 LoginInputField(
                     value = uiState.password,
                     onValueChange = loginViewModel::onPasswordChange,
-                    placeholder = "Password",
+                    placeholder = stringResource(
+                        R.string.login_password_placeholder
+                    ),
                     visualTransformation = if (passwordVisible) {
                         VisualTransformation.None
                     } else {
@@ -270,11 +279,13 @@ fun LoginScreen(
                             PasswordVisibilityIcon(
                                 visible = passwordVisible,
                                 tint = colors.textSecondary,
-                                contentDescription = if (passwordVisible) {
-                                    "Hide password"
-                                } else {
-                                    "Show password"
-                                },
+                                contentDescription = stringResource(
+                                    if (passwordVisible) {
+                                        R.string.login_hide_password
+                                    } else {
+                                        R.string.login_show_password
+                                    }
+                                ),
                                 modifier = Modifier.size(20.dp)
                             )
                         }
@@ -286,7 +297,7 @@ fun LoginScreen(
 
                 if (uiState.passwordError != null) {
                     Text(
-                        text = uiState.passwordError,
+                        text = stringResource(uiState.passwordError),
                         color = Color(0xFFFF6B6B),
                         fontSize = 12.sp,
                         modifier = Modifier
@@ -299,7 +310,7 @@ fun LoginScreen(
 
                 Box(modifier = Modifier.fillMaxWidth()) {
                     Text(
-                        text = "Forget Password?",
+                        text = stringResource(R.string.login_forgot_password),
                         style = MaterialTheme.typography.bodyMedium.copy(
                             fontSize = 17.sp,
                             lineHeight = 18.sp,
@@ -364,7 +375,9 @@ private fun LoginBrandHeader(
             painter = painterResource(
                 id = R.drawable.vishing_shield_logo
             ),
-            contentDescription = "Vishing Shield Logo",
+            contentDescription = stringResource(
+                R.string.login_logo_content_description
+            ),
             contentScale = ContentScale.Fit,
             modifier = Modifier.size(logoSize)
         )
@@ -374,10 +387,11 @@ private fun LoginBrandHeader(
         Text(
             text = buildAnnotatedString {
                 withStyle(SpanStyle(color = colors.textPrimary)) {
-                    append("Vishing ")
+                    append(stringResource(R.string.app_title_vishing))
+                    append(" ")
                 }
                 withStyle(SpanStyle(color = colors.primary)) {
-                    append("Shield")
+                    append(stringResource(R.string.app_title_shield))
                 }
             },
             style = MaterialTheme.typography.headlineMedium.copy(
@@ -391,7 +405,7 @@ private fun LoginBrandHeader(
         Spacer(modifier = Modifier.height(4.dp))
 
         Text(
-            text = "Check, Report, Stay Safe.",
+            text = stringResource(R.string.login_brand_tagline),
             style = MaterialTheme.typography.bodyMedium.copy(
                 fontSize = 16.sp,
                 lineHeight = 19.sp,
@@ -528,7 +542,7 @@ private fun LoginPrimaryButton(
         contentPadding = PaddingValues(0.dp)
     ) {
         Text(
-            text = "Log in",
+            text = stringResource(R.string.login_button),
             style = MaterialTheme.typography.labelLarge,
             color = colors.background,
             textAlign = TextAlign.Center
@@ -549,7 +563,7 @@ private fun LoginSignUpFooter(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            text = "Don't have an account? ",
+            text = stringResource(R.string.login_signup_prompt),
             style = MaterialTheme.typography.bodyMedium.copy(
                 fontSize = 16.sp,
                 lineHeight = 17.sp,
@@ -559,7 +573,7 @@ private fun LoginSignUpFooter(
         )
 
         Text(
-            text = "Sign Up",
+            text = stringResource(R.string.login_signup),
             style = MaterialTheme.typography.bodyMedium.copy(
                 fontSize = 16.sp,
                 lineHeight = 17.sp,
