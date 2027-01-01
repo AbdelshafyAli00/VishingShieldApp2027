@@ -41,6 +41,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -87,7 +88,7 @@ fun ForgetPasswordScreen(
     ) {
         val screenHeight = maxHeight
 
-        // Same button & footer positioning calculations as LoginScreen / Onboarding 3
+        // Same button and footer positioning calculations as LoginScreen.
         val illustrationHeight =
             (screenHeight * 0.34f).coerceIn(220.dp, 290.dp)
 
@@ -133,7 +134,7 @@ fun ForgetPasswordScreen(
         val footerTopGap =
             (bottomSpacerHeight * 0.18f).coerceIn(8.dp, 14.dp)
 
-        // Match LoginScreen's exact vertical positions
+        // Match LoginScreen's vertical positions.
         val brandHeaderHeight =
             logoSize +
                     10.dp +
@@ -179,7 +180,7 @@ fun ForgetPasswordScreen(
         val loginDescToEmailGap =
             loginWeightedSpace * (0.45f / 3.20f)
 
-        // Keep Email field aligned with LoginScreen
+        // Keep the email field aligned with LoginScreen.
         val extraDescriptionLineHeight =
             with(density) { 19.sp.toDp() }
 
@@ -187,8 +188,9 @@ fun ForgetPasswordScreen(
             (loginDescToEmailGap - extraDescriptionLineHeight)
                 .coerceAtLeast(12.dp)
 
-        Box(modifier = Modifier.fillMaxSize()) {
-
+        Box(
+            modifier = Modifier.fillMaxSize()
+        ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -209,7 +211,9 @@ fun ForgetPasswordScreen(
                 )
 
                 Text(
-                    text = "Forget Password",
+                    text = stringResource(
+                        R.string.forget_password_title
+                    ),
                     style = MaterialTheme.typography.headlineMedium.copy(
                         fontSize = 24.sp,
                         lineHeight = 28.sp,
@@ -224,7 +228,9 @@ fun ForgetPasswordScreen(
                 )
 
                 Text(
-                    text = "Enter your email address and we’ll send you\na code to reset your password.",
+                    text = stringResource(
+                        R.string.forget_password_description
+                    ),
                     style = MaterialTheme.typography.bodyMedium.copy(
                         fontSize = 16.sp,
                         lineHeight = 19.sp,
@@ -239,7 +245,9 @@ fun ForgetPasswordScreen(
                 )
 
                 ForgetPasswordInputLabel(
-                    text = "Email"
+                    text = stringResource(
+                        R.string.login_email_label
+                    )
                 )
 
                 Spacer(
@@ -251,7 +259,9 @@ fun ForgetPasswordScreen(
                     onValueChange = {
                         forgetPasswordViewModel.onEmailChange(it)
                     },
-                    placeholder = "Enter your Email",
+                    placeholder = stringResource(
+                        R.string.forget_password_email_placeholder
+                    ),
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Email,
                         imeAction = ImeAction.Done
@@ -267,7 +277,7 @@ fun ForgetPasswordScreen(
                 )
             }
 
-            // Send Reset Code button - same original position
+            // Send Reset Code button - original position preserved.
             ForgetPasswordPrimaryButton(
                 onClick = validateAndSubmit,
                 modifier = Modifier
@@ -278,7 +288,7 @@ fun ForgetPasswordScreen(
                     .height(48.dp)
             )
 
-            // Footer - same original position
+            // Footer - original position preserved.
             Box(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
@@ -313,7 +323,9 @@ private fun ForgetPasswordBrandHeader(
             painter = painterResource(
                 id = R.drawable.vishing_shield_logo
             ),
-            contentDescription = "Vishing Shield Logo",
+            contentDescription = stringResource(
+                R.string.cd_app_logo
+            ),
             contentScale = ContentScale.Fit,
             modifier = Modifier.size(logoSize)
         )
@@ -324,11 +336,15 @@ private fun ForgetPasswordBrandHeader(
 
         Text(
             text = buildAnnotatedString {
-                withStyle(SpanStyle(color = colors.textPrimary)) {
+                withStyle(
+                    SpanStyle(color = colors.textPrimary)
+                ) {
                     append("Vishing ")
                 }
 
-                withStyle(SpanStyle(color = colors.primary)) {
+                withStyle(
+                    SpanStyle(color = colors.primary)
+                ) {
                     append("Shield")
                 }
             },
@@ -345,7 +361,9 @@ private fun ForgetPasswordBrandHeader(
         )
 
         Text(
-            text = "Check, Report, Stay Safe.",
+            text = stringResource(
+                R.string.app_tagline
+            ),
             style = MaterialTheme.typography.bodyMedium.copy(
                 fontSize = 16.sp,
                 lineHeight = 19.sp,
@@ -403,7 +421,11 @@ private fun ForgetPasswordInputField(
         .background(colors.inputBackground)
         .border(
             width = 1.dp,
-            color = if (isFocused) colors.primary else Color.Transparent,
+            color = if (isFocused) {
+                colors.primary
+            } else {
+                Color.Transparent
+            },
             shape = shape
         )
         .padding(
@@ -452,7 +474,9 @@ private fun ForgetPasswordInputField(
                                 lineHeight = 18.sp,
                                 fontWeight = FontWeight.Normal
                             ),
-                            color = colors.textSecondary.copy(alpha = 0.85f)
+                            color = colors.textSecondary.copy(
+                                alpha = 0.85f
+                            )
                         )
                     }
 
@@ -489,7 +513,9 @@ private fun ForgetPasswordPrimaryButton(
         contentPadding = PaddingValues(0.dp)
     ) {
         Text(
-            text = "Send Reset Code",
+            text = stringResource(
+                R.string.forget_password_send_code
+            ),
             style = MaterialTheme.typography.labelLarge,
             color = colors.background,
             textAlign = TextAlign.Center
@@ -510,7 +536,9 @@ private fun ForgetPasswordFooter(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            text = "Remember your password? ",
+            text = stringResource(
+                R.string.forget_password_remember
+            ),
             style = MaterialTheme.typography.bodyMedium.copy(
                 fontSize = 16.sp,
                 lineHeight = 17.sp,
@@ -520,7 +548,9 @@ private fun ForgetPasswordFooter(
         )
 
         Text(
-            text = "Log in",
+            text = stringResource(
+                R.string.login_button
+            ),
             style = MaterialTheme.typography.bodyMedium.copy(
                 fontSize = 16.sp,
                 lineHeight = 17.sp,

@@ -1,4 +1,3 @@
-
 package com.vishingshield.ai.ui.screens.settings
 
 enum class SettingsPage {
@@ -9,7 +8,6 @@ enum class SettingsPage {
     About,
     Help,
     ContactUs,
-
     MyNumbers,
     Notifications,
     Language,

@@ -1,3 +1,4 @@
+
 package com.vishingshield.ai.ui.screens.home
 
 import androidx.compose.foundation.background
@@ -30,7 +31,7 @@ import com.vishingshield.ai.ui.theme.Dimens
 import com.vishingshield.ai.ui.theme.LocalAppColors
 import com.vishingshield.ai.ui.theme.TextSizes
 
-// كارت تحليل التسجيلات في Home: صف يبدأ تحليل جديد، وصف يفتح السجل
+// Recording analysis card on the Home screen.
 @Composable
 fun RecordingAnalysisCard(
     historyCount: Int,
@@ -52,6 +53,7 @@ fun RecordingAnalysisCard(
             subtitle = stringResource(R.string.recording_analyze_subtitle),
             onClick = onAnalyzeClick
         )
+
         RecordingRow(
             icon = Icons.Default.History,
             title = stringResource(R.string.recording_history_title),
@@ -75,7 +77,10 @@ private fun RecordingRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(role = Role.Button, onClick = onClick)
+            .clickable(
+                role = Role.Button,
+                onClick = onClick
+            )
             .padding(
                 horizontal = Dimens.CardPaddingHorizontal,
                 vertical = Dimens.CardPaddingVertical
@@ -89,39 +94,48 @@ private fun RecordingRow(
                 .background(appColors.overlay.copy(alpha = 0.12f)),
             contentAlignment = Alignment.Center
         ) {
-            Icon(icon, contentDescription = null, tint = appColors.primary)
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = appColors.primary
+            )
         }
 
         Spacer(Modifier.width(Dimens.CardInnerGap))
 
-        Column(modifier = Modifier.weight(1f)) {
+        Column(
+            modifier = Modifier.weight(1f)
+        ) {
             Text(
-                title,
+                text = title,
                 color = appColors.textPrimary,
                 fontSize = TextSizes.SectionTitle,
                 fontWeight = FontWeight.SemiBold
             )
+
             Text(
-                subtitle,
+                text = subtitle,
                 color = appColors.textSecondary,
                 fontSize = TextSizes.Body,
                 fontWeight = FontWeight.SemiBold
             )
         }
 
-        // العدد بيظهر بس لما يبقى في تحليلات محفوظة
+        // Show the count only when saved analyses exist.
         if (count > 0) {
             Spacer(Modifier.width(Dimens.ListSpacing))
+
             Text(
-                count.toString(),
+                text = count.toString(),
                 color = appColors.textSecondary,
                 fontSize = TextSizes.Body
             )
         }
 
         Spacer(Modifier.width(Dimens.ListSpacing))
+
         Icon(
-            Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
             contentDescription = null,
             tint = appColors.textSecondary
         )

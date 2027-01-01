@@ -1,20 +1,12 @@
+
 package com.vishingshield.ai.ui.components
 
-import androidx.compose.foundation.layout.Row
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.vishingshield.ai.R
-
-/*
- ============================================================
- زرار تسجيل الخروج ونافذة التأكيد، مشتركين بين Settings و Profile.
- الشكل نفسه في DangerComponents (مشترك مع Delete my data)، وهنا بس النصوص.
- أي تعديل في النص بيتعمل هنا مرة واحدة ويظهر في الصفحتين.
- ============================================================
- */
 
 @Composable
 fun LogOutButton(
@@ -29,7 +21,6 @@ fun LogOutButton(
     )
 }
 
-// نافذة تأكيد تسجيل الخروج
 @Composable
 fun LogOutDialog(
     onConfirm: () -> Unit,

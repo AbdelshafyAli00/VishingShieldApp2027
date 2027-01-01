@@ -50,6 +50,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
@@ -173,9 +174,14 @@ fun PhoneSetup1Screen(
         val loginWeightedSpace =
             (buttonTop - loginColumnFixedHeight).coerceAtLeast(0.dp)
 
-        val topSpacerHeight = loginWeightedSpace * (1.25f / 3.20f)
-        val brandToHeadingGap = loginWeightedSpace * (0.55f / 3.20f)
-        val subtitleToFieldGap = loginWeightedSpace * (0.45f / 3.20f)
+        val topSpacerHeight =
+            loginWeightedSpace * (1.25f / 3.20f)
+
+        val brandToHeadingGap =
+            loginWeightedSpace * (0.55f / 3.20f)
+
+        val subtitleToFieldGap =
+            loginWeightedSpace * (0.45f / 3.20f)
 
         Box(modifier = Modifier.fillMaxSize()) {
 
@@ -193,7 +199,7 @@ fun PhoneSetup1Screen(
                 Spacer(modifier = Modifier.height(brandToHeadingGap))
 
                 Text(
-                    text = "Create Your Account",
+                    text = stringResource(R.string.phone_setup_title),
                     style = MaterialTheme.typography.headlineMedium.copy(
                         fontSize = 24.sp,
                         lineHeight = 28.sp,
@@ -206,7 +212,7 @@ fun PhoneSetup1Screen(
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
-                    text = "Identify suspicious numbers and analyze risky conversations",
+                    text = stringResource(R.string.phone_setup_description),
                     style = MaterialTheme.typography.bodyMedium.copy(
                         fontSize = 16.sp,
                         lineHeight = 19.sp,
@@ -218,7 +224,9 @@ fun PhoneSetup1Screen(
 
                 Spacer(modifier = Modifier.height(subtitleToFieldGap))
 
-                PhoneSetupInputLabel(text = "Phone Number")
+                PhoneSetupInputLabel(
+                    text = stringResource(R.string.phone_setup_phone_label)
+                )
 
                 Spacer(modifier = Modifier.height(6.dp))
 
@@ -235,7 +243,7 @@ fun PhoneSetup1Screen(
 
                 if (uiState.phoneNumberError != null) {
                     Text(
-                        text = uiState.phoneNumberError,
+                        text = stringResource(uiState.phoneNumberError),
                         color = Color(0xFFFF6B6B),
                         fontSize = 12.sp,
                         modifier = Modifier
@@ -246,7 +254,9 @@ fun PhoneSetup1Screen(
 
                 Spacer(modifier = Modifier.height(fieldSpacing))
 
-                PhoneSetupInputLabel(text = "SIM Type")
+                PhoneSetupInputLabel(
+                    text = stringResource(R.string.phone_setup_sim_type)
+                )
 
                 Spacer(modifier = Modifier.height(6.dp))
 
@@ -288,7 +298,7 @@ fun PhoneSetup1Screen(
 
                 if (uiState.selectedTypeError != null) {
                     Text(
-                        text = uiState.selectedTypeError,
+                        text = stringResource(uiState.selectedTypeError),
                         color = Color(0xFFFF6B6B),
                         fontSize = 12.sp,
                         modifier = Modifier
@@ -342,7 +352,9 @@ private fun PhoneSetupBrandHeader(
     ) {
         Image(
             painter = painterResource(id = R.drawable.vishing_shield_logo),
-            contentDescription = "Vishing Shield Logo",
+            contentDescription = stringResource(
+                R.string.phone_setup_logo_content_description
+            ),
             contentScale = ContentScale.Fit,
             modifier = Modifier.size(logoSize)
         )
@@ -369,7 +381,7 @@ private fun PhoneSetupBrandHeader(
         Spacer(modifier = Modifier.height(4.dp))
 
         Text(
-            text = "Check, Report, Stay Safe.",
+            text = stringResource(R.string.phone_setup_brand_tagline),
             style = MaterialTheme.typography.bodyMedium.copy(
                 fontSize = 16.sp,
                 lineHeight = 19.sp,
@@ -434,7 +446,9 @@ private fun PhoneNumberInputField(
             imeAction = ImeAction.Done
         ),
         keyboardActions = KeyboardActions(
-            onDone = { onDone() }
+            onDone = {
+                onDone()
+            }
         ),
         modifier = modifier
             .clip(shape)
@@ -491,7 +505,9 @@ private fun PhoneNumberInputField(
                 ) {
                     if (value.isEmpty()) {
                         Text(
-                            text = "Enter your phone number",
+                            text = stringResource(
+                                R.string.phone_setup_phone_placeholder
+                            ),
                             style = MaterialTheme.typography.bodyLarge.copy(
                                 fontSize = 16.sp,
                                 lineHeight = 18.sp,
@@ -577,7 +593,7 @@ private fun PhoneSetupPrimaryButton(
         contentPadding = PaddingValues(0.dp)
     ) {
         Text(
-            text = "Continue →",
+            text = stringResource(R.string.phone_setup_continue),
             style = MaterialTheme.typography.labelLarge,
             color = colors.background,
             textAlign = TextAlign.Center
@@ -598,7 +614,7 @@ private fun PhoneSetup1LoginFooter(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            text = "Already have an account? ",
+            text = stringResource(R.string.phone_setup_login_prompt),
             style = MaterialTheme.typography.bodyMedium.copy(
                 fontSize = 16.sp,
                 lineHeight = 17.sp,
@@ -608,7 +624,7 @@ private fun PhoneSetup1LoginFooter(
         )
 
         Text(
-            text = "Log in",
+            text = stringResource(R.string.phone_setup_login),
             style = MaterialTheme.typography.bodyMedium.copy(
                 fontSize = 16.sp,
                 lineHeight = 17.sp,
@@ -674,7 +690,10 @@ private fun SimCardIcon(modifier: Modifier = Modifier) {
             close()
         }
 
-        drawPath(path = cardPath, color = colors.textPrimary)
+        drawPath(
+            path = cardPath,
+            color = colors.textPrimary
+        )
 
         val chipLeft = w * 0.30f
         val chipTop = h * 0.44f
@@ -727,7 +746,10 @@ private fun ESimDocumentIcon(modifier: Modifier = Modifier) {
         drawPath(
             path = docPath,
             color = colors.textPrimary,
-            style = Stroke(width = stroke, join = StrokeJoin.Round)
+            style = Stroke(
+                width = stroke,
+                join = StrokeJoin.Round
+            )
         )
 
         drawLine(

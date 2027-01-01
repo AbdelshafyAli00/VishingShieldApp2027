@@ -1,3 +1,4 @@
+
 package com.vishingshield.ai.ui.components
 
 import androidx.compose.foundation.background
@@ -44,21 +45,11 @@ import com.vishingshield.ai.ui.theme.Dimens
 import com.vishingshield.ai.ui.theme.LocalAppColors
 import com.vishingshield.ai.ui.theme.TextSizes
 
-/*
- ============================================================
- مكونات صفحة Settings (مجموعة + صف عادي + صف بمفتاح تشغيل).
- الصفحة بتبعت للمجموعة قايمة SettingsItem، والمجموعة هي اللي بترسم الكارت
- والخطوط الفاصلة بين الصفوف، فكل المجموعات بتطلع بنفس الشكل بالظبط.
- ============================================================
-*/
-
-// أبعاد الصفوف دي (وكروت About بتستخدمها كمان عشان تطلع بنفس الشكل)
 internal val RowMinHeight = 52.dp
 internal val IconSlot = 28.dp
 internal val IconGlyph = 24.dp
 internal val IconTextGap = 14.dp
 
-// بنوع الصف: Link = بيفتح صفحة (وممكن يعرض قيمة زي English)، Toggle = مفتاح تشغيل
 sealed interface SettingsItem {
     val icon: ImageVector
     val title: String
@@ -81,7 +72,6 @@ sealed interface SettingsItem {
         val enabled: Boolean = true
     ) : SettingsItem
 
-    // Info = صف معلومة للعرض بس (من غير سهم ومن غير ضغط)
     data class Info(
         override val icon: ImageVector,
         override val title: String,
@@ -90,7 +80,6 @@ sealed interface SettingsItem {
         val highlight: Boolean = false
     ) : SettingsItem
 
-    // Permission = صف صلاحية
     data class Permission(
         override val icon: ImageVector,
         override val title: String,
@@ -105,12 +94,17 @@ sealed interface SettingsItem {
     ) : SettingsItem
 }
 
-// حالة الصلاحية: مسموحة / لسه / اتمنعت من النظام
-enum class PermissionStatus { Allowed, NotAllowed, Blocked }
+enum class PermissionStatus {
+    Allowed,
+    NotAllowed,
+    Blocked
+}
 
-// العنوان الصغير اللي فوق الكروت: شكل واحد في كل الصفحات
 @Composable
-fun GroupTitle(text: String, modifier: Modifier = Modifier) {
+fun GroupTitle(
+    text: String,
+    modifier: Modifier = Modifier
+) {
     val appColors = LocalAppColors.current
 
     Text(
@@ -118,11 +112,13 @@ fun GroupTitle(text: String, modifier: Modifier = Modifier) {
         color = appColors.textSecondary,
         fontSize = TextSizes.SectionHeader,
         fontWeight = FontWeight.Medium,
-        modifier = modifier.padding(start = 4.dp, bottom = 6.dp)
+        modifier = modifier.padding(
+            start = 4.dp,
+            bottom = 6.dp
+        )
     )
 }
 
-// مجموعة: عنوان صغير فوق + كارت واحد فيه الصفوف بخطوط فاصلة رفيعة
 @Composable
 fun SettingsGroup(
     title: String,
@@ -131,7 +127,9 @@ fun SettingsGroup(
 ) {
     val appColors = LocalAppColors.current
 
-    Column(modifier = modifier.fillMaxWidth()) {
+    Column(
+        modifier = modifier.fillMaxWidth()
+    ) {
         if (title.isNotBlank()) {
             GroupTitle(title)
         }
@@ -143,10 +141,12 @@ fun SettingsGroup(
                 .background(appColors.surface)
         ) {
             items.forEachIndexed { index, item ->
+
                 if (index > 0) {
                     HorizontalDivider(
                         modifier = Modifier.padding(
-                            start = Dimens.CardPaddingHorizontal + IconSlot + IconTextGap
+                            start = Dimens.CardPaddingHorizontal +
+                                    IconSlot + IconTextGap
                         ),
                         thickness = 0.5.dp,
                         color = appColors.inputBackground.copy(alpha = 0.6f)
@@ -164,7 +164,6 @@ fun SettingsGroup(
     }
 }
 
-// الأيقونة الخضرا (من غير مربع حواليها) في خانة ثابتة العرض
 @Composable
 private fun SettingsIcon(icon: ImageVector) {
     val appColors = LocalAppColors.current
@@ -182,7 +181,6 @@ private fun SettingsIcon(icon: ImageVector) {
     }
 }
 
-// العنوان + الوصف الاختياري تحته
 @Composable
 private fun SettingsRowText(
     title: String,
@@ -217,7 +215,10 @@ private fun SettingsLinkRow(item: SettingsItem.Link) {
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = RowMinHeight)
-            .clickable(role = Role.Button, onClick = item.onClick)
+            .clickable(
+                role = Role.Button,
+                onClick = item.onClick
+            )
             .padding(
                 horizontal = Dimens.CardPaddingHorizontal,
                 vertical = Dimens.CardPaddingVertical
@@ -225,6 +226,7 @@ private fun SettingsLinkRow(item: SettingsItem.Link) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         SettingsIcon(item.icon)
+
         Spacer(Modifier.width(IconTextGap))
 
         SettingsRowText(
@@ -239,12 +241,16 @@ private fun SettingsLinkRow(item: SettingsItem.Link) {
                 color = appColors.textSecondary,
                 fontSize = TextSizes.Body
             )
+
             Spacer(Modifier.width(4.dp))
         }
 
         Icon(
-            imageVector = if (item.external) Icons.AutoMirrored.Outlined.OpenInNew
-            else Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            imageVector = if (item.external) {
+                Icons.AutoMirrored.Outlined.OpenInNew
+            } else {
+                Icons.AutoMirrored.Filled.KeyboardArrowRight
+            },
             contentDescription = null,
             tint = appColors.textSecondary,
             modifier = Modifier.size(20.dp)
@@ -267,6 +273,7 @@ private fun SettingsInfoRow(item: SettingsItem.Info) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         SettingsIcon(item.icon)
+
         Spacer(Modifier.width(IconTextGap))
 
         SettingsRowText(
@@ -287,7 +294,10 @@ private fun SettingsInfoRow(item: SettingsItem.Info) {
                     modifier = Modifier
                         .clip(RoundedCornerShape(50))
                         .background(appColors.primary.copy(alpha = 0.15f))
-                        .padding(horizontal = 12.dp, vertical = 6.dp)
+                        .padding(
+                            horizontal = 12.dp,
+                            vertical = 6.dp
+                        )
                 )
             } else {
                 Text(
@@ -308,7 +318,10 @@ private fun SettingsPermissionRow(item: SettingsItem.Permission) {
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = RowMinHeight)
-            .clickable(role = Role.Button, onClick = item.onClick)
+            .clickable(
+                role = Role.Button,
+                onClick = item.onClick
+            )
             .padding(
                 horizontal = Dimens.CardPaddingHorizontal,
                 vertical = Dimens.CardPaddingVertical
@@ -316,10 +329,16 @@ private fun SettingsPermissionRow(item: SettingsItem.Permission) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         SettingsIcon(item.icon)
+
         Spacer(Modifier.width(IconTextGap))
 
-        Column(modifier = Modifier.weight(1f)) {
-            SettingsRowText(title = item.title, description = item.description)
+        Column(
+            modifier = Modifier.weight(1f)
+        ) {
+            SettingsRowText(
+                title = item.title,
+                description = item.description
+            )
 
             Text(
                 text = item.tag,
@@ -330,31 +349,42 @@ private fun SettingsPermissionRow(item: SettingsItem.Permission) {
                     .padding(top = 6.dp)
                     .clip(RoundedCornerShape(50))
                     .background(item.tagColor.copy(alpha = 0.15f))
-                    .padding(horizontal = 8.dp, vertical = 2.dp)
+                    .padding(
+                        horizontal = 8.dp,
+                        vertical = 2.dp
+                    )
             )
         }
 
         Spacer(Modifier.width(8.dp))
 
         when (item.status) {
-            PermissionStatus.Allowed -> PermissionPill(
-                text = item.statusText,
-                color = appColors.primary,
-                showCheck = true
-            )
+            PermissionStatus.Allowed -> {
+                PermissionPill(
+                    text = item.statusText,
+                    color = appColors.primary,
+                    showCheck = true
+                )
+            }
 
-            PermissionStatus.Blocked -> PermissionPill(
-                text = item.statusText,
-                color = appColors.dangerText,
-                showCheck = false
-            )
+            PermissionStatus.Blocked -> {
+                PermissionPill(
+                    text = item.statusText,
+                    color = appColors.dangerText,
+                    showCheck = false
+                )
+            }
 
             PermissionStatus.NotAllowed -> {
                 val shape = RoundedCornerShape(50)
 
                 Text(
                     text = item.actionText,
-                    color = if (item.emphasized) appColors.background else appColors.primary,
+                    color = if (item.emphasized) {
+                        appColors.background
+                    } else {
+                        appColors.primary
+                    },
                     fontSize = TextSizes.Body,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier
@@ -370,21 +400,30 @@ private fun SettingsPermissionRow(item: SettingsItem.Permission) {
                                 )
                             }
                         )
-                        .padding(horizontal = 16.dp, vertical = 7.dp)
+                        .padding(
+                            horizontal = 16.dp,
+                            vertical = 7.dp
+                        )
                 )
             }
         }
     }
 }
 
-// كبسولة الحالة (Allowed بعلامة صح / Blocked)
 @Composable
-private fun PermissionPill(text: String, color: Color, showCheck: Boolean) {
+private fun PermissionPill(
+    text: String,
+    color: Color,
+    showCheck: Boolean
+) {
     Row(
         modifier = Modifier
             .clip(RoundedCornerShape(50))
             .background(color.copy(alpha = 0.15f))
-            .padding(horizontal = 12.dp, vertical = 6.dp),
+            .padding(
+                horizontal = 12.dp,
+                vertical = 6.dp
+            ),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (showCheck) {
@@ -394,6 +433,7 @@ private fun PermissionPill(text: String, color: Color, showCheck: Boolean) {
                 tint = color,
                 modifier = Modifier.size(14.dp)
             )
+
             Spacer(Modifier.width(4.dp))
         }
 
@@ -428,6 +468,7 @@ private fun SettingsToggleRow(item: SettingsItem.Toggle) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         SettingsIcon(item.icon)
+
         Spacer(Modifier.width(IconTextGap))
 
         SettingsRowText(
@@ -452,10 +493,11 @@ private fun SettingsToggleRow(item: SettingsItem.Toggle) {
     }
 }
 
-// ============================================================
-// المعاينة: شكل مجموعتين (الأيقونات هنا مؤقتة، هنختارها في الخطوة الجاية)
-// ============================================================
-@Preview(showBackground = true, backgroundColor = 0xFF16213E, widthDp = 412)
+@Preview(
+    showBackground = true,
+    backgroundColor = 0xFF16213E,
+    widthDp = 412
+)
 @Composable
 private fun SettingsGroupPreview() {
     Column(
@@ -465,18 +507,41 @@ private fun SettingsGroupPreview() {
         SettingsGroup(
             title = "Protection",
             items = listOf(
-                SettingsItem.Link(Icons.Outlined.GppGood, "Call protection", value = "On"),
-                SettingsItem.Link(Icons.Outlined.Lock, "Privacy and security")
+                SettingsItem.Link(
+                    Icons.Outlined.GppGood,
+                    "Call protection",
+                    value = "On"
+                ),
+                SettingsItem.Link(
+                    Icons.Outlined.Lock,
+                    "Privacy and security"
+                )
             )
         )
 
         SettingsGroup(
             title = "Preferences",
             items = listOf(
-                SettingsItem.Link(Icons.Outlined.Notifications, "Notifications"),
-                SettingsItem.Link(Icons.Outlined.Language, "Language", value = "English"),
-                SettingsItem.Link(Icons.Outlined.Palette, "Theme", value = "Dark"),
-                SettingsItem.Toggle(Icons.Outlined.Info, "Off example", checked = false, onCheckedChange = {})
+                SettingsItem.Link(
+                    Icons.Outlined.Notifications,
+                    "Notifications"
+                ),
+                SettingsItem.Link(
+                    Icons.Outlined.Language,
+                    "Language",
+                    value = "English"
+                ),
+                SettingsItem.Link(
+                    Icons.Outlined.Palette,
+                    "Theme",
+                    value = "Dark"
+                ),
+                SettingsItem.Toggle(
+                    Icons.Outlined.Info,
+                    "Off example",
+                    checked = false,
+                    onCheckedChange = {}
+                )
             )
         )
     }

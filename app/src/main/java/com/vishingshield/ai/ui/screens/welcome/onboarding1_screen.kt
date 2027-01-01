@@ -48,6 +48,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -61,11 +62,11 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import com.vishingshield.ai.R
+import com.vishingshield.ai.ui.theme.LightColors
 import com.vishingshield.ai.ui.theme.LocalAppColors
 import com.vishingshield.ai.ui.theme.VishingShieldTheme
 import kotlin.math.abs
 import kotlin.math.roundToInt
-import com.vishingshield.ai.ui.theme.LightColors
 
 private data class VisibleImageBounds(
     val visibleWidthFraction: Float,
@@ -85,11 +86,12 @@ fun Onboarding1Screen(
     val colors = LocalAppColors.current
     val density = LocalDensity.current
 
-    val onboardingImageRes = if (colors.background == LightColors.background) {
-        R.drawable.onboarding1_logo_light
-    } else {
-        R.drawable.onboarding1_logo
-    }
+    val onboardingImageRes =
+        if (colors.background == LightColors.background) {
+            R.drawable.onboarding1_logo_light
+        } else {
+            R.drawable.onboarding1_logo
+        }
 
     BoxWithConstraints(
         modifier = modifier
@@ -112,7 +114,7 @@ fun Onboarding1Screen(
         val indicatorsToButtonGap =
             (screenHeight * 0.050f).coerceIn(26.dp, 44.dp)
 
-        // Exact button positioning calculation from LoginScreen
+        // Keep the original button positioning calculation.
         val illustrationHeight = maxIllustrationHeight
 
         val onboardingTextHeight = with(density) {
@@ -165,7 +167,9 @@ fun Onboarding1Screen(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
-                        text = "Know Who You're\nTalking To",
+                        text = stringResource(
+                            R.string.onboarding1_title
+                        ),
                         style = MaterialTheme.typography.headlineMedium,
                         lineHeight = 23.sp,
                         color = colors.textPrimary,
@@ -175,8 +179,9 @@ fun Onboarding1Screen(
                     Spacer(modifier = Modifier.height(14.dp))
 
                     Text(
-                        text = "Identify suspicious phone numbers\n" +
-                                " and stay protected from\npotential scam calls.",
+                        text = stringResource(
+                            R.string.onboarding1_description
+                        ),
                         style = MaterialTheme.typography.bodyMedium.copy(
                             fontSize = 14.sp,
                             lineHeight = 21.sp,
@@ -221,8 +226,7 @@ private fun Onboarding1HeroIllustration(
     maxVisibleHeight: Dp,
     modifier: Modifier = Modifier
 ) {
-    val imageBounds =
-        rememberVisibleImageBounds(imageRes)
+    val imageBounds = rememberVisibleImageBounds(imageRes)
 
     val visibleAspectRatio =
         (imageBounds.aspectRatio * imageBounds.visibleWidthFraction) /
@@ -241,7 +245,7 @@ private fun Onboarding1HeroIllustration(
     val canvasHeight =
         canvasWidth / imageBounds.aspectRatio
 
-    // Shift horizontally so the visible phone body aligns with exact 50% of the screen width.
+    // Align the visible phone body with the center of the screen.
     val offsetX =
         canvasWidth * (0.5f - imageBounds.phoneCenterXFraction)
 
@@ -254,7 +258,9 @@ private fun Onboarding1HeroIllustration(
     ) {
         Image(
             painter = painterResource(id = imageRes),
-            contentDescription = "Vishing Shield Protection Illustration",
+            contentDescription = stringResource(
+                R.string.onboarding1_illustration_content_description
+            ),
             contentScale = ContentScale.Fit,
             modifier = Modifier
                 .requiredSize(
@@ -291,9 +297,8 @@ private fun NextButton(
         contentPadding = PaddingValues(0.dp)
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
-
             Text(
-                text = "Next",
+                text = stringResource(R.string.onboarding1_next),
                 style = MaterialTheme.typography.labelLarge,
                 color = colors.background,
                 onTextLayout = {
@@ -343,12 +348,12 @@ private fun OnboardingPageIndicators(
         verticalAlignment = Alignment.CenterVertically
     ) {
         repeat(totalCount) { index ->
-
-            val dotColor = if (index == selectedIndex) {
-                colors.primary
-            } else {
-                colors.textSecondary.copy(alpha = 0.20f)
-            }
+            val dotColor =
+                if (index == selectedIndex) {
+                    colors.primary
+                } else {
+                    colors.textSecondary.copy(alpha = 0.20f)
+                }
 
             Box(
                 modifier = Modifier
@@ -363,9 +368,9 @@ private fun OnboardingPageIndicators(
 @Composable
 private fun ImmersiveSystemBarsEffect() {
     val view = LocalView.current
+
     if (!view.isInEditMode) {
         DisposableEffect(view) {
-
             val window = view.context.findActivity()?.window
 
             val controller =
@@ -405,12 +410,10 @@ private tailrec fun Context.findActivity(): Activity? =
 private fun rememberVisibleImageBounds(
     @DrawableRes resId: Int
 ): VisibleImageBounds {
-
     val context = LocalContext.current
     val resources = LocalResources.current
 
     return remember(resId, resources, context) {
-
         val fallback = VisibleImageBounds(
             visibleWidthFraction = 1f,
             visibleHeightFraction = 1f,
@@ -419,11 +422,9 @@ private fun rememberVisibleImageBounds(
             aspectRatio = 1f
         )
 
-        var bitmap =
-            BitmapFactory.decodeResource(resources, resId)
+        var bitmap = BitmapFactory.decodeResource(resources, resId)
 
         if (bitmap == null) {
-
             val drawable =
                 ContextCompat.getDrawable(context, resId)
                     ?: return@remember fallback
@@ -503,7 +504,6 @@ private fun rememberVisibleImageBounds(
             cornerPixel and 0xFF
 
         fun isVisiblePixel(pixel: Int): Boolean {
-
             val alpha = (pixel ushr 24) and 0xFF
 
             if (alpha <= 24) return false
@@ -534,11 +534,9 @@ private fun rememberVisibleImageBounds(
         var shieldMaxX = -1
 
         for (y in 0 until height) {
-
             val rowOffset = y * width
 
             for (x in 0 until width) {
-
                 val pixel = pixels[rowOffset + x]
 
                 if (!isVisiblePixel(pixel)) continue
@@ -548,9 +546,8 @@ private fun rememberVisibleImageBounds(
                 if (y < visMinY) visMinY = y
                 if (y > visMaxY) visMaxY = y
 
-                // Strictly match the central turquoise shield.
+                // Match the central turquoise shield.
                 if (x in centralMinX..centralMaxX) {
-
                     val alpha = (pixel ushr 24) and 0xFF
                     val r = (pixel ushr 16) and 0xFF
                     val g = (pixel ushr 8) and 0xFF
@@ -571,7 +568,6 @@ private fun rememberVisibleImageBounds(
         }
 
         if (visMaxX >= visMinX && visMaxY >= visMinY) {
-
             val visHeightPx = visMaxY - visMinY
 
             val bezelStartY =
@@ -586,11 +582,9 @@ private fun rememberVisibleImageBounds(
             var bezelMaxX = -1
 
             for (y in bezelStartY..bezelEndY) {
-
                 val rowOffset = y * width
 
                 for (x in centralMinX..centralMaxX) {
-
                     val pixel = pixels[rowOffset + x]
 
                     val alpha = (pixel ushr 24) and 0xFF
@@ -647,7 +641,6 @@ private fun rememberVisibleImageBounds(
                 aspectRatio =
                     width.toFloat() / height.toFloat()
             )
-
         } else {
             fallback.copy(
                 aspectRatio = width.toFloat() / height.toFloat()

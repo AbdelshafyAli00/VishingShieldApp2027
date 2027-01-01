@@ -21,6 +21,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -30,10 +31,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.vishingshield.ai.R
+import com.vishingshield.ai.ui.theme.LightColors
 import com.vishingshield.ai.ui.theme.LocalAppColors
 import com.vishingshield.ai.ui.theme.VishingShieldTheme
 import kotlin.math.abs
-import com.vishingshield.ai.ui.theme.LightColors
+
 @Composable
 fun WelcomeScreen() {
 
@@ -143,11 +145,11 @@ fun WelcomeScreen() {
                 textAlign = TextAlign.Center
             )
 
-            // المسافة الجديدة بين اسم التطبيق والـ Tagline
+            // Space between app name and tagline
             Spacer(Modifier.height(4.dp))
 
             Text(
-                text = "Check, Report, Stay Safe.",
+                text = stringResource(R.string.welcome_tagline),
                 style = typography.bodyMedium.copy(
                     fontSize = 16.sp,
                     lineHeight = 19.sp,
@@ -164,6 +166,7 @@ fun WelcomeScreen() {
         } else {
             R.drawable.welcome_waves
         }
+
         Image(
             painter = painterResource(wavesImage),
             contentDescription = null,
@@ -177,7 +180,7 @@ fun WelcomeScreen() {
 
         // Footer
         Text(
-            text = "AI - powered protection\nagainst scam calls.",
+            text = stringResource(R.string.welcome_footer),
             style = typography.bodyMedium.copy(
                 fontSize = 16.sp,
                 lineHeight = 19.sp,
@@ -207,7 +210,9 @@ private fun VishingLogo(size: androidx.compose.ui.unit.Dp) {
         if (logo != null) {
             Image(
                 bitmap = logo,
-                contentDescription = "Vishing Shield logo",
+                contentDescription = stringResource(
+                    R.string.welcome_logo_content_description
+                ),
                 modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Fit,
                 filterQuality = FilterQuality.High
@@ -215,7 +220,9 @@ private fun VishingLogo(size: androidx.compose.ui.unit.Dp) {
         } else {
             Image(
                 painter = painterResource(R.drawable.vishing_shield_logo),
-                contentDescription = "Vishing Shield logo",
+                contentDescription = stringResource(
+                    R.string.welcome_logo_content_description
+                ),
                 modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Fit
             )

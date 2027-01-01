@@ -1,3 +1,4 @@
+
 package com.vishingshield.ai.ui.components
 
 import androidx.compose.foundation.clickable
@@ -24,17 +25,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.vishingshield.ai.R
 import com.vishingshield.ai.ui.theme.Dimens
-import com.vishingshield.ai.ui.theme.TextSizes
 import com.vishingshield.ai.ui.theme.LocalAppColors
-
-/*
- ============================================================
- هيدر الصفحات اللي بتتفتح من صفحة تانية (Profile / Edit profile / Call analysis / ...):
- سهم رجوع + عنوان (نفس حجم عنوان باقي الصفحات) + أزرار اختيارية على اليمين.
- هو المصدر الوحيد لشكل الهيدر ده، فأي صفحة فرعية جديدة تستخدمه وتطلع بنفس المسافات بالظبط.
- (صفحات التابات الأربعة بتستخدم ScreenHeader/ScreenContainer.)
- ============================================================
-*/
+import com.vishingshield.ai.ui.theme.TextSizes
 
 @Composable
 fun DetailHeader(
@@ -48,15 +40,22 @@ fun DetailHeader(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            // start = 8dp عشان السهم (جوه مربع 48dp) يبان على حافة الصفحة (20dp) زي باقي العناصر
-            .padding(start = 8.dp, end = Dimens.ScreenHorizontal, top = 16.dp, bottom = 16.dp),
+            .padding(
+                start = 8.dp,
+                end = Dimens.ScreenHorizontal,
+                top = 16.dp,
+                bottom = 16.dp
+            ),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
             modifier = Modifier
                 .size(48.dp)
                 .clip(CircleShape)
-                .clickable(role = Role.Button, onClick = onBack),
+                .clickable(
+                    role = Role.Button,
+                    onClick = onBack
+                ),
             contentAlignment = Alignment.Center
         ) {
             Icon(

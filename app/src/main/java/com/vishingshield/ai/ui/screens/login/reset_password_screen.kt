@@ -31,9 +31,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,6 +50,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
@@ -227,7 +228,7 @@ fun ResetPasswordScreen(
                 )
 
                 Text(
-                    text = "Reset Password",
+                    text = stringResource(R.string.reset_password_title),
                     style = MaterialTheme.typography.headlineMedium.copy(
                         fontSize = 24.sp,
                         lineHeight = 28.sp,
@@ -240,7 +241,9 @@ fun ResetPasswordScreen(
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
-                    text = "Create a new password for your account.",
+                    text = stringResource(
+                        R.string.reset_password_description
+                    ),
                     style = MaterialTheme.typography.bodyMedium.copy(
                         fontSize = 16.sp,
                         lineHeight = 19.sp,
@@ -255,7 +258,9 @@ fun ResetPasswordScreen(
                 )
 
                 ResetPasswordInputLabel(
-                    text = "New Password"
+                    text = stringResource(
+                        R.string.reset_password_new_password_label
+                    )
                 )
 
                 Spacer(modifier = Modifier.height(6.dp))
@@ -265,7 +270,9 @@ fun ResetPasswordScreen(
                     onValueChange = {
                         resetPasswordViewModel.onNewPasswordChange(it)
                     },
-                    placeholder = "New Password",
+                    placeholder = stringResource(
+                        R.string.reset_password_new_password_placeholder
+                    ),
                     visualTransformation = if (newPasswordVisible) {
                         VisualTransformation.None
                     } else {
@@ -285,20 +292,20 @@ fun ResetPasswordScreen(
                     trailingContent = {
                         IconButton(
                             onClick = {
-                                newPasswordVisible =
-                                    !newPasswordVisible
+                                newPasswordVisible = !newPasswordVisible
                             },
                             modifier = Modifier.size(36.dp)
                         ) {
                             ResetPasswordVisibilityIcon(
                                 visible = newPasswordVisible,
                                 tint = colors.textSecondary,
-                                contentDescription =
+                                contentDescription = stringResource(
                                     if (newPasswordVisible) {
-                                        "Hide new password"
+                                        R.string.reset_password_hide_new
                                     } else {
-                                        "Show new password"
-                                    },
+                                        R.string.reset_password_show_new
+                                    }
+                                ),
                                 modifier = Modifier.size(20.dp)
                             )
                         }
@@ -313,7 +320,9 @@ fun ResetPasswordScreen(
                 )
 
                 ResetPasswordInputLabel(
-                    text = "Confirm New Password"
+                    text = stringResource(
+                        R.string.reset_password_confirm_label
+                    )
                 )
 
                 Spacer(modifier = Modifier.height(6.dp))
@@ -324,7 +333,9 @@ fun ResetPasswordScreen(
                         resetPasswordViewModel
                             .onConfirmNewPasswordChange(it)
                     },
-                    placeholder = "Confirm New Password",
+                    placeholder = stringResource(
+                        R.string.reset_password_confirm_placeholder
+                    ),
                     visualTransformation =
                         if (confirmNewPasswordVisible) {
                             VisualTransformation.None
@@ -351,12 +362,13 @@ fun ResetPasswordScreen(
                             ResetPasswordVisibilityIcon(
                                 visible = confirmNewPasswordVisible,
                                 tint = colors.textSecondary,
-                                contentDescription =
+                                contentDescription = stringResource(
                                     if (confirmNewPasswordVisible) {
-                                        "Hide confirm new password"
+                                        R.string.reset_password_hide_confirm
                                     } else {
-                                        "Show confirm new password"
-                                    },
+                                        R.string.reset_password_show_confirm
+                                    }
+                                ),
                                 modifier = Modifier.size(20.dp)
                             )
                         }
@@ -372,7 +384,7 @@ fun ResetPasswordScreen(
                     )
 
                     Text(
-                        text = uiState.errorMessage,
+                        text = stringResource(uiState.errorMessage),
                         style = MaterialTheme.typography.bodyMedium.copy(
                             fontSize = 14.sp,
                             lineHeight = 18.sp,
@@ -414,7 +426,9 @@ private fun ResetPasswordBrandHeader(
             painter = painterResource(
                 id = R.drawable.vishing_shield_logo
             ),
-            contentDescription = "Vishing Shield Logo",
+            contentDescription = stringResource(
+                R.string.reset_password_logo_cd
+            ),
             contentScale = ContentScale.Fit,
             modifier = Modifier.size(logoSize)
         )
@@ -424,11 +438,12 @@ private fun ResetPasswordBrandHeader(
         Text(
             text = buildAnnotatedString {
                 withStyle(SpanStyle(color = colors.textPrimary)) {
-                    append("Vishing ")
+                    append(stringResource(R.string.app_title_vishing))
+                    append(" ")
                 }
 
                 withStyle(SpanStyle(color = colors.primary)) {
-                    append("Shield")
+                    append(stringResource(R.string.app_title_shield))
                 }
             },
             style = MaterialTheme.typography.headlineMedium.copy(
@@ -442,7 +457,7 @@ private fun ResetPasswordBrandHeader(
         Spacer(modifier = Modifier.height(4.dp))
 
         Text(
-            text = "Check, Report, Stay Safe.",
+            text = stringResource(R.string.login_brand_tagline),
             style = MaterialTheme.typography.bodyMedium.copy(
                 fontSize = 16.sp,
                 lineHeight = 19.sp,
@@ -577,7 +592,7 @@ private fun ResetPasswordPrimaryButton(
         contentPadding = PaddingValues(0.dp)
     ) {
         Text(
-            text = "Reset Password",
+            text = stringResource(R.string.reset_password_button),
             style = MaterialTheme.typography.labelLarge,
             color = colors.background,
             textAlign = TextAlign.Center

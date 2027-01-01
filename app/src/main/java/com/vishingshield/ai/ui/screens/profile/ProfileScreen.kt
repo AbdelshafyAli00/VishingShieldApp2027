@@ -1,3 +1,4 @@
+
 package com.vishingshield.ai.ui.screens.profile
 
 import androidx.compose.foundation.background
@@ -31,8 +32,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -49,24 +52,19 @@ import com.vishingshield.ai.model.CallStats
 import com.vishingshield.ai.model.UserProfile
 import com.vishingshield.ai.model.formatBirthDate
 import com.vishingshield.ai.model.sampleProfile
-import com.vishingshield.ai.ui.components.ProfileAvatar
+import com.vishingshield.ai.ui.components.DetailHeader
 import com.vishingshield.ai.ui.components.GroupTitle
 import com.vishingshield.ai.ui.components.LogOutButton
 import com.vishingshield.ai.ui.components.LogOutDialog
-import com.vishingshield.ai.ui.components.DetailHeader
-import com.vishingshield.ai.ui.theme.LocalAppColors
+import com.vishingshield.ai.ui.components.ProfileAvatar
 import com.vishingshield.ai.ui.theme.Dimens
+import com.vishingshield.ai.ui.theme.LocalAppColors
 import com.vishingshield.ai.ui.theme.TextSizes
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 
-/*
- ============================================================
- صفحة البروفايل.
- stateless زي باقي الصفحات: بتاخد البيانات من بره وبتبعت الأحداث لبره (رجوع / تسجيل خروج).
- الألوان والمقاسات من LocalAppColors وDimens.
- ============================================================
- */
+// ============================================================
+// Profile screen
+// ============================================================
+
 @Composable
 fun ProfileScreen(
     profile: UserProfile = sampleProfile,
@@ -80,7 +78,9 @@ fun ProfileScreen(
 ) {
     val appColors = LocalAppColors.current
 
-    var showLogOutDialog by rememberSaveable { mutableStateOf(false) }
+    var showLogOutDialog by rememberSaveable {
+        mutableStateOf(false)
+    }
 
     Column(
         modifier = Modifier
@@ -88,8 +88,13 @@ fun ProfileScreen(
             .background(appColors.background)
             .statusBarsPadding()
     ) {
-        DetailHeader(title = stringResource(R.string.profile_title), onBack = onBack) {
-            TextButton(onClick = onEdit) {
+        DetailHeader(
+            title = stringResource(R.string.profile_title),
+            onBack = onBack
+        ) {
+            TextButton(
+                onClick = onEdit
+            ) {
                 Text(
                     text = stringResource(R.string.profile_edit),
                     color = appColors.primary,
@@ -104,24 +109,43 @@ fun ProfileScreen(
                 .weight(1f)
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = Dimens.ScreenHorizontal),
-            verticalArrangement = Arrangement.spacedBy(Dimens.CardInnerGap)
+            verticalArrangement = Arrangement.spacedBy(
+                Dimens.CardInnerGap
+            )
         ) {
             ProfileHeroCard(
                 profile = profile,
                 isProtected = isProtected,
                 onChangePhoto = onChangePhoto
             )
-            StatsRow(stats = stats)
-            AnalysisStatsRow(scores = analysisScores)
-            PersonalInfoSection(profile = profile, onEdit = onEdit)
+
+            StatsRow(
+                stats = stats
+            )
+
+            AnalysisStatsRow(
+                scores = analysisScores
+            )
+
+            PersonalInfoSection(
+                profile = profile,
+                onEdit = onEdit
+            )
         }
 
         Box(
             modifier = Modifier
                 .navigationBarsPadding()
-                .padding(horizontal = Dimens.ScreenHorizontal, vertical = Dimens.CardInnerGap)
+                .padding(
+                    horizontal = Dimens.ScreenHorizontal,
+                    vertical = Dimens.CardInnerGap
+                )
         ) {
-            LogOutButton(onClick = { showLogOutDialog = true })
+            LogOutButton(
+                onClick = {
+                    showLogOutDialog = true
+                }
+            )
         }
     }
 
@@ -131,14 +155,17 @@ fun ProfileScreen(
                 showLogOutDialog = false
                 onLogOut()
             },
-            onDismiss = { showLogOutDialog = false }
+            onDismiss = {
+                showLogOutDialog = false
+            }
         )
     }
 }
 
-// ------------------------------------------------------------
-// الكارت اللي فوق
-// ------------------------------------------------------------
+// ============================================================
+// Profile hero card
+// ============================================================
+
 @Composable
 private fun ProfileHeroCard(
     profile: UserProfile,
@@ -147,36 +174,62 @@ private fun ProfileHeroCard(
 ) {
     val appColors = LocalAppColors.current
     val shape = RoundedCornerShape(Dimens.CardRadius)
-    val statusColor = if (isProtected) appColors.primary else appColors.dangerText
+
+    val statusColor = if (isProtected) {
+        appColors.primary
+    } else {
+        appColors.dangerText
+    }
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(if (isProtected) appColors.protectedCard else appColors.dangerCard)
-            .border(1.dp, statusColor.copy(alpha = 0.6f), shape)
-            .padding(vertical = 24.dp, horizontal = Dimens.CardInnerGap),
+            .background(
+                if (isProtected) {
+                    appColors.protectedCard
+                } else {
+                    appColors.dangerCard
+                }
+            )
+            .border(
+                1.dp,
+                statusColor.copy(alpha = 0.6f),
+                shape
+            )
+            .padding(
+                vertical = 24.dp,
+                horizontal = Dimens.CardInnerGap
+            ),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Box(modifier = Modifier.size(100.dp)) {
+        Box(
+            modifier = Modifier.size(100.dp)
+        ) {
             ProfileAvatar(
                 profile = profile,
                 size = 100.dp,
                 textSize = 36.sp,
                 accent = statusColor
             )
+
             Box(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .size(32.dp)
                     .clip(CircleShape)
                     .background(statusColor)
-                    .clickable(role = Role.Button, onClick = onChangePhoto),
+                    .clickable(
+                        role = Role.Button,
+                        onClick = onChangePhoto
+                    ),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = Icons.Outlined.PhotoCamera,
-                    contentDescription = stringResource(R.string.cd_change_photo),
+                    contentDescription = stringResource(
+                        R.string.cd_change_photo
+                    ),
                     tint = appColors.background,
                     modifier = Modifier.size(18.dp)
                 )
@@ -184,15 +237,28 @@ private fun ProfileHeroCard(
         }
 
         Text(
-            text = profile.fullName.ifBlank { stringResource(R.string.profile_add_name) },
-            color = if (profile.fullName.isBlank()) statusColor else appColors.textPrimary,
+            text = profile.fullName.ifBlank {
+                stringResource(R.string.profile_add_name)
+            },
+            color = if (profile.fullName.isBlank()) {
+                statusColor
+            } else {
+                appColors.textPrimary
+            },
             fontSize = TextSizes.HeroTitle,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(top = 12.dp)
         )
+
         Text(
-            text = profile.phone.ifBlank { stringResource(R.string.profile_add_phone) },
-            color = if (profile.phone.isBlank()) statusColor else appColors.textSecondary,
+            text = profile.phone.ifBlank {
+                stringResource(R.string.profile_add_phone)
+            },
+            color = if (profile.phone.isBlank()) {
+                statusColor
+            } else {
+                appColors.textSecondary
+            },
             fontSize = TextSizes.SectionTitle,
             modifier = Modifier.padding(top = 2.dp)
         )
@@ -202,20 +268,39 @@ private fun ProfileHeroCard(
                 .padding(top = 12.dp)
                 .clip(RoundedCornerShape(50))
                 .background(statusColor.copy(alpha = 0.15f))
-                .border(1.dp, statusColor.copy(alpha = 0.6f), RoundedCornerShape(50))
-                .padding(horizontal = 20.dp, vertical = 8.dp),
+                .border(
+                    1.dp,
+                    statusColor.copy(alpha = 0.6f),
+                    RoundedCornerShape(50)
+                )
+                .padding(
+                    horizontal = 20.dp,
+                    vertical = 8.dp
+                ),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
-                imageVector = if (isProtected) Icons.Outlined.GppGood else Icons.Outlined.GppMaybe,
+                imageVector = if (isProtected) {
+                    Icons.Outlined.GppGood
+                } else {
+                    Icons.Outlined.GppMaybe
+                },
                 contentDescription = null,
                 tint = statusColor,
                 modifier = Modifier.size(20.dp)
             )
-            Spacer(Modifier.width(8.dp))
+
+            Spacer(
+                modifier = Modifier.width(8.dp)
+            )
+
             Text(
                 text = stringResource(
-                    if (isProtected) R.string.home_protected else R.string.home_not_protected
+                    if (isProtected) {
+                        R.string.home_protected
+                    } else {
+                        R.string.home_not_protected
+                    }
                 ),
                 color = statusColor,
                 fontSize = TextSizes.Link,
@@ -225,50 +310,111 @@ private fun ProfileHeroCard(
     }
 }
 
-// ------------------------------------------------------------
-// تلات أرقام بتلخّص الحماية
-// ------------------------------------------------------------
+// ============================================================
+// Call statistics
+// ============================================================
+
 @Composable
-private fun StatsRow(stats: CallStats) {
+private fun StatsRow(
+    stats: CallStats
+) {
     val appColors = LocalAppColors.current
 
     Text(
-        stringResource(R.string.profile_group_numbers),
+        text = stringResource(R.string.profile_group_numbers),
         color = appColors.textPrimary,
         fontSize = TextSizes.Body
     )
-    Row(horizontalArrangement = Arrangement.spacedBy(Dimens.ListSpacing)) {
-        StatCard(stats.checked, R.string.profile_stat_calls, Modifier.weight(1f))
-        StatCard(stats.suspicious, R.string.profile_stat_scams, Modifier.weight(1f))
-        StatCard(stats.blocked, R.string.profile_stat_blocked, Modifier.weight(1f))
+
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(
+            Dimens.ListSpacing
+        )
+    ) {
+        StatCard(
+            value = stats.checked,
+            labelRes = R.string.profile_stat_calls,
+            modifier = Modifier.weight(1f)
+        )
+
+        StatCard(
+            value = stats.suspicious,
+            labelRes = R.string.profile_stat_scams,
+            modifier = Modifier.weight(1f)
+        )
+
+        StatCard(
+            value = stats.blocked,
+            labelRes = R.string.profile_stat_blocked,
+            modifier = Modifier.weight(1f)
+        )
     }
 }
 
+// ============================================================
+// Analysis statistics
+// ============================================================
+
 @Composable
-private fun AnalysisStatsRow(scores: List<Int>) {
+private fun AnalysisStatsRow(
+    scores: List<Int>
+) {
     val appColors = LocalAppColors.current
 
     Text(
-        stringResource(R.string.profile_group_analysis, scores.size),
+        text = stringResource(
+            R.string.profile_group_analysis,
+            scores.size
+        ),
         color = appColors.textPrimary,
         fontSize = TextSizes.Body
     )
-    Row(horizontalArrangement = Arrangement.spacedBy(Dimens.ListSpacing)) {
-        StatCard(scores.count { it < 40 }, R.string.result_low, Modifier.weight(1f))
-        StatCard(scores.count { it in 40..69 }, R.string.result_medium, Modifier.weight(1f))
-        StatCard(scores.count { it >= 70 }, R.string.result_high, Modifier.weight(1f))
+
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(
+            Dimens.ListSpacing
+        )
+    ) {
+        StatCard(
+            value = scores.count { it < 40 },
+            labelRes = R.string.result_low,
+            modifier = Modifier.weight(1f)
+        )
+
+        StatCard(
+            value = scores.count { it in 40..69 },
+            labelRes = R.string.result_medium,
+            modifier = Modifier.weight(1f)
+        )
+
+        StatCard(
+            value = scores.count { it >= 70 },
+            labelRes = R.string.result_high,
+            modifier = Modifier.weight(1f)
+        )
     }
 }
 
+// ============================================================
+// Reusable statistics card
+// ============================================================
+
 @Composable
-private fun StatCard(value: Int, labelRes: Int, modifier: Modifier = Modifier) {
+private fun StatCard(
+    value: Int,
+    labelRes: Int,
+    modifier: Modifier = Modifier
+) {
     val appColors = LocalAppColors.current
 
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(Dimens.CardRadius))
             .background(appColors.surface)
-            .padding(vertical = 14.dp, horizontal = 8.dp),
+            .padding(
+                vertical = 14.dp,
+                horizontal = 8.dp
+            ),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
@@ -277,6 +423,7 @@ private fun StatCard(value: Int, labelRes: Int, modifier: Modifier = Modifier) {
             fontSize = TextSizes.ScreenTitle,
             fontWeight = FontWeight.Bold
         )
+
         Text(
             text = stringResource(labelRes),
             color = appColors.textSecondary,
@@ -287,13 +434,20 @@ private fun StatCard(value: Int, labelRes: Int, modifier: Modifier = Modifier) {
     }
 }
 
-// ------------------------------------------------------------
-// المعلومات الشخصية
-// ------------------------------------------------------------
+// ============================================================
+// Personal information section
+// ============================================================
+
 @Composable
-private fun PersonalInfoSection(profile: UserProfile, onEdit: () -> Unit) {
+private fun PersonalInfoSection(
+    profile: UserProfile,
+    onEdit: () -> Unit
+) {
     Column {
-        GroupTitle(stringResource(R.string.profile_personal_information))
+        GroupTitle(
+            stringResource(R.string.profile_personal_information)
+        )
+
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -308,7 +462,9 @@ private fun PersonalInfoSection(profile: UserProfile, onEdit: () -> Unit) {
                 emptyHintRes = R.string.profile_add_email,
                 onClick = onEdit
             )
+
             RowDivider()
+
             InfoRow(
                 icon = Icons.Outlined.CalendarMonth,
                 labelRes = R.string.profile_date_of_birth,
@@ -316,7 +472,9 @@ private fun PersonalInfoSection(profile: UserProfile, onEdit: () -> Unit) {
                 emptyHintRes = R.string.profile_add_dob,
                 onClick = onEdit
             )
+
             RowDivider()
+
             InfoRow(
                 icon = Icons.Outlined.LocationOn,
                 labelRes = R.string.profile_location,
@@ -328,6 +486,10 @@ private fun PersonalInfoSection(profile: UserProfile, onEdit: () -> Unit) {
     }
 }
 
+// ============================================================
+// Personal information row
+// ============================================================
+
 @Composable
 private fun InfoRow(
     icon: ImageVector,
@@ -337,12 +499,17 @@ private fun InfoRow(
     onClick: () -> Unit = {}
 ) {
     val appColors = LocalAppColors.current
-    val isEmpty = value.isNullOrBlank() && emptyHintRes != null
+
+    val isEmpty = value.isNullOrBlank() &&
+            emptyHintRes != null
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(role = Role.Button, onClick = onClick)
+            .clickable(
+                role = Role.Button,
+                onClick = onClick
+            )
             .padding(vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -352,16 +519,29 @@ private fun InfoRow(
             tint = appColors.primary,
             modifier = Modifier.size(Dimens.LeadingGlyphSize)
         )
-        Spacer(Modifier.width(Dimens.CardInnerGap))
+
+        Spacer(
+            modifier = Modifier.width(Dimens.CardInnerGap)
+        )
+
         Column {
             Text(
                 text = stringResource(labelRes),
                 color = appColors.textSecondary,
                 fontSize = TextSizes.Body
             )
+
             Text(
-                text = if (isEmpty) stringResource(emptyHintRes!!) else value.orEmpty(),
-                color = if (isEmpty) appColors.primary else appColors.textPrimary,
+                text = if (isEmpty) {
+                    stringResource(emptyHintRes!!)
+                } else {
+                    value.orEmpty()
+                },
+                color = if (isEmpty) {
+                    appColors.primary
+                } else {
+                    appColors.textPrimary
+                },
                 fontSize = TextSizes.Title,
                 modifier = Modifier.padding(top = 2.dp)
             )
@@ -369,7 +549,10 @@ private fun InfoRow(
     }
 }
 
-// خط فاصل هادي بين الصفوف
+// ============================================================
+// Divider
+// ============================================================
+
 @Composable
 private fun RowDivider() {
     val appColors = LocalAppColors.current
@@ -378,18 +561,34 @@ private fun RowDivider() {
         modifier = Modifier
             .fillMaxWidth()
             .height(1.dp)
-            .background(appColors.overlay.copy(alpha = 0.06f))
+            .background(
+                appColors.overlay.copy(alpha = 0.06f)
+            )
     )
 }
 
-@Preview(showBackground = true, widthDp = 412, heightDp = 917)
+// ============================================================
+// Previews
+// ============================================================
+
+@Preview(
+    showBackground = true,
+    widthDp = 412,
+    heightDp = 917
+)
 @Composable
 private fun ProfilePreview() {
     ProfileScreen()
 }
 
-@Preview(showBackground = true, widthDp = 412, heightDp = 917)
+@Preview(
+    showBackground = true,
+    widthDp = 412,
+    heightDp = 917
+)
 @Composable
 private fun ProfileNotProtectedPreview() {
-    ProfileScreen(isProtected = false)
+    ProfileScreen(
+        isProtected = false
+    )
 }

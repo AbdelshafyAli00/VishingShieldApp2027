@@ -1,7 +1,5 @@
-package com.vishingshield.ai.ui.components
 
-import androidx.compose.ui.res.stringResource
-import com.vishingshield.ai.R
+package com.vishingshield.ai.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -39,27 +37,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.vishingshield.ai.R
 import com.vishingshield.ai.ui.theme.AppColors
 import com.vishingshield.ai.ui.theme.LocalAppColors
 
-/*
- ============================================================
- الشريط السفلي المشترك (تصميم Pill):
- - التاب المختار: كبسولة ملونة فيها الأيقونة + الاسم.
- - باقي التابات: أيقونة فاضية (Outline) من غير اسم.
- - لما تختاري تاب تاني، الكبسولة بتتحرك وبتتغير بحركة ناعمة.
-
- selectedIndex: رقم التاب المختار (0 = Home, 1 = Calls, 2 = Messages, 3 = Settings)
- onTabSelected: بتتنادى لما تدوسي على تاب (هنربطها بالـ Navigation بعدين)
- ============================================================
-*/
-
-// بيانات كل تاب: الاسم + أيقونة وهو مختار (مليانة) + أيقونة وهو مش مختار (Outline)
 private data class NavItem(
     val label: String,
     val selectedIcon: ImageVector,
@@ -74,10 +61,26 @@ fun BottomNavBar(
     val appColors = LocalAppColors.current
 
     val items = listOf(
-        NavItem(stringResource(R.string.nav_home), Icons.Filled.Home, Icons.Outlined.Home),
-        NavItem(stringResource(R.string.nav_calls), Icons.Filled.Call, Icons.Outlined.Call),
-        NavItem(stringResource(R.string.nav_messages), Icons.AutoMirrored.Filled.Message, Icons.AutoMirrored.Outlined.Message),
-        NavItem(stringResource(R.string.nav_settings), Icons.Filled.Settings, Icons.Outlined.Settings)
+        NavItem(
+            stringResource(R.string.nav_home),
+            Icons.Filled.Home,
+            Icons.Outlined.Home
+        ),
+        NavItem(
+            stringResource(R.string.nav_calls),
+            Icons.Filled.Call,
+            Icons.Outlined.Call
+        ),
+        NavItem(
+            stringResource(R.string.nav_messages),
+            Icons.AutoMirrored.Filled.Message,
+            Icons.AutoMirrored.Outlined.Message
+        ),
+        NavItem(
+            stringResource(R.string.nav_settings),
+            Icons.Filled.Settings,
+            Icons.Outlined.Settings
+        )
     )
 
     Row(
@@ -102,7 +105,6 @@ fun BottomNavBar(
     }
 }
 
-// تاب واحد: لو مختار بيبقى كبسولة فيها أيقونة + اسم، وغير كده أيقونة بس
 @Composable
 private fun NavBarItem(
     item: NavItem,
@@ -110,11 +112,11 @@ private fun NavBarItem(
     appColors: AppColors,
     onClick: () -> Unit
 ) {
-    // الألوان بتتغير بحركة ناعمة بدل ما تقفز
     val pillColor by animateColorAsState(
         targetValue = if (selected) appColors.primary else Color.Transparent,
         label = "pillColor"
     )
+
     val contentColor by animateColorAsState(
         targetValue = if (selected) appColors.background else appColors.textSecondary,
         label = "contentColor"
@@ -141,7 +143,6 @@ private fun NavBarItem(
             modifier = Modifier.size(24.dp)
         )
 
-        // الاسم بيظهر ويتمدد بس لما التاب يكون مختار
         AnimatedVisibility(
             visible = selected,
             enter = fadeIn() + expandHorizontally(),

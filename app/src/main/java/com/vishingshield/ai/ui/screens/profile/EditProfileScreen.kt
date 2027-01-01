@@ -1,3 +1,4 @@
+
 package com.vishingshield.ai.ui.screens.profile
 
 import androidx.compose.foundation.background
@@ -53,21 +54,22 @@ import com.vishingshield.ai.model.formatBirthDate
 import com.vishingshield.ai.model.sampleProfile
 import com.vishingshield.ai.ui.components.DetailHeader
 import com.vishingshield.ai.ui.components.ProfileAvatar
-import com.vishingshield.ai.ui.theme.LocalAppColors
 import com.vishingshield.ai.ui.theme.Dimens
+import com.vishingshield.ai.ui.theme.LocalAppColors
 import com.vishingshield.ai.ui.theme.TextSizes
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
 
 /*
- ============================================================
- صفحة تعديل البروفايل: الصورة + الاسم والرقم والإيميل وتاريخ الميلاد والمكان.
- Save بيتفعّل بس لما البيانات صح (اسم ورقم مش فاضيين، وإيميل شكله سليم).
- Back بيرجّع من غير حفظ.
- stateless: بتاخد البروفايل الحالي وبترجّع النسخة الجديدة عن طريق onSave.
- ============================================================
+ * Edit Profile screen.
+ *
+ * - Allows editing the profile photo, name, phone, email, birth date, and location.
+ * - Save validates the required fields and email format.
+ * - Back returns without saving.
+ * - The updated profile is returned through onSave.
  */
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EditProfileScreen(
@@ -79,17 +81,40 @@ fun EditProfileScreen(
 ) {
     val appColors = LocalAppColors.current
 
-    var fullName by rememberSaveable { mutableStateOf(profile.fullName) }
-    var phone by rememberSaveable { mutableStateOf(profile.phone) }
-    var email by rememberSaveable { mutableStateOf(profile.email) }
-    var location by rememberSaveable { mutableStateOf(profile.location.orEmpty()) }
-    var dateOfBirth by rememberSaveable { mutableStateOf(profile.dateOfBirth) }
-    var showDatePicker by rememberSaveable { mutableStateOf(false) }
-    var triedToSave by rememberSaveable { mutableStateOf(false) }
+    var fullName by rememberSaveable {
+        mutableStateOf(profile.fullName)
+    }
+
+    var phone by rememberSaveable {
+        mutableStateOf(profile.phone)
+    }
+
+    var email by rememberSaveable {
+        mutableStateOf(profile.email)
+    }
+
+    var location by rememberSaveable {
+        mutableStateOf(profile.location.orEmpty())
+    }
+
+    var dateOfBirth by rememberSaveable {
+        mutableStateOf(profile.dateOfBirth)
+    }
+
+    var showDatePicker by rememberSaveable {
+        mutableStateOf(false)
+    }
+
+    var triedToSave by rememberSaveable {
+        mutableStateOf(false)
+    }
 
     val nameOk = fullName.isNotBlank()
     val phoneOk = phone.isNotBlank()
-    val emailOk = email.isNotBlank() && email.trim().matches(EMAIL_REGEX)
+
+    val emailOk = email.isNotBlank() &&
+            email.trim().matches(EMAIL_REGEX)
+
     val allOk = nameOk && phoneOk && emailOk
 
     Column(
@@ -99,35 +124,49 @@ fun EditProfileScreen(
             .statusBarsPadding()
             .imePadding()
     ) {
-        DetailHeader(title = stringResource(R.string.profile_edit_title), onBack = onBack)
+        DetailHeader(
+            title = stringResource(R.string.profile_edit_title),
+            onBack = onBack
+        )
 
         Column(
             modifier = Modifier
                 .weight(1f)
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = Dimens.ScreenHorizontal),
-            verticalArrangement = Arrangement.spacedBy(Dimens.CardInnerGap),
+            verticalArrangement = Arrangement.spacedBy(
+                Dimens.CardInnerGap
+            ),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Box(modifier = Modifier.size(100.dp)) {
+            // Profile photo
+            Box(
+                modifier = Modifier.size(100.dp)
+            ) {
                 ProfileAvatar(
                     profile = profile,
                     size = 100.dp,
                     textSize = 36.sp,
                     accent = appColors.primary
                 )
+
                 Box(
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
                         .size(32.dp)
                         .clip(CircleShape)
                         .background(appColors.primary)
-                        .clickable(role = Role.Button, onClick = onChangePhoto),
+                        .clickable(
+                            role = Role.Button,
+                            onClick = onChangePhoto
+                        ),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.PhotoCamera,
-                        contentDescription = stringResource(R.string.cd_change_photo),
+                        contentDescription = stringResource(
+                            R.string.cd_change_photo
+                        ),
                         tint = appColors.background,
                         modifier = Modifier.size(18.dp)
                     )
@@ -135,7 +174,9 @@ fun EditProfileScreen(
             }
 
             if (profile.photoPath != null) {
-                TextButton(onClick = onRemovePhoto) {
+                TextButton(
+                    onClick = onRemovePhoto
+                ) {
                     Text(
                         text = stringResource(R.string.profile_remove_photo),
                         color = appColors.dangerText,
@@ -144,24 +185,41 @@ fun EditProfileScreen(
                 }
             }
 
+            // Full name
             ProfileField(
                 value = fullName,
-                onValueChange = { fullName = it },
+                onValueChange = {
+                    fullName = it
+                },
                 labelRes = R.string.profile_full_name,
-                error = if (triedToSave && !nameOk) R.string.profile_error_required else null
+                error = if (triedToSave && !nameOk) {
+                    R.string.profile_error_required
+                } else {
+                    null
+                }
             )
 
+            // Phone number
             ProfileField(
                 value = phone,
-                onValueChange = { phone = it },
+                onValueChange = {
+                    phone = it
+                },
                 labelRes = R.string.profile_phone_number,
                 keyboardType = KeyboardType.Phone,
-                error = if (triedToSave && !phoneOk) R.string.profile_error_required else null
+                error = if (triedToSave && !phoneOk) {
+                    R.string.profile_error_required
+                } else {
+                    null
+                }
             )
 
+            // Email
             ProfileField(
                 value = email,
-                onValueChange = { email = it },
+                onValueChange = {
+                    email = it
+                },
                 labelRes = R.string.profile_email_address,
                 keyboardType = KeyboardType.Email,
                 error = when {
@@ -172,6 +230,7 @@ fun EditProfileScreen(
                 }
             )
 
+            // Date of birth
             Box {
                 ProfileField(
                     value = formatBirthDate(dateOfBirth).orEmpty(),
@@ -180,7 +239,11 @@ fun EditProfileScreen(
                     readOnly = true,
                     trailing = {
                         if (dateOfBirth != null) {
-                            TextButton(onClick = { dateOfBirth = null }) {
+                            TextButton(
+                                onClick = {
+                                    dateOfBirth = null
+                                }
+                            ) {
                                 Text(
                                     text = stringResource(R.string.profile_clear),
                                     color = appColors.primary
@@ -195,27 +258,41 @@ fun EditProfileScreen(
                         }
                     }
                 )
+
                 Box(
                     modifier = Modifier
                         .matchParentSize()
                         .padding(end = 72.dp)
-                        .clickable(role = Role.Button) { showDatePicker = true }
+                        .clickable(
+                            role = Role.Button
+                        ) {
+                            showDatePicker = true
+                        }
                 )
             }
 
+            // Location
             ProfileField(
                 value = location,
-                onValueChange = { location = it },
+                onValueChange = {
+                    location = it
+                },
                 labelRes = R.string.profile_location
             )
 
-            Spacer(Modifier.height(4.dp))
+            Spacer(
+                modifier = Modifier.height(4.dp)
+            )
         }
 
+        // Save button
         Box(
             modifier = Modifier
                 .navigationBarsPadding()
-                .padding(horizontal = Dimens.ScreenHorizontal, vertical = Dimens.CardInnerGap)
+                .padding(
+                    horizontal = Dimens.ScreenHorizontal,
+                    vertical = Dimens.CardInnerGap
+                )
         ) {
             SaveButton(
                 enabled = true,
@@ -227,7 +304,9 @@ fun EditProfileScreen(
                                 phone = phone.trim(),
                                 email = email.trim(),
                                 dateOfBirth = dateOfBirth,
-                                location = location.trim().ifBlank { null }
+                                location = location.trim().ifBlank {
+                                    null
+                                }
                             )
                         )
                     } else {
@@ -238,11 +317,15 @@ fun EditProfileScreen(
         }
     }
 
+    // Date picker dialog
     if (showDatePicker) {
         val pickerState = rememberDatePickerState(
             initialSelectedDateMillis = dateOfBirth?.let { iso ->
                 runCatching {
-                    LocalDate.parse(iso).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+                    LocalDate.parse(iso)
+                        .atStartOfDay(ZoneOffset.UTC)
+                        .toInstant()
+                        .toEpochMilli()
                 }.getOrNull()
             }
         )
@@ -265,34 +348,61 @@ fun EditProfileScreen(
         )
 
         DatePickerDialog(
-            onDismissRequest = { showDatePicker = false },
+            onDismissRequest = {
+                showDatePicker = false
+            },
             colors = pickerColors,
             confirmButton = {
-                TextButton(onClick = {
-                    pickerState.selectedDateMillis?.let { millis ->
-                        dateOfBirth = Instant.ofEpochMilli(millis)
-                            .atZone(ZoneOffset.UTC)
-                            .toLocalDate()
-                            .toString()
+                TextButton(
+                    onClick = {
+                        pickerState.selectedDateMillis?.let { millis ->
+                            dateOfBirth = Instant.ofEpochMilli(millis)
+                                .atZone(ZoneOffset.UTC)
+                                .toLocalDate()
+                                .toString()
+                        }
+
+                        showDatePicker = false
                     }
-                    showDatePicker = false
-                }) {
-                    Text(stringResource(R.string.profile_ok), color = appColors.primary)
+                ) {
+                    Text(
+                        text = stringResource(R.string.profile_ok),
+                        color = appColors.primary
+                    )
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showDatePicker = false }) {
-                    Text(stringResource(R.string.action_cancel), color = appColors.primary)
+                TextButton(
+                    onClick = {
+                        showDatePicker = false
+                    }
+                ) {
+                    Text(
+                        text = stringResource(R.string.action_cancel),
+                        color = appColors.primary
+                    )
                 }
             }
         ) {
-            DatePicker(state = pickerState, colors = pickerColors)
+            DatePicker(
+                state = pickerState,
+                colors = pickerColors
+            )
         }
     }
 }
 
-// إيميل بسيط: حاجة@حاجة.حاجة
-private val EMAIL_REGEX = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
+// ============================================================
+// Email validation
+// ============================================================
+
+private val EMAIL_REGEX = Regex(
+    "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
+)
+
+// ============================================================
+// Reusable profile field
+// ============================================================
 
 @Composable
 private fun ProfileField(
@@ -314,10 +424,22 @@ private fun ProfileField(
         readOnly = readOnly,
         singleLine = true,
         isError = error != null,
-        label = { Text(stringResource(labelRes)) },
-        supportingText = error?.let { { Text(stringResource(it)) } },
+        label = {
+            Text(
+                text = stringResource(labelRes)
+            )
+        },
+        supportingText = error?.let {
+            {
+                Text(
+                    text = stringResource(it)
+                )
+            }
+        },
         trailingIcon = trailing,
-        keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
+        keyboardOptions = KeyboardOptions(
+            keyboardType = keyboardType
+        ),
         shape = RoundedCornerShape(Dimens.CardRadius),
         colors = OutlinedTextFieldDefaults.colors(
             focusedTextColor = appColors.textPrimary,
@@ -327,7 +449,9 @@ private fun ProfileField(
             unfocusedContainerColor = appColors.inputBackground,
             errorContainerColor = appColors.inputBackground,
             focusedBorderColor = appColors.primary,
-            unfocusedBorderColor = appColors.textSecondary.copy(alpha = 0.4f),
+            unfocusedBorderColor = appColors.textSecondary.copy(
+                alpha = 0.4f
+            ),
             errorBorderColor = appColors.dangerText,
             focusedLabelColor = appColors.primary,
             unfocusedLabelColor = appColors.textSecondary,
@@ -339,8 +463,15 @@ private fun ProfileField(
     )
 }
 
+// ============================================================
+// Save button
+// ============================================================
+
 @Composable
-private fun SaveButton(enabled: Boolean, onClick: () -> Unit) {
+private fun SaveButton(
+    enabled: Boolean,
+    onClick: () -> Unit
+) {
     val appColors = LocalAppColors.current
     val shape = RoundedCornerShape(Dimens.CardRadius)
 
@@ -349,8 +480,18 @@ private fun SaveButton(enabled: Boolean, onClick: () -> Unit) {
             .fillMaxWidth()
             .height(56.dp)
             .clip(shape)
-            .background(if (enabled) appColors.primary else appColors.surface)
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
+            .background(
+                if (enabled) {
+                    appColors.primary
+                } else {
+                    appColors.surface
+                }
+            )
+            .clickable(
+                enabled = enabled,
+                role = Role.Button,
+                onClick = onClick
+            ),
         contentAlignment = Alignment.Center
     ) {
         Text(
@@ -362,7 +503,15 @@ private fun SaveButton(enabled: Boolean, onClick: () -> Unit) {
     }
 }
 
-@Preview(showBackground = true, widthDp = 412, heightDp = 917)
+// ============================================================
+// Preview
+// ============================================================
+
+@Preview(
+    showBackground = true,
+    widthDp = 412,
+    heightDp = 917
+)
 @Composable
 private fun EditProfilePreview() {
     EditProfileScreen()

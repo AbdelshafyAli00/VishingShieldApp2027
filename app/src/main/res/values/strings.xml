@@ -1,41 +1,47 @@
 <resources>
     <string name="app_name">Vishing Shield</string>
-    <!--  عنوان Home: "Vishing" و"Shield" بلونين مختلفين  -->
+    <!--  Home title  -->
     <string name="app_title_vishing">Vishing</string>
     <string name="app_title_shield">Shield</string>
-    <!--  الشريط السفلي  -->
+    <!--  Bottom Navigation  -->
     <string name="nav_home">Home</string>
     <string name="nav_calls">Calls</string>
     <string name="nav_messages">Messages</string>
     <string name="nav_settings">Settings</string>
-    <!--  عناوين الصفحات  -->
+    <!--  Screen Titles  -->
     <string name="title_call_history">Call History</string>
     <string name="title_messages">Messages</string>
-    <!--  حالة المكالمة  -->
+    <!--  Call Status  -->
     <string name="status_safe">Safe</string>
     <string name="status_suspicious">Suspicious</string>
     <string name="status_blocked">Blocked</string>
-    <!--  الفلاتر  -->
+    <string name="status_unknown">Unknown</string>
+    <!--  Filters  -->
     <string name="filter_all">All</string>
     <string name="filter_unread">Unread</string>
     <string name="filter_security_alerts">Security Alerts</string>
-    <!--  أسماء الأيام  -->
+    <string name="filter_numbers">Numbers</string>
+    <string name="filter_recordings">Recordings</string>
+    <!--  Days  -->
     <string name="day_today">Today</string>
     <string name="day_yesterday">Yesterday</string>
     <string name="day_this_week">This week</string>
     <string name="day_earlier">Earlier</string>
-    <!--  رسايل "مفيش حاجة"  -->
+    <!--  Empty States  -->
     <string name="empty_calls_search">No calls match your search</string>
     <string name="empty_calls_category">No calls in this category</string>
     <string name="empty_messages_all">No messages yet</string>
     <string name="empty_messages_unread">You\'re all caught up</string>
     <string name="empty_messages_alerts">No security alerts</string>
-    <!--  البحث وأزرار الهيدر (ووصفها لـ TalkBack)  -->
+    <string name="empty_messages_numbers">No number messages</string>
+    <string name="empty_messages_recordings">No recording messages</string>
+    <!--  Search and Header Accessibility  -->
     <string name="search_hint">Search by number</string>
     <string name="cd_search">Search</string>
     <string name="cd_close_search">Close search</string>
     <string name="cd_clear">Clear</string>
     <string name="cd_profile">Profile</string>
+    <string name="cd_back">Back</string>
     <!--  Home  -->
     <string name="home_protected">Call Protection on</string>
     <string name="home_not_protected">Call Protection off</string>
@@ -45,13 +51,15 @@
     <string name="home_turn_on_protection">Turn on protection</string>
     <string name="home_needs_permission">Call log access is needed</string>
     <string name="feature_active">Active</string>
+    <string name="feature_off">Off</string>
+    <string name="feature_paused">Paused</string>
     <string name="home_recent_activity">Recent Activity</string>
     <string name="home_view_all">View All</string>
-    <!--  Settings: مجموعات  -->
+    <!--  Settings Groups  -->
     <string name="settings_group_protection">Protection</string>
     <string name="settings_group_preferences">Preferences</string>
     <string name="settings_group_support">Support</string>
-    <!--  Settings: صفوف  -->
+    <!--  Settings Items  -->
     <string name="settings_call_protection">Call Protection</string>
     <string name="settings_permissions">Permissions</string>
     <string name="settings_privacy_security">Privacy and Security</string>
@@ -61,14 +69,16 @@
     <string name="settings_theme">Theme</string>
     <string name="settings_about">About</string>
     <string name="settings_help_support">Help and Support</string>
-    <!--  Settings: القيم اللي بتظهر على يمين الصف  -->
+    <!--  Settings Values  -->
     <string name="settings_value_on">On</string>
     <string name="settings_value_off">Off</string>
     <string name="settings_value_english">English</string>
     <string name="settings_value_dark">Dark</string>
-    <!--  Settings: تسجيل الخروج  -->
+    <!--  Log Out  -->
     <string name="settings_log_out">Log Out</string>
-    <!--  تفاصيل المكالمة  -->
+    <string name="settings_log_out_title">Log out?</string>
+    <string name="settings_log_out_message">Are you sure you want to log out?</string>
+    <!--  Call Details  -->
     <string name="details_title">Call Details</string>
     <string name="details_header_safe">Low risk · no threats found</string>
     <string name="details_header_blocked">Blocked · calls are rejected</string>
@@ -83,8 +93,17 @@
     <string name="details_block">Block number</string>
     <string name="details_unblock">Unblock number</string>
     <string name="details_not_scam">This is not a scam</string>
-    <string name="cd_back">Back</string>
-    <!--  أسباب الاشتباه: العنوان + جملة بسيطة تشرحه  -->
+    <string name="details_chip_marked_safe">Marked safe by you</string>
+    <string name="details_header_marked_safe">Safe · reviewed by you</string>
+    <string name="details_original_analysis">Original analysis</string>
+    <string name="details_undo_not_scam">Undo “not a scam”</string>
+    <string name="details_reports">Number reports</string>
+    <string name="details_call_type">Call type</string>
+    <string name="details_call_time">Date and time</string>
+    <string name="details_block_status">Block status</string>
+    <string name="details_not_blocked">Not blocked</string>
+    <string name="details_added_blocked">Added to your blocked list</string>
+    <!--  Suspicion Reasons  -->
     <string name="reason_impersonation">Impersonation</string>
     <string name="reason_impersonation_desc">Claims to be a company or your bank</string>
     <string name="reason_urgent_money">Urgent money request</string>
@@ -95,20 +114,12 @@
     <string name="reason_fake_prize_desc">Promises a prize to get your details</string>
     <string name="reason_reported">Reported as scam</string>
     <string name="reason_reported_desc">Other users have reported this number</string>
-    <!--  نافذة تأكيد تسجيل الخروج  -->
-    <string name="settings_log_out_title">Log out?</string>
-    <string name="settings_log_out_message">Are you sure you want to log out?</string>
+    <!--  Dialog Actions  -->
     <string name="action_cancel">Cancel</string>
-    <!--  نافذة تأكيد قفل الحماية  -->
     <string name="home_turn_off_title">Turn off call protection?</string>
     <string name="home_turn_off_message">Your call history won\'t be checked for suspicious numbers while this is off.</string>
     <string name="home_turn_off_confirm">Turn off</string>
-    <string name="feature_off">Off</string>
-    <string name="feature_paused">Paused</string>
-    <string name="details_chip_marked_safe">Marked safe by you</string>
-    <string name="details_header_marked_safe">Safe · reviewed by you</string>
-    <string name="details_original_analysis">Original analysis</string>
-    <string name="details_undo_not_scam">Undo “not a scam”</string>
+    <!--  Profile  -->
     <string name="profile_title">Profile</string>
     <string name="profile_edit">Edit</string>
     <string name="profile_edit_title">Edit Profile</string>
@@ -131,23 +142,234 @@
     <string name="profile_error_email">Enter a valid email address</string>
     <string name="cd_change_photo">Change photo</string>
     <string name="profile_photo_error">Couldn\'t load that photo</string>
-    <string name="status_unknown">Unknown</string>
+    <string name="profile_group_numbers">Number protection</string>
+    <string name="profile_group_analysis">AI analysis · %1$d recordings</string>
+    <!--  Reputation  -->
     <string name="reputation_safe_desc">In our database with no scam signs</string>
     <string name="reputation_suspicious_desc">Flagged in our database as a possible scam</string>
     <string name="reputation_unknown_desc">Not in our database yet. This doesn\'t mean it\'s safe.</string>
+    <!--  Call Types  -->
     <string name="call_incoming">Incoming</string>
     <string name="call_outgoing">Outgoing</string>
     <string name="call_missed">Missed</string>
-    <string name="details_reports">Number reports</string>
-    <string name="details_call_type">Call type</string>
-    <string name="details_call_time">Date and time</string>
-    <string name="details_block_status">Block status</string>
-    <string name="details_not_blocked">Not blocked</string>
-    <string name="details_added_blocked">Added to your blocked list</string>
-    <string name="filter_numbers">Numbers</string>
-    <string name="filter_recordings">Recordings</string>
-    <string name="empty_messages_numbers">No number messages</string>
-    <string name="empty_messages_recordings">No recording messages</string>
-    <string name="profile_group_numbers">Number protection</string>
-    <string name="profile_group_analysis">AI analysis · %1$d recordings</string>
+    <!--  Login: Email Verification  -->
+    <string name="login_verify_email_logo_cd">Email Verification Logo</string>
+    <string name="login_verify_email_title">Verify Your Email</string>
+    <string name="login_verify_email_description">We\'ve sent a verification code to your email</string>
+    <string name="login_verify_resend_prompt">Didn\'t receive the code?</string>
+    <string name="login_verify_resend">Resend Code</string>
+    <string name="login_verify_button">Verify Code</string>
+    <!--  Login: Forgot Password  -->
+    <string name="forget_password_title">Forgot Password</string>
+    <string name="forget_password_description">Enter your email address and we will send you a code to reset your password.</string>
+    <string name="login_email_label">Email</string>
+    <string name="forget_password_email_placeholder">Enter your email address</string>
+    <string name="app_tagline">Your safety, our priority.</string>
+    <string name="forget_password_send_code">Send Reset Code</string>
+    <string name="forget_password_remember">Remember your password?</string>
+    <string name="login_button">Log In</string>
+    <!--  Login Screen  -->
+    <string name="login_welcome_title">Welcome Back</string>
+    <string name="login_description">Sign in to stay protected from suspicious calls</string>
+    <string name="login_email_placeholder">Enter your Email</string>
+    <string name="login_password_label">Password</string>
+    <string name="login_password_placeholder">Password</string>
+    <string name="login_hide_password">Hide password</string>
+    <string name="login_show_password">Show password</string>
+    <string name="login_forgot_password">Forget Password?</string>
+    <string name="login_logo_content_description">Vishing Shield Logo</string>
+    <string name="login_brand_tagline">Check, Report, Stay Safe.</string>
+    <string name="login_signup_prompt">New to Vishing Shield?</string>
+    <string name="login_signup">Sign Up</string>
+    <!--  Password Reset Success  -->
+    <string name="password_reset_success_image_cd">Password Reset Successful</string>
+    <string name="password_reset_success_title">Password Reset\nSuccessful!</string>
+    <string name="password_reset_success_description">Your password has been reset\nsuccessfully.</string>
+    <string name="password_reset_success_back_to_login">Back To Login</string>
+    <!--  Reset Password Screen  -->
+    <string name="reset_password_title">Reset Password</string>
+    <string name="reset_password_description">Create a new password for your account.</string>
+    <string name="reset_password_new_password_label">New Password</string>
+    <string name="reset_password_new_password_placeholder">New Password</string>
+    <string name="reset_password_confirm_label">Confirm New Password</string>
+    <string name="reset_password_confirm_placeholder">Confirm New Password</string>
+    <string name="reset_password_hide_new">Hide new password</string>
+    <string name="reset_password_show_new">Show new password</string>
+    <string name="reset_password_hide_confirm">Hide confirm new password</string>
+    <string name="reset_password_show_confirm">Show confirm new password</string>
+    <string name="reset_password_logo_cd">Vishing Shield Logo</string>
+    <string name="reset_password_button">Reset Password</string>
+    <string name="signup_name_label">Name</string>
+    <string name="signup_name_placeholder">Name</string>
+    <string name="signup_email_label">Email</string>
+    <string name="signup_email_placeholder">Email</string>
+    <string name="signup_password_label">Password</string>
+    <string name="signup_password_placeholder">Password</string>
+    <string name="signup_confirm_password_label">Confirm Password</string>
+    <string name="signup_confirm_password_placeholder">Confirm Password</string>
+    <string name="signup_logo_content_description">Vishing Shield Logo</string>
+    <string name="signup_brand_tagline">Check, Report, Stay Safe.</string>
+    <string name="signup_show_password">Show %1$s</string>
+    <string name="signup_hide_password">Hide %1$s</string>
+    <string name="signup_button">Sign Up</string>
+    <string name="phone_setup_title">Create Your Account</string>
+    <string name="phone_setup_description">Identify suspicious numbers and analyze risky conversations</string>
+    <string name="phone_setup_phone_label">Phone Number</string>
+    <string name="phone_setup_sim_type">SIM Type</string>
+    <string name="phone_setup_logo_content_description">Vishing Shield Logo</string>
+    <string name="phone_setup_brand_tagline">Check, Report, Stay Safe.</string>
+    <string name="phone_setup_phone_placeholder">Enter your phone number</string>
+    <string name="phone_setup_continue">Continue →</string>
+    <string name="phone_setup_login_prompt">Already have an account? </string>
+    <string name="phone_setup_login">Log in</string>
+    <string name="phone_setup2_title">Add Another Number</string>
+    <string name="phone_setup2_description">Add another number to monitor its reputation and stay informed about suspicious calls</string>
+    <string name="phone_setup2_phone_label">Phone Number</string>
+    <string name="phone_setup2_sim_type">SIM Type</string>
+    <string name="phone_setup2_logo_content_description">Vishing Shield Logo</string>
+    <string name="phone_setup2_brand_tagline">Check, Report, Stay Safe.</string>
+    <string name="phone_setup2_phone_placeholder">Enter your phone number</string>
+    <string name="phone_setup2_add_number">Add Number</string>
+    <string name="phone_setup2_skip">Skip</string>
+    <string name="phone_verification_logo_content_description">Phone Verification Logo</string>
+    <string name="phone_verification_title">Verify Your Phone</string>
+    <string name="phone_verification_description">We have sent a verification code to your phone number</string>
+    <string name="phone_verification_resend_prompt">Did not receive the code?</string>
+    <string name="phone_verification_resend_action">Resend Code</string>
+    <string name="phone_verification_button">Verify Code</string>
+    <string name="onboarding1_title">Know Who You Are Talking To</string>
+    <string name="onboarding1_description">Identify suspicious phone numbers\nand stay protected from\npotential scam calls.</string>
+    <string name="onboarding1_illustration_content_description">Vishing Shield Protection Illustration</string>
+    <string name="onboarding1_next">Next</string>
+    <string name="onboarding2_title">AI-Powered\nVoice Analysis</string>
+    <string name="onboarding2_description">Analyze selected recordings\nto detect suspicious language\nand potential vishing attempts.</string>
+    <string name="onboarding2_illustration_content_description">Smart Detection AI Shield Illustration</string>
+    <string name="onboarding2_next">Next</string>
+    <string name="onboarding3_title">Your Privacy\nMatters</string>
+    <string name="onboarding3_description">You control your app permissions\nand the recordings you choose\nto analyze.</string>
+    <string name="onboarding3_illustration_content_description">Your Safety and Privacy Illustration</string>
+    <string name="onboarding3_get_started">Get Started</string>
+    <string name="welcome_tagline">Check, Report, Stay Safe.</string>
+    <string name="welcome_footer">AI-powered protection\nagainst scam calls.</string>
+    <string name="welcome_logo_content_description">Vishing Shield Logo</string>
+    <string name="account_name_required">Name is required</string>
+    <string name="account_email_required">Email is required</string>
+    <string name="account_email_invalid">Enter a valid email address</string>
+    <string name="account_password_required">Password is required</string>
+    <string name="account_password_invalid">Password must be at least 8 characters and contain a capital letter, a number, and one of @ # &amp; _</string>
+    <string name="account_confirm_password_required">Please confirm your password</string>
+    <string name="account_passwords_not_match">Passwords do not match</string>
+    <string name="login_email_invalid">Please enter a valid email</string>
+    <string name="otp_required">Please enter the verification code.</string>
+    <string name="otp_invalid_length">Verification code must contain 6 digits.</string>
+    <string name="phone_setup_phone_required">Phone number is required</string>
+    <string name="phone_setup_phone_length">Phone number must contain 10 digits</string>
+    <string name="phone_setup_phone_invalid">Enter a valid Egyptian mobile number</string>
+    <string name="phone_setup_sim_required">Please select SIM type</string>
+    <string name="reset_new_password_required">New password is required.</string>
+    <string name="reset_confirm_password_required">Please confirm your new password.</string>
+    <string name="privacy_policy_screen_back">Back</string>
+    <string name="privacy_policy_screen_title">Privacy Policy</string>
+    <string name="privacy_policy_screen_subtitle">How we handle your information</string>
+    <string name="privacy_policy_screen_intro_title">Your privacy matters</string>
+    <string name="privacy_policy_screen_shield_description">Privacy shield</string>
+    <string name="privacy_policy_screen_intro_description">Learn how Vishing Shield handles information while helping protect you from suspicious calls.</string>
+    <string name="privacy_policy_screen_last_updated">Last updated: December 1, 2026</string>
+    <string name="privacy_policy_screen_section_1_title">Information We Process</string>
+    <string name="privacy_policy_screen_section_1_description">The data we use depends on the features and permissions you enable.</string>
+    <string name="privacy_policy_screen_section_2_title">Call Analysis</string>
+    <string name="privacy_policy_screen_section_2_description">What call signals the app checks and how detection works.</string>
+    <string name="privacy_policy_screen_section_3_title">Data Storage</string>
+    <string name="privacy_policy_screen_section_3_description">What is stored, where it is kept, and for how long.</string>
+    <string name="privacy_policy_screen_section_4_title">Data Sharing</string>
+    <string name="privacy_policy_screen_section_4_description">Whether any information is shared with outside services, and why.</string>
+    <string name="privacy_policy_screen_section_5_title">Your Choices</string>
+    <string name="privacy_policy_screen_section_5_description">Review permissions and privacy controls on your device.</string>
+    <string name="privacy_policy_screen_contact_support">Contact support about privacy</string>
+    <string name="privacy_policy_screen_close">Close</string>
+    <string name="privacy_policy_screen_open_section">Open section</string>
+    <string name="terms_screen_back">Back</string>
+    <string name="terms_screen_title">Terms of Use</string>
+    <string name="terms_screen_subtitle">Please review before using the app</string>
+    <string name="terms_screen_intro_title">Using Vishing Shield</string>
+    <string name="terms_screen_intro_description">Please review these terms before using the application.</string>
+    <string name="terms_screen_document_description">Terms document</string>
+    <string name="terms_screen_effective_date">Effective date: December 1, 2026</string>
+    <string name="terms_screen_section_1_title">Purpose of the app</string>
+    <string name="terms_screen_section_1_description">Vishing Shield helps identify possible warning signs of voice phishing and suspicious calls.</string>
+    <string name="terms_screen_section_2_title">Detection Limitations</string>
+    <string name="terms_screen_section_2_description">The app cannot guarantee that every fraudulent call will be detected. Always verify sensitive requests independently.</string>
+    <string name="terms_screen_section_3_title">User Responsibilities</string>
+    <string name="terms_screen_section_3_description">Never share your passwords, PINs, or one-time verification codes with untrusted callers.</string>
+    <string name="terms_screen_section_4_title">Permissions &amp; Features</string>
+    <string name="terms_screen_section_4_description">Some features depend on your Android version, granted permissions, and device capabilities.</string>
+    <string name="terms_screen_section_5_title">Updates to These Terms</string>
+    <string name="terms_screen_section_5_description">Terms may be updated as the application develops. The latest version will be available to users.</string>
+    <string name="my_numbers_screen_count">%1$d numbers</string>
+    <string name="my_numbers_screen_description">Add your phone numbers so Vishing Shield can protect them from suspicious calls.</string>
+    <string name="my_numbers_screen_add_number">+ Add Number</string>
+    <string name="my_numbers_screen_add_title">Add Number</string>
+    <string name="my_numbers_screen_edit_title">Edit Number</string>
+    <string name="my_numbers_screen_add">Add</string>
+    <string name="my_numbers_screen_save">Save</string>
+    <string name="my_numbers_screen_verify_title">Verify Number</string>
+    <string name="my_numbers_screen_verify_message">This is a temporary local verification. The number will be marked as verified on this device only. Real OTP verification will be connected later.</string>
+    <string name="my_numbers_screen_confirm">Confirm</string>
+    <string name="my_numbers_screen_cancel">Cancel</string>
+    <string name="my_numbers_screen_phone_label">Phone Number</string>
+    <string name="my_numbers_screen_phone_placeholder">+20 1XX XXX XXXX</string>
+    <string name="my_numbers_screen_duplicate_error">This phone number already exists.</string>
+    <string name="my_numbers_screen_verified">Verified</string>
+    <string name="my_numbers_screen_not_verified">Not verified</string>
+    <string name="my_numbers_screen_verify">Verify</string>
+    <string name="my_numbers_screen_edit">Edit</string>
+    <string name="my_numbers_screen_mark_not_verified">Mark as Not Verified</string>
+    <string name="my_numbers_screen_mark_verified">Mark as Verified</string>
+    <string name="my_numbers_screen_delete">Delete</string>
+    <string name="my_numbers_screen_verified_content_description">Verified</string>
+    <string name="my_numbers_screen_not_verified_content_description">Not verified</string>
+    <string name="language_screen_title">Language</string>
+    <string name="language_screen_description">Choose the language for the app</string>
+    <string name="language_screen_english">English</string>
+    <string name="language_screen_english_native">English</string>
+    <string name="language_screen_arabic">Arabic</string>
+    <string name="language_screen_arabic_native">العربية</string>
+    <string name="language_screen_device_language">Device Language</string>
+    <string name="language_screen_currently">Currently: %1$s</string>
+    <string name="language_screen_reload_note">The app will reload when you change the language. Arabic switches the layout to right-to-left.</string>
+    <string name="language_screen_apply">Apply</string>
+    <string name="language_screen_apply_hint">Tap Apply to change the language</string>
+    <string name="language_screen_select_hint">Select a different language to enable</string>
+    <string name="theme_screen_title">Theme</string>
+    <string name="theme_screen_description">Choose how the app looks</string>
+    <string name="theme_screen_dark_mode">Dark Mode</string>
+    <string name="theme_screen_dark_description">Easier on the eyes at night</string>
+    <string name="theme_screen_light_mode">Light Mode</string>
+    <string name="theme_screen_light_description">Bright and clear in daylight</string>
+    <string name="theme_screen_system_mode">System Mode</string>
+    <string name="theme_screen_system_description">Matches your device settings</string>
+    <string name="theme_screen_apply">Apply</string>
+    <string name="theme_screen_apply_hint">Tap Apply to change the theme</string>
+    <string name="theme_screen_select_hint">Select a different theme to enable</string>
+    <!--  Notifications Screen  -->
+    <string name="notifications_screen_title">Notifications</string>
+    <string name="notifications_security_alerts">Security Alerts</string>
+    <string name="notifications_protection_alerts">Protection Alerts</string>
+    <string name="notifications_protection_alerts_description">Receive alerts about your call protection activity.</string>
+    <string name="notifications_suspicious_call">Suspicious Call Alerts</string>
+    <string name="notifications_suspicious_call_description">Get notified when a call is identified as suspicious.</string>
+    <string name="notifications_protection_status">Protection Status</string>
+    <string name="notifications_protection_status_description">Receive updates when call protection is turned on or off.</string>
+    <string name="notifications_weekly_summary">Weekly Summary</string>
+    <string name="notifications_weekly_summary_description">Receive a weekly summary of your protection activity.</string>
+    <string name="notifications_alert_priority">Alert Priority</string>
+    <string name="notifications_high_priority">High Priority</string>
+    <string name="notifications_high_priority_description">Show alerts with higher visibility.</string>
+    <string name="notifications_standard_priority">Standard Priority</string>
+    <string name="notifications_standard_priority_description">Show alerts with standard notification behavior.</string>
+    <string name="notifications_send_test_alert">Send Test Alert</string>
+    <string name="notifications_test_alert_title">Test Notification</string>
+    <string name="notifications_test_alert_message">This is a test notification from Vishing Shield.</string>
+    <string name="notifications_ok">OK</string>
+    <string name="notifications_selected">Selected</string>
 </resources>

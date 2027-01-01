@@ -1,13 +1,30 @@
+
 package com.vishingshield.ai.ui.screens.details
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -16,6 +33,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.material3.Icon
 import com.vishingshield.ai.R
 import com.vishingshield.ai.model.CallRecord
 import com.vishingshield.ai.model.Reputation
@@ -28,7 +46,7 @@ import com.vishingshield.ai.ui.theme.Dimens
 import com.vishingshield.ai.ui.theme.LocalAppColors
 import com.vishingshield.ai.ui.theme.TextSizes
 
-// تفاصيل الرقم: سمعته وبلاغاته وبيانات المكالمة. مفيش هنا أي نتيجة تحليل صوتي
+// Displays the number's reputation, reports, and call information.
 @Composable
 fun CallDetailsScreen(
     call: CallRecord,
@@ -38,7 +56,11 @@ fun CallDetailsScreen(
     onReport: () -> Unit = {}
 ) {
     val appColors = LocalAppColors.current
-    var confirmReport by rememberSaveable { mutableStateOf(false) }
+
+    var confirmReport by rememberSaveable {
+        mutableStateOf(false)
+    }
+
     val style = call.reputation.style()
 
     Column(
@@ -47,7 +69,10 @@ fun CallDetailsScreen(
             .background(appColors.background)
             .statusBarsPadding()
     ) {
-        DetailHeader(title = stringResource(R.string.details_title), onBack = onBack)
+        DetailHeader(
+            title = stringResource(R.string.details_title),
+            onBack = onBack
+        )
 
         Column(
             modifier = Modifier
@@ -63,30 +88,38 @@ fun CallDetailsScreen(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Icon(
-                        style.icon,
+                        imageVector = style.icon,
                         contentDescription = null,
                         tint = style.color,
-                        modifier = Modifier.size(48.dp)
+                        modifier = Modifier.height(48.dp)
                     )
+
                     Text(
-                        call.number,
+                        text = call.number,
                         color = appColors.textPrimary,
                         fontSize = TextSizes.CardTitle,
                         fontWeight = FontWeight.Bold
                     )
+
                     Text(
-                        call.reputation.displayName(),
+                        text = call.reputation.displayName(),
                         color = style.color,
                         fontSize = TextSizes.Body,
                         fontWeight = FontWeight.SemiBold
                     )
-                    // سطر بيشرح التصنيف، خصوصاً Unknown: مش في الداتا بيز، ومش معناه آمن
+
+                    // Explain the reputation classification, especially Unknown.
                     Text(
-                        stringResource(
+                        text = stringResource(
                             when (call.reputation) {
-                                Reputation.Safe -> R.string.reputation_safe_desc
-                                Reputation.Suspicious -> R.string.reputation_suspicious_desc
-                                Reputation.Unknown -> R.string.reputation_unknown_desc
+                                Reputation.Safe ->
+                                    R.string.reputation_safe_desc
+
+                                Reputation.Suspicious ->
+                                    R.string.reputation_suspicious_desc
+
+                                Reputation.Unknown ->
+                                    R.string.reputation_unknown_desc
                             }
                         ),
                         color = appColors.textSecondary,
@@ -98,32 +131,54 @@ fun CallDetailsScreen(
             }
 
             DetailsCard {
-                DetailRow(R.string.details_reports, call.reportCount.toString())
-                DetailRow(R.string.details_call_type, call.type.displayName())
-                DetailRow(R.string.details_call_time, callDateText(call.timestamp))
+                DetailRow(
+                    R.string.details_reports,
+                    call.reportCount.toString()
+                )
+
+                DetailRow(
+                    R.string.details_call_type,
+                    call.type.displayName()
+                )
+
+                DetailRow(
+                    R.string.details_call_time,
+                    callDateText(call.timestamp)
+                )
+
                 DetailRow(
                     R.string.details_block_status,
                     stringResource(
-                        if (call.isBlocked) R.string.status_blocked
-                        else R.string.details_not_blocked
+                        if (call.isBlocked) {
+                            R.string.status_blocked
+                        } else {
+                            R.string.details_not_blocked
+                        }
                     )
                 )
             }
 
             if (call.isBlocked) {
                 Text(
-                    stringResource(R.string.details_added_blocked),
+                    text = stringResource(R.string.details_added_blocked),
                     color = appColors.warning,
                     fontSize = TextSizes.Body
                 )
             }
 
-            // الرقم الخطر: الحظر هو الإجراء الأساسي. غير كده الزرارين هاديين
+            // Blocking is emphasized for suspicious numbers.
             val risky = call.reputation == Reputation.Suspicious
-            val buttonModifier = Modifier.fillMaxWidth().height(48.dp)
+
+            val buttonModifier = Modifier
+                .fillMaxWidth()
+                .height(48.dp)
+
             val blockText = stringResource(
-                if (call.isBlocked) R.string.details_unblock
-                else R.string.details_block
+                if (call.isBlocked) {
+                    R.string.details_unblock
+                } else {
+                    R.string.details_block
+                }
             )
 
             if (risky && !call.isBlocked) {
@@ -138,23 +193,37 @@ fun CallDetailsScreen(
                     Text(blockText)
                 }
             } else {
-                OutlinedButton(onClick = onBlockToggle, modifier = buttonModifier) {
-                    Text(blockText, color = appColors.textPrimary)
+                OutlinedButton(
+                    onClick = onBlockToggle,
+                    modifier = buttonModifier
+                ) {
+                    Text(
+                        text = blockText,
+                        color = appColors.textPrimary
+                    )
                 }
             }
 
             OutlinedButton(
-                onClick = { confirmReport = true },
+                onClick = {
+                    confirmReport = true
+                },
                 enabled = !isReported,
                 modifier = buttonModifier
             ) {
                 Text(
-                    stringResource(
-                        if (isReported) R.string.report_done
-                        else R.string.report_number
+                    text = stringResource(
+                        if (isReported) {
+                            R.string.report_done
+                        } else {
+                            R.string.report_number
+                        }
                     ),
-                    color = if (isReported) appColors.textSecondary
-                    else appColors.primary
+                    color = if (isReported) {
+                        appColors.textSecondary
+                    } else {
+                        appColors.primary
+                    }
                 )
             }
         }
@@ -162,16 +231,31 @@ fun CallDetailsScreen(
 
     if (confirmReport) {
         AlertDialog(
-            onDismissRequest = { confirmReport = false },
-            title = { Text(stringResource(R.string.report_title)) },
-            text = { Text(stringResource(R.string.report_message)) },
+            onDismissRequest = {
+                confirmReport = false
+            },
+            title = {
+                Text(stringResource(R.string.report_title))
+            },
+            text = {
+                Text(stringResource(R.string.report_message))
+            },
             confirmButton = {
-                TextButton(onClick = { confirmReport = false; onReport() }) {
+                TextButton(
+                    onClick = {
+                        confirmReport = false
+                        onReport()
+                    }
+                ) {
                     Text(stringResource(R.string.report_confirm))
                 }
             },
             dismissButton = {
-                TextButton(onClick = { confirmReport = false }) {
+                TextButton(
+                    onClick = {
+                        confirmReport = false
+                    }
+                ) {
                     Text(stringResource(R.string.action_cancel))
                 }
             }
@@ -180,7 +264,9 @@ fun CallDetailsScreen(
 }
 
 @Composable
-private fun DetailsCard(content: @Composable ColumnScope.() -> Unit) {
+private fun DetailsCard(
+    content: @Composable ColumnScope.() -> Unit
+) {
     val appColors = LocalAppColors.current
 
     Column(
@@ -195,7 +281,10 @@ private fun DetailsCard(content: @Composable ColumnScope.() -> Unit) {
 }
 
 @Composable
-private fun DetailRow(labelRes: Int, value: String) {
+private fun DetailRow(
+    labelRes: Int,
+    value: String
+) {
     val appColors = LocalAppColors.current
 
     Row(
@@ -203,12 +292,13 @@ private fun DetailRow(labelRes: Int, value: String) {
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Text(
-            stringResource(labelRes),
+            text = stringResource(labelRes),
             color = appColors.textSecondary,
             fontSize = TextSizes.Body
         )
+
         Text(
-            value,
+            text = value,
             color = appColors.textPrimary,
             fontSize = TextSizes.Body,
             fontWeight = FontWeight.SemiBold
@@ -219,5 +309,7 @@ private fun DetailRow(labelRes: Int, value: String) {
 @Preview(showBackground = true, widthDp = 412, heightDp = 917)
 @Composable
 private fun CallDetailsSuspiciousPreview() {
-    CallDetailsScreen(call = sampleCalls[4])
+    CallDetailsScreen(
+        call = sampleCalls[4]
+    )
 }

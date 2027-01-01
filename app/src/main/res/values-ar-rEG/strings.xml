@@ -1,0 +1,447 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="app_name">Vishing Shield</string>
+
+    <!-- Home title -->
+    <string name="app_title_vishing">Vishing</string>
+    <string name="app_title_shield">Shield</string>
+
+    <!-- Bottom navigation -->
+    <string name="nav_home">الرئيسية</string>
+    <string name="nav_calls">المكالمات</string>
+    <string name="nav_messages">الرسائل</string>
+    <string name="nav_settings">الإعدادات</string>
+
+    <!-- Page titles -->
+    <string name="title_call_history">سجل المكالمات</string>
+    <string name="title_messages">الرسائل</string>
+
+    <!-- Call status -->
+    <string name="status_safe">آمن</string>
+    <string name="status_suspicious">مشبوه</string>
+    <string name="status_blocked">محظور</string>
+    <string name="status_unknown">غير معروف</string>
+
+    <!-- Filters -->
+    <string name="filter_all">الكل</string>
+    <string name="filter_unread">غير مقروءة</string>
+    <string name="filter_security_alerts">تنبيهات الأمان</string>
+    <string name="filter_numbers">الأرقام</string>
+    <string name="filter_recordings">التسجيلات</string>
+
+    <!-- Days -->
+    <string name="day_today">اليوم</string>
+    <string name="day_yesterday">أمس</string>
+    <string name="day_this_week">هذا الأسبوع</string>
+    <string name="day_earlier">سابقًا</string>
+
+    <!-- Empty messages -->
+    <string name="empty_calls_search">لا توجد مكالمات تطابق بحثك</string>
+    <string name="empty_calls_category">لا توجد مكالمات في هذه الفئة</string>
+    <string name="empty_messages_all">لا توجد رسائل حتى الآن</string>
+    <string name="empty_messages_unread">لقد قرأت جميع رسائلك</string>
+    <string name="empty_messages_alerts">لا توجد تنبيهات أمنية</string>
+    <string name="empty_messages_numbers">لا توجد رسائل خاصة بالأرقام</string>
+    <string name="empty_messages_recordings">لا توجد رسائل خاصة بالتسجيلات</string>
+
+    <!-- Search and accessibility -->
+    <string name="search_hint">البحث باستخدام الرقم</string>
+    <string name="cd_search">بحث</string>
+    <string name="cd_close_search">إغلاق البحث</string>
+    <string name="cd_clear">مسح</string>
+    <string name="cd_profile">الملف الشخصي</string>
+    <string name="cd_back">رجوع</string>
+
+    <!-- Home -->
+    <string name="home_protected">حماية المكالمات مفعّلة</string>
+    <string name="home_not_protected">حماية المكالمات متوقفة</string>
+    <string name="home_call_protection">حماية المكالمات</string>
+    <string name="home_checking_on">فحص سجل المكالمات مفعّل</string>
+    <string name="home_checking_off">فحص سجل المكالمات متوقف</string>
+    <string name="home_turn_on_protection">تفعيل الحماية</string>
+    <string name="home_needs_permission">يلزم السماح بالوصول إلى سجل المكالمات</string>
+    <string name="feature_active">نشط</string>
+    <string name="feature_off">متوقف</string>
+    <string name="feature_paused">متوقف مؤقتًا</string>
+    <string name="home_recent_activity">النشاط الأخير</string>
+    <string name="home_view_all">عرض الكل</string>
+
+    <!-- Settings groups -->
+    <string name="settings_group_protection">الحماية</string>
+    <string name="settings_group_preferences">التفضيلات</string>
+    <string name="settings_group_support">الدعم</string>
+
+    <!-- Settings rows -->
+    <string name="settings_call_protection">حماية المكالمات</string>
+    <string name="settings_permissions">الأذونات</string>
+    <string name="settings_privacy_security">الخصوصية والأمان</string>
+    <string name="settings_my_numbers">أرقامي</string>
+    <string name="settings_notifications">الإشعارات</string>
+    <string name="settings_language">اللغة</string>
+    <string name="settings_theme">المظهر</string>
+    <string name="settings_about">حول التطبيق</string>
+    <string name="settings_help_support">المساعدة والدعم</string>
+
+    <!-- Settings values -->
+    <string name="settings_value_on">مفعّل</string>
+    <string name="settings_value_off">متوقف</string>
+    <string name="settings_value_english">الإنجليزية</string>
+    <string name="settings_value_dark">داكن</string>
+
+    <!-- Log out -->
+    <string name="settings_log_out">تسجيل الخروج</string>
+    <string name="settings_log_out_title">تسجيل الخروج؟</string>
+    <string name="settings_log_out_message">هل أنت متأكد أنك تريد تسجيل الخروج؟</string>
+
+    <!-- Call details -->
+    <string name="details_title">تفاصيل المكالمة</string>
+    <string name="details_header_safe">مستوى خطورة منخفض · لم يتم العثور على تهديدات</string>
+    <string name="details_header_blocked">محظور · يتم رفض المكالمات</string>
+    <string name="details_chip_suspicious">يُحتمل أنها عملية احتيال</string>
+    <string name="details_chip_safe">آمن</string>
+    <string name="details_chip_blocked">محظور</string>
+    <string name="details_why">لماذا تم تصنيف هذه المكالمة كمشبوهة؟</string>
+    <string name="details_confidence">دقة الاكتشاف</string>
+    <string name="details_confidence_hint">مدى ثقة التحليل في هذه النتيجة</string>
+    <string name="details_confidence_value">%1$d%%</string>
+    <string name="details_advice">لا تشارك أبدًا رمز OTP أو الرقم السري PIN أو بيانات بطاقتك أثناء المكالمات.</string>
+    <string name="details_block">حظر الرقم</string>
+    <string name="details_unblock">إلغاء حظر الرقم</string>
+    <string name="details_not_scam">هذه ليست عملية احتيال</string>
+    <string name="details_chip_marked_safe">تم تصنيفه آمنًا بواسطتك</string>
+    <string name="details_header_marked_safe">آمن · تمت مراجعته بواسطتك</string>
+    <string name="details_original_analysis">التحليل الأصلي</string>
+    <string name="details_undo_not_scam">التراجع عن تصنيف المكالمة كغير احتيالية</string>
+    <string name="details_reports">البلاغات عن الرقم</string>
+    <string name="details_call_type">نوع المكالمة</string>
+    <string name="details_call_time">التاريخ والوقت</string>
+    <string name="details_block_status">حالة الحظر</string>
+    <string name="details_not_blocked">غير محظور</string>
+    <string name="details_added_blocked">تمت إضافته إلى قائمة الأرقام المحظورة</string>
+
+    <!-- Suspicion reasons -->
+    <string name="reason_impersonation">انتحال الشخصية</string>
+    <string name="reason_impersonation_desc">يدّعي المتصل أنه يمثل شركة أو بنكًا</string>
+    <string name="reason_urgent_money">طلب أموال عاجل</string>
+    <string name="reason_urgent_money_desc">يضغط عليك للدفع أو تحويل الأموال بسرعة</string>
+    <string name="reason_otp">طلب رمز OTP</string>
+    <string name="reason_otp_desc">يطلب منك مشاركة رمز التحقق المرسل إليك</string>
+    <string name="reason_fake_prize">جائزة وهمية</string>
+    <string name="reason_fake_prize_desc">يعدك بجائزة للحصول على بياناتك</string>
+    <string name="reason_reported">تم الإبلاغ عنه كعملية احتيال</string>
+    <string name="reason_reported_desc">أبلغ مستخدمون آخرون عن هذا الرقم</string>
+
+    <!-- Dialog actions -->
+    <string name="action_cancel">إلغاء</string>
+    <string name="home_turn_off_title">إيقاف حماية المكالمات؟</string>
+    <string name="home_turn_off_message">لن يتم فحص سجل مكالماتك بحثًا عن الأرقام المشبوهة أثناء إيقاف الحماية.</string>
+    <string name="home_turn_off_confirm">إيقاف الحماية</string>
+
+    <!-- Profile -->
+    <string name="profile_title">الملف الشخصي</string>
+    <string name="profile_edit">تعديل</string>
+    <string name="profile_edit_title">تعديل الملف الشخصي</string>
+    <string name="profile_personal_information">المعلومات الشخصية</string>
+    <string name="profile_full_name">الاسم الكامل</string>
+    <string name="profile_phone_number">رقم الهاتف</string>
+    <string name="profile_email_address">البريد الإلكتروني</string>
+    <string name="profile_date_of_birth">تاريخ الميلاد</string>
+    <string name="profile_location">الموقع</string>
+    <string name="profile_add_dob">إضافة تاريخ الميلاد</string>
+    <string name="profile_add_location">إضافة الموقع</string>
+    <string name="profile_stat_calls">المكالمات التي تم فحصها</string>
+    <string name="profile_stat_scams">المكالمات المشبوهة</string>
+    <string name="profile_stat_blocked">المكالمات المحظورة</string>
+    <string name="profile_save">حفظ</string>
+    <string name="profile_clear">مسح</string>
+    <string name="profile_ok">حسنًا</string>
+    <string name="profile_remove_photo">إزالة الصورة</string>
+    <string name="profile_error_required">هذا الحقل مطلوب</string>
+    <string name="profile_error_email">أدخل عنوان بريد إلكتروني صحيحًا</string>
+    <string name="cd_change_photo">تغيير الصورة</string>
+    <string name="profile_photo_error">تعذر تحميل هذه الصورة</string>
+    <string name="profile_group_numbers">حماية الأرقام</string>
+    <string name="profile_group_analysis">تحليل الذكاء الاصطناعي · %1$d تسجيلات</string>
+
+    <!-- Number reputation -->
+    <string name="reputation_safe_desc">موجود في قاعدة بياناتنا ولا توجد مؤشرات على الاحتيال</string>
+    <string name="reputation_suspicious_desc">تم تصنيفه في قاعدة بياناتنا كاحتيال محتمل</string>
+    <string name="reputation_unknown_desc">غير موجود في قاعدة بياناتنا حتى الآن. هذا لا يعني أنه آمن.</string>
+
+    <!-- Call types -->
+    <string name="call_incoming">واردة</string>
+    <string name="call_outgoing">صادرة</string>
+    <string name="call_missed">فائتة</string>
+
+    <!-- Login: Email verification -->
+    <string name="login_verify_email_logo_cd">شعار التحقق من البريد الإلكتروني</string>
+    <string name="login_verify_email_title">تأكيد البريد الإلكتروني</string>
+    <string name="login_verify_email_description">أرسلنا رمز التحقق إلى بريدك الإلكتروني</string>
+    <string name="login_verify_resend_prompt">لم يصلك رمز التحقق؟</string>
+    <string name="login_verify_resend">إعادة إرسال الرمز</string>
+    <string name="login_verify_button">تأكيد الرمز</string>
+
+    <!-- Login: Forgot password -->
+    <string name="forget_password_title">نسيت كلمة المرور</string>
+    <string name="forget_password_description">أدخلي بريدك الإلكتروني وسنرسل لكِ رمزًا لإعادة تعيين كلمة المرور.</string>
+    <string name="login_email_label">البريد الإلكتروني</string>
+    <string name="forget_password_email_placeholder">أدخلي بريدك الإلكتروني</string>
+    <string name="app_tagline">أمانك هو أولويتنا.</string>
+    <string name="forget_password_send_code">إرسال رمز إعادة التعيين</string>
+    <string name="forget_password_remember">تتذكرين كلمة المرور؟</string>
+    <string name="login_button">تسجيل الدخول</string>
+
+
+    <!-- Login Screen -->
+    <string name="login_welcome_title">مرحبًا بعودتك</string>
+    <string name="login_description">سجّل الدخول لتبقى محميًا من المكالمات المشبوهة</string>
+    <string name="login_email_placeholder">أدخل بريدك الإلكتروني</string>
+    <string name="login_password_label">كلمة المرور</string>
+    <string name="login_password_placeholder">كلمة المرور</string>
+    <string name="login_hide_password">إخفاء كلمة المرور</string>
+    <string name="login_show_password">إظهار كلمة المرور</string>
+    <string name="login_forgot_password">نسيت كلمة المرور؟</string>
+    <string name="login_logo_content_description">شعار Vishing Shield</string>
+    <string name="login_brand_tagline">تحقق، أبلغ، وابقَ آمنًا.</string>
+    <string name="login_signup_prompt">ليس لديك حساب؟ </string>
+    <string name="login_signup">إنشاء حساب</string>
+
+
+    <!-- Password Reset Success -->
+    <string name="password_reset_success_image_cd">تم إعادة تعيين كلمة المرور بنجاح</string>
+    <string name="password_reset_success_title">تم إعادة تعيين\nكلمة المرور بنجاح!</string>
+    <string name="password_reset_success_description">تم تغيير كلمة المرور الخاصة بك\nبنجاح.</string>
+    <string name="password_reset_success_back_to_login">العودة إلى تسجيل الدخول</string>
+
+
+    <!-- Reset Password Screen -->
+    <string name="reset_password_title">إعادة تعيين كلمة المرور</string>
+    <string name="reset_password_description">أنشئ كلمة مرور جديدة لحسابك.</string>
+    <string name="reset_password_new_password_label">كلمة المرور الجديدة</string>
+    <string name="reset_password_new_password_placeholder">كلمة المرور الجديدة</string>
+    <string name="reset_password_confirm_label">تأكيد كلمة المرور الجديدة</string>
+    <string name="reset_password_confirm_placeholder">تأكيد كلمة المرور الجديدة</string>
+    <string name="reset_password_hide_new">إخفاء كلمة المرور الجديدة</string>
+    <string name="reset_password_show_new">إظهار كلمة المرور الجديدة</string>
+    <string name="reset_password_hide_confirm">إخفاء تأكيد كلمة المرور</string>
+    <string name="reset_password_show_confirm">إظهار تأكيد كلمة المرور</string>
+    <string name="reset_password_logo_cd">شعار Vishing Shield</string>
+    <string name="reset_password_button">إعادة تعيين كلمة المرور</string>
+
+    <string name="profile_add_name">أضف اسمك</string>
+    <string name="profile_add_phone">أضف رقم هاتفك</string>
+    <string name="profile_add_email">أضف بريدك الإلكتروني</string>
+
+    <string name="signup_name_label">الاسم</string>
+    <string name="signup_name_placeholder">الاسم</string>
+    <string name="signup_email_label">البريد الإلكتروني</string>
+    <string name="signup_email_placeholder">البريد الإلكتروني</string>
+    <string name="signup_password_label">كلمة المرور</string>
+    <string name="signup_password_placeholder">كلمة المرور</string>
+    <string name="signup_confirm_password_label">تأكيد كلمة المرور</string>
+    <string name="signup_confirm_password_placeholder">تأكيد كلمة المرور</string>
+    <string name="signup_logo_content_description">شعار Vishing Shield</string>
+    <string name="signup_brand_tagline">تحقق، أبلغ، وابقَ آمنًا.</string>
+    <string name="signup_show_password">إظهار %1$s</string>
+    <string name="signup_hide_password">إخفاء %1$s</string>
+    <string name="signup_button">إنشاء حساب</string>
+
+    <string name="phone_setup_title">أنشئ حسابك</string>
+    <string name="phone_setup_description">تعرّف على الأرقام المشبوهة وحلّل المحادثات الخطيرة</string>
+    <string name="phone_setup_phone_label">رقم الهاتف</string>
+    <string name="phone_setup_sim_type">نوع الشريحة</string>
+    <string name="phone_setup_logo_content_description">شعار Vishing Shield</string>
+    <string name="phone_setup_brand_tagline">تحقق، أبلغ، وابقَ آمنًا.</string>
+    <string name="phone_setup_phone_placeholder">أدخل رقم هاتفك</string>
+    <string name="phone_setup_continue">متابعة ←</string>
+    <string name="phone_setup_login_prompt">لديك حساب بالفعل؟ </string>
+    <string name="phone_setup_login">تسجيل الدخول</string>
+
+    <string name="phone_setup2_title">إضافة رقم آخر</string>
+    <string name="phone_setup2_description">أضف رقمًا آخر لمتابعة سمعته والبقاء على اطلاع بالمكالمات المشبوهة</string>
+    <string name="phone_setup2_phone_label">رقم الهاتف</string>
+    <string name="phone_setup2_sim_type">نوع الشريحة</string>
+    <string name="phone_setup2_logo_content_description">شعار Vishing Shield</string>
+    <string name="phone_setup2_brand_tagline">تحقق، أبلغ، وابقَ آمنًا.</string>
+    <string name="phone_setup2_phone_placeholder">أدخل رقم هاتفك</string>
+    <string name="phone_setup2_add_number">إضافة رقم</string>
+    <string name="phone_setup2_skip">تخطي</string>
+
+    <string name="phone_verification_logo_content_description">شعار التحقق من رقم الهاتف</string>
+    <string name="phone_verification_title">تحقق من رقم هاتفك</string>
+    <string name="phone_verification_description">لقد أرسلنا رمز تحقق إلى رقم هاتفك</string>
+    <string name="phone_verification_resend_prompt">لم يصلك الرمز؟ </string>
+    <string name="phone_verification_resend_action">إعادة إرسال الرمز</string>
+    <string name="phone_verification_button">تحقق من الرمز</string>
+
+    <string name="onboarding1_title">اعرف من تتحدث إليه</string>
+    <string name="onboarding1_description">تعرّف على أرقام الهواتف المشبوهة\nواحصل على الحماية من\nمكالمات الاحتيال المحتملة.</string>
+    <string name="onboarding1_illustration_content_description">رسم توضيحي للحماية من Vishing Shield</string>
+    <string name="onboarding1_next">التالي</string>
+
+    <string name="onboarding2_title">تحليل صوتي\nبالذكاء الاصطناعي</string>
+    <string name="onboarding2_description">حلّل التسجيلات المحددة\nلاكتشاف العبارات المشبوهة\nومحاولات التصيد الصوتي المحتملة.</string>
+    <string name="onboarding2_illustration_content_description">رسم توضيحي لدرع الحماية بالذكاء الاصطناعي</string>
+    <string name="onboarding2_next">التالي</string>
+
+    <string name="onboarding3_title">خصوصيتك\nتهمنا</string>
+    <string name="onboarding3_description">أنت تتحكم في أذونات التطبيق\nوالتسجيلات التي تختار\nتحليلها.</string>
+    <string name="onboarding3_illustration_content_description">رسم توضيحي للأمان والخصوصية</string>
+    <string name="onboarding3_get_started">ابدأ الآن</string>
+
+    <string name="welcome_tagline">تحقق، أبلغ، وابقَ آمنًا.</string>
+    <string name="welcome_footer">حماية بالذكاء الاصطناعي\nضد المكالمات الاحتيالية.</string>
+    <string name="welcome_logo_content_description">شعار Vishing Shield</string>
+
+    <string name="account_name_required">الاسم مطلوب</string>
+    <string name="account_email_required">البريد الإلكتروني مطلوب</string>
+    <string name="account_email_invalid">أدخلي بريدًا إلكترونيًا صحيحًا</string>
+    <string name="account_password_required">كلمة المرور مطلوبة</string>
+    <string name="account_password_invalid">يجب أن تتكون كلمة المرور من 8 أحرف على الأقل، وأن تحتوي على حرف كبير ورقم ورمز واحد من @ # &amp; _</string>
+    <string name="account_confirm_password_required">يرجى تأكيد كلمة المرور</string>
+    <string name="account_passwords_not_match">كلمتا المرور غير متطابقتين</string>
+
+    <string name="login_email_invalid">من فضلك أدخلي بريدًا إلكترونيًا صحيحًا</string>
+
+    <string name="otp_required">من فضلك أدخل رمز التحقق.</string>
+    <string name="otp_invalid_length">يجب أن يتكون رمز التحقق من 6 أرقام.</string>
+
+    <string name="phone_setup_phone_required">رقم الهاتف مطلوب</string>
+    <string name="phone_setup_phone_length">يجب أن يتكون رقم الهاتف من 10 أرقام</string>
+    <string name="phone_setup_phone_invalid">أدخلي رقم هاتف مصري صحيح</string>
+    <string name="phone_setup_sim_required">من فضلك اختاري نوع الشريحة</string>
+
+    <string name="reset_new_password_required">كلمة المرور الجديدة مطلوبة.</string>
+    <string name="reset_confirm_password_required">يرجى تأكيد كلمة المرور الجديدة.</string>
+
+    <string name="privacy_policy_screen_back">رجوع</string>
+    <string name="privacy_policy_screen_title">سياسة الخصوصية</string>
+    <string name="privacy_policy_screen_subtitle">كيف نتعامل مع معلوماتك</string>
+    <string name="privacy_policy_screen_intro_title">خصوصيتك تهمنا</string>
+    <string name="privacy_policy_screen_shield_description">درع حماية الخصوصية</string>
+    <string name="privacy_policy_screen_intro_description">تعرّف على كيفية تعامل Vishing Shield مع المعلومات أثناء مساعدتك على الحماية من المكالمات المشبوهة.</string>
+    <string name="privacy_policy_screen_last_updated">آخر تحديث: 1 ديسمبر 2026</string>
+
+    <string name="privacy_policy_screen_section_1_title">المعلومات التي نعالجها</string>
+    <string name="privacy_policy_screen_section_1_description">تعتمد البيانات التي نستخدمها على الميزات والأذونات التي تقوم بتفعيلها.</string>
+
+    <string name="privacy_policy_screen_section_2_title">تحليل المكالمات</string>
+    <string name="privacy_policy_screen_section_2_description">إشارات المكالمات التي يفحصها التطبيق وكيفية عمل نظام الكشف.</string>
+
+    <string name="privacy_policy_screen_section_3_title">تخزين البيانات</string>
+    <string name="privacy_policy_screen_section_3_description">ما يتم تخزينه، وأين يتم الاحتفاظ به، والمدة التي يظل خلالها محفوظًا.</string>
+
+    <string name="privacy_policy_screen_section_4_title">مشاركة البيانات</string>
+    <string name="privacy_policy_screen_section_4_description">ما إذا كانت أي معلومات تتم مشاركتها مع خدمات خارجية، والأسباب وراء ذلك.</string>
+
+    <string name="privacy_policy_screen_section_5_title">خياراتك</string>
+    <string name="privacy_policy_screen_section_5_description">راجعي أذونات التطبيق وإعدادات الخصوصية على جهازك.</string>
+
+    <string name="privacy_policy_screen_contact_support">تواصلي مع الدعم بخصوص الخصوصية</string>
+    <string name="privacy_policy_screen_close">إغلاق</string>
+    <string name="privacy_policy_screen_open_section">فتح القسم</string>
+
+    <string name="terms_screen_back">رجوع</string>
+    <string name="terms_screen_title">شروط الاستخدام</string>
+    <string name="terms_screen_subtitle">يرجى المراجعة قبل استخدام التطبيق</string>
+    <string name="terms_screen_intro_title">استخدام Vishing Shield</string>
+    <string name="terms_screen_intro_description">يرجى مراجعة هذه الشروط قبل استخدام التطبيق.</string>
+    <string name="terms_screen_document_description">مستند شروط الاستخدام</string>
+    <string name="terms_screen_effective_date">تاريخ السريان: 1 ديسمبر 2026</string>
+
+    <string name="terms_screen_section_1_title">الغرض من التطبيق</string>
+    <string name="terms_screen_section_1_description">يساعد Vishing Shield في تحديد العلامات التحذيرية المحتملة للتصيد الصوتي والمكالمات المشبوهة.</string>
+
+    <string name="terms_screen_section_2_title">حدود الكشف</string>
+    <string name="terms_screen_section_2_description">لا يضمن التطبيق اكتشاف جميع المكالمات الاحتيالية. تحققي دائمًا من الطلبات الحساسة بشكل مستقل.</string>
+
+    <string name="terms_screen_section_3_title">مسؤوليات المستخدم</string>
+    <string name="terms_screen_section_3_description">لا تشاركي كلمات المرور أو أرقام PIN أو رموز التحقق لمرة واحدة مع المتصلين غير الموثوق بهم.</string>
+
+    <string name="terms_screen_section_4_title">الأذونات والميزات</string>
+    <string name="terms_screen_section_4_description">تعتمد بعض الميزات على إصدار Android والأذونات الممنوحة وإمكانيات الجهاز.</string>
+
+    <string name="terms_screen_section_5_title">تحديثات الشروط</string>
+    <string name="terms_screen_section_5_description">قد يتم تحديث الشروط مع تطور التطبيق. وستكون أحدث نسخة متاحة للمستخدمين.</string>
+
+    <string name="notifications_screen_title">الإشعارات</string>
+    <string name="notifications_security_alerts">تنبيهات الأمان</string>
+    <string name="notifications_protection_alerts">تنبيهات الحماية</string>
+    <string name="notifications_protection_alerts_description">إشعارات الأمان المهمة</string>
+    <string name="notifications_suspicious_call">اكتشاف مكالمة مشبوهة</string>
+    <string name="notifications_suspicious_call_description">احصل على تنبيه بشأن المكالمات الخطيرة</string>
+    <string name="notifications_protection_status">حالة الحماية</string>
+    <string name="notifications_protection_status_description">اعرف متى تكون الحماية غير مفعّلة</string>
+    <string name="notifications_weekly_summary">ملخص الأمان الأسبوعي</string>
+    <string name="notifications_weekly_summary_description">نظرة عامة أسبوعية على مستوى حمايتك</string>
+    <string name="notifications_alert_priority">أولوية التنبيه</string>
+    <string name="notifications_high_priority">أولوية عالية</string>
+    <string name="notifications_high_priority_description">تنبيه صوتي حتى عند تفعيل وضع عدم الإزعاج</string>
+    <string name="notifications_standard_priority">عادي</string>
+    <string name="notifications_standard_priority_description">إشعار عادي يتبع إعدادات هاتفك</string>
+    <string name="notifications_send_test_alert">إرسال تنبيه تجريبي</string>
+    <string name="notifications_test_alert_title">تنبيه تجريبي</string>
+    <string name="notifications_test_alert_message">زر التنبيه التجريبي يعمل. سيتم ربط إشعارات النظام الفعلية لاحقًا.</string>
+    <string name="notifications_ok">حسنًا</string>
+    <string name="notifications_selected">محدد</string>
+
+
+    <string name="my_numbers_screen_count">عدد الأرقام: %1$d</string>
+    <string name="my_numbers_screen_description">أضيفي أرقام هاتفك ليتمكن Vishing Shield من حمايتها من المكالمات المشبوهة.</string>
+    <string name="my_numbers_screen_add_number">+  إضافة رقم</string>
+    <string name="my_numbers_screen_add_title">إضافة رقم</string>
+    <string name="my_numbers_screen_edit_title">تعديل الرقم</string>
+    <string name="my_numbers_screen_add">إضافة</string>
+    <string name="my_numbers_screen_save">حفظ</string>
+    <string name="my_numbers_screen_verify_title">التحقق من الرقم</string>
+    <string name="my_numbers_screen_verify_message">ده تحقق محلي مؤقت. هيتم وضع علامة تم التحقق على الرقم على الجهاز ده فقط. التحقق الفعلي باستخدام رمز OTP هيتربط لاحقًا.</string>
+    <string name="my_numbers_screen_confirm">تأكيد</string>
+    <string name="my_numbers_screen_cancel">إلغاء</string>
+    <string name="my_numbers_screen_phone_label">رقم الهاتف</string>
+    <string name="my_numbers_screen_phone_placeholder">+20 1XX XXX XXXX</string>
+    <string name="my_numbers_screen_duplicate_error">رقم الهاتف ده موجود بالفعل.</string>
+    <string name="my_numbers_screen_verified">تم التحقق</string>
+    <string name="my_numbers_screen_not_verified">لم يتم التحقق</string>
+    <string name="my_numbers_screen_verify">تحقق</string>
+    <string name="my_numbers_screen_edit">تعديل</string>
+    <string name="my_numbers_screen_mark_not_verified">إلغاء التحقق</string>
+    <string name="my_numbers_screen_mark_verified">تحديد كرقم تم التحقق منه</string>
+    <string name="my_numbers_screen_delete">حذف</string>
+    <string name="my_numbers_screen_verified_content_description">تم التحقق من الرقم</string>
+    <string name="my_numbers_screen_not_verified_content_description">لم يتم التحقق من الرقم</string>
+
+
+    <string name="language_screen_title">اللغة</string>
+    <string name="language_screen_description">اختاري اللغة التي تريدين استخدامها في التطبيق</string>
+    <string name="language_screen_english">الإنجليزية</string>
+    <string name="language_screen_english_native">English</string>
+    <string name="language_screen_arabic">العربية</string>
+    <string name="language_screen_arabic_native">العربية</string>
+    <string name="language_screen_device_language">لغة الجهاز</string>
+    <string name="language_screen_currently">اللغة الحالية: %1$s</string>
+    <string name="language_screen_reload_note">سيتم إعادة تحميل التطبيق عند تغيير اللغة. اللغة العربية تستخدم اتجاه الكتابة من اليمين إلى اليسار.</string>
+    <string name="language_screen_apply">تطبيق</string>
+    <string name="language_screen_apply_hint">اضغطي على تطبيق لتغيير اللغة</string>
+    <string name="language_screen_select_hint">اختاري لغة مختلفة لتفعيل الزر</string>
+
+
+    <string name="theme_screen_title">المظهر</string>
+    <string name="theme_screen_description">اختاري شكل التطبيق</string>
+    <string name="theme_screen_dark_mode">الوضع الداكن</string>
+    <string name="theme_screen_dark_description">مريح للعين في الليل</string>
+    <string name="theme_screen_light_mode">الوضع الفاتح</string>
+    <string name="theme_screen_light_description">ساطع وواضح أثناء النهار</string>
+    <string name="theme_screen_system_mode">وضع النظام</string>
+    <string name="theme_screen_system_description">يتبع إعدادات جهازك</string>
+    <string name="theme_screen_apply">تطبيق</string>
+    <string name="theme_screen_apply_hint">اضغطي تطبيق لتغيير المظهر</string>
+    <string name="theme_screen_select_hint">اختاري مظهرًا مختلفًا لتفعيل الزر</string>
+
+
+
+
+
+
+
+</resources>

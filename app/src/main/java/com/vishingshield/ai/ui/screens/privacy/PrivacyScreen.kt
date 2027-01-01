@@ -1,3 +1,4 @@
+
 package com.vishingshield.ai.ui.screens.privacy
 
 import androidx.compose.foundation.background
@@ -35,20 +36,22 @@ import com.vishingshield.ai.ui.components.SettingsGroup
 import com.vishingshield.ai.ui.components.SettingsItem
 import com.vishingshield.ai.ui.components.SummaryCard
 import com.vishingshield.ai.ui.screens.settings.SettingsPage
-import com.vishingshield.ai.ui.theme.LocalAppColors
 import com.vishingshield.ai.ui.theme.Dimens
+import com.vishingshield.ai.ui.theme.LocalAppColors
 import com.vishingshield.ai.ui.theme.TextSizes
 
 /*
- ============================================================
- صفحة Privacy and security:
- - كارت ملخص: التحليل في النسخة دي تجريبي (محاكاة) ومفيش رفع لأي Server.
- - "Your data": صف بيفتح Permissions، وصف معلومة (Stored on this device).
- - "Legal": Privacy policy بتفتح الصفحة اللي جوه التطبيق.
- - زرار Delete my data بنافذة تأكيد.
- الصفحة stateless: الحالة جاية من بره والأحداث بتروح لبره.
- ============================================================
+ * Privacy and Security screen.
+ *
+ * - Displays a summary of the current data handling approach.
+ * - Provides access to permissions settings.
+ * - Shows where data is stored.
+ * - Opens the in-app privacy policy.
+ * - Provides a confirmation dialog before requesting data deletion.
+ *
+ * The screen keeps its actions external through callbacks.
  */
+
 @Composable
 fun PrivacyScreen(
     onBack: () -> Unit = {},
@@ -58,7 +61,9 @@ fun PrivacyScreen(
 ) {
     val appColors = LocalAppColors.current
 
-    var showDeleteDialog by rememberSaveable { mutableStateOf(false) }
+    var showDeleteDialog by rememberSaveable {
+        mutableStateOf(false)
+    }
 
     Column(
         modifier = Modifier
@@ -77,7 +82,9 @@ fun PrivacyScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = Dimens.ScreenHorizontal)
                 .padding(bottom = Dimens.SectionGap),
-            verticalArrangement = Arrangement.spacedBy(Dimens.CardInnerGap)
+            verticalArrangement = Arrangement.spacedBy(
+                Dimens.CardInnerGap
+            )
         ) {
             SummaryCard(
                 icon = Icons.Outlined.PrivacyTip,
@@ -87,7 +94,9 @@ fun PrivacyScreen(
                 subtitle = stringResource(R.string.privacy_hero_on_sub)
             )
 
-            InfoNote(text = stringResource(R.string.privacy_note))
+            InfoNote(
+                text = stringResource(R.string.privacy_note)
+            )
 
             SettingsGroup(
                 title = stringResource(R.string.privacy_group_data),
@@ -95,13 +104,20 @@ fun PrivacyScreen(
                     SettingsItem.Link(
                         icon = Icons.Outlined.AdminPanelSettings,
                         title = stringResource(R.string.settings_permissions),
-                        description = stringResource(R.string.privacy_permissions_desc),
-                        onClick = { onOpenPage(SettingsPage.Permissions) }
+                        description = stringResource(
+                            R.string.privacy_permissions_desc
+                        ),
+                        onClick = {
+                            onOpenPage(SettingsPage.Permissions)
+                        }
                     ),
+
                     SettingsItem.Info(
                         icon = Icons.Outlined.Storage,
                         title = stringResource(R.string.privacy_stored),
-                        description = stringResource(R.string.privacy_stored_desc)
+                        description = stringResource(
+                            R.string.privacy_stored_desc
+                        )
                     )
                 )
             )
@@ -112,7 +128,9 @@ fun PrivacyScreen(
                     SettingsItem.Link(
                         icon = Icons.Outlined.Description,
                         title = stringResource(R.string.privacy_policy),
-                        description = stringResource(R.string.privacy_policy_desc),
+                        description = stringResource(
+                            R.string.privacy_policy_desc
+                        ),
                         onClick = onPrivacyPolicyClick
                     )
                 )
@@ -121,7 +139,9 @@ fun PrivacyScreen(
             DangerOutlinedButton(
                 text = stringResource(R.string.privacy_delete),
                 icon = Icons.Outlined.DeleteOutline,
-                onClick = { showDeleteDialog = true }
+                onClick = {
+                    showDeleteDialog = true
+                }
             )
 
             Text(
@@ -145,12 +165,22 @@ fun PrivacyScreen(
                 showDeleteDialog = false
                 onDeleteData()
             },
-            onDismiss = { showDeleteDialog = false }
+            onDismiss = {
+                showDeleteDialog = false
+            }
         )
     }
 }
 
-@Preview(showBackground = true, widthDp = 412, heightDp = 917)
+// ============================================================
+// Preview
+// ============================================================
+
+@Preview(
+    showBackground = true,
+    widthDp = 412,
+    heightDp = 917
+)
 @Composable
 private fun PrivacyOnPreview() {
     PrivacyScreen()

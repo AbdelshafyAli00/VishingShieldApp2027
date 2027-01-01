@@ -1,3 +1,4 @@
+
 package com.vishingshield.ai.ui.screens.recording
 
 import android.app.Application
@@ -14,18 +15,31 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-// بيحتفظ بالتحليل وقت لف الشاشة، عشان التسجيل ما يترفعش مرتين
-class AnalysisViewModel(application: Application) : AndroidViewModel(application) {
-    // عند الربط: بدليها بـ RealAnalysisService(api)
-    private val service: AnalysisService = SimulatedAnalysisService(::isOnline)
+// Keeps the analysis running across screen rotation
+// to prevent uploading the same recording more than once.
+class AnalysisViewModel(
+    application: Application
+) : AndroidViewModel(application) {
+
+    // Replace with RealAnalysisService(api) when the real API is connected.
+    private val service: AnalysisService =
+        SimulatedAnalysisService(::isOnline)
 
     private val _state = MutableStateFlow(AnalysisState())
     val state = _state.asStateFlow()
+
     private var job: Job? = null
 
     fun start(uri: String) {
         if (job != null) return
-        job = viewModelScope.launch { service.analyze(AnalysisRequest(uri)).collect { _state.value = it } }
+
+        job = viewModelScope.launch {
+            service.analyze(
+                AnalysisRequest(uri)
+            ).collect {
+                _state.value = it
+            }
+        }
     }
 
     fun retry(uri: String) {
@@ -40,8 +54,17 @@ class AnalysisViewModel(application: Application) : AndroidViewModel(application
     }
 
     private fun isOnline(): Boolean {
-        val manager = getApplication<Application>().getSystemService(ConnectivityManager::class.java)
-        val capabilities = manager.getNetworkCapabilities(manager.activeNetwork)
-        return capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
+        val manager = getApplication<Application>()
+            .getSystemService(
+                ConnectivityManager::class.java
+            )
+
+        val capabilities = manager.getNetworkCapabilities(
+            manager.activeNetwork
+        )
+
+        return capabilities?.hasCapability(
+            NetworkCapabilities.NET_CAPABILITY_INTERNET
+        ) == true
     }
 }

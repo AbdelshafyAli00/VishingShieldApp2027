@@ -16,7 +16,7 @@ import com.vishingshield.ai.ui.components.DetailHeader
 import com.vishingshield.ai.ui.theme.LocalAppColors
 import com.vishingshield.ai.ui.theme.TextSizes
 
-// الصفحات اللي بتتفتح من كارت تحليل التسجيلات في Home
+// Pages opened from the recording analysis card on Home.
 enum class RecordingPage(val titleRes: Int) {
     Upload(R.string.recording_screen_title),
     Analyzing(R.string.analysis_title),
@@ -24,9 +24,12 @@ enum class RecordingPage(val titleRes: Int) {
     History(R.string.recording_history_title)
 }
 
-// صفحة مؤقتة لحد ما نبني Result و History
+// Temporary screen for pages that are not implemented yet.
 @Composable
-fun RecordingPlaceholderScreen(page: RecordingPage, onBack: () -> Unit) {
+fun RecordingPlaceholderScreen(
+    page: RecordingPage,
+    onBack: () -> Unit
+) {
     val appColors = LocalAppColors.current
 
     Column(
@@ -36,8 +39,15 @@ fun RecordingPlaceholderScreen(page: RecordingPage, onBack: () -> Unit) {
             .statusBarsPadding()
             .navigationBarsPadding()
     ) {
-        DetailHeader(title = stringResource(page.titleRes), onBack = onBack)
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        DetailHeader(
+            title = stringResource(page.titleRes),
+            onBack = onBack
+        )
+
+        Box(
+            Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
             Text(
                 stringResource(R.string.recording_coming_soon),
                 color = appColors.textSecondary,

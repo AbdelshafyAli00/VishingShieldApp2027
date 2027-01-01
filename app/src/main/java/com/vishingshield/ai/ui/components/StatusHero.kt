@@ -1,3 +1,4 @@
+
 package com.vishingshield.ai.ui.components
 
 import androidx.compose.foundation.background
@@ -33,13 +34,6 @@ import com.vishingshield.ai.ui.theme.Dimens
 import com.vishingshield.ai.ui.theme.LocalAppColors
 import com.vishingshield.ai.ui.theme.TextSizes
 
-/*
- ============================================================
- قلب صفحات التشغيل/القفل (Call protection):
- دايرة بأيقونة في النص + عنوان الحالة + جملة + زرار تشغيل أو قفل.
- مكتوب مرة واحدة هنا عشان الصفحتين (وأي صفحة شبههم بعد كده) تطلع بنفس الشكل بالظبط.
- ============================================================
-*/
 private val CircleSize = 104.dp
 private val CircleIconSize = 52.dp
 private val ButtonWidth = 240.dp
@@ -100,11 +94,14 @@ fun StatusHero(
 
         Spacer(Modifier.height(16.dp))
 
-        HeroButton(text = buttonText, filled = filledButton, onClick = onButtonClick)
+        HeroButton(
+            text = buttonText,
+            filled = filledButton,
+            onClick = onButtonClick
+        )
     }
 }
 
-// زرار بنوعين: مصمت تيل (تشغيل) أو بحدود بس (قفل)
 @Composable
 private fun HeroButton(
     text: String,
@@ -113,7 +110,12 @@ private fun HeroButton(
 ) {
     val appColors = LocalAppColors.current
     val shape = RoundedCornerShape(Dimens.CardRadius)
-    val contentColor = if (filled) appColors.background else appColors.textPrimary
+
+    val contentColor = if (filled) {
+        appColors.background
+    } else {
+        appColors.textPrimary
+    }
 
     var modifier = Modifier
         .width(ButtonWidth)
@@ -123,11 +125,18 @@ private fun HeroButton(
     modifier = if (filled) {
         modifier.background(appColors.primary)
     } else {
-        modifier.border(1.dp, appColors.textSecondary.copy(alpha = 0.5f), shape)
+        modifier.border(
+            1.dp,
+            appColors.textSecondary.copy(alpha = 0.5f),
+            shape
+        )
     }
 
     Row(
-        modifier = modifier.clickable(role = Role.Button, onClick = onClick),
+        modifier = modifier.clickable(
+            role = Role.Button,
+            onClick = onClick
+        ),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -138,6 +147,7 @@ private fun HeroButton(
                 tint = contentColor,
                 modifier = Modifier.size(20.dp)
             )
+
             Spacer(Modifier.width(8.dp))
         }
 

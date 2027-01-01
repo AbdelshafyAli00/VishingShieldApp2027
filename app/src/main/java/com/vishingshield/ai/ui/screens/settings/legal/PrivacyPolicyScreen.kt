@@ -1,8 +1,11 @@
+
 package com.vishingshield.ai.ui.screens.settings.legal
+
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -16,10 +19,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.tooling.preview.Preview
+import com.vishingshield.ai.R
 
 private val PrivacyBackground = Color(0xFF141F3B)
 private val PrivacyCard = Color(0xFF24365F)
@@ -30,35 +35,35 @@ private val PrivacyBorder = Color(0xFF405477)
 
 private data class PrivacySection(
     val number: String,
-    val title: String,
-    val description: String
+    val titleRes: Int,
+    val descriptionRes: Int
 )
 
 private val privacySections = listOf(
     PrivacySection(
         "01",
-        "Information We Process",
-        "The data we use depends on the features and permissions you enable."
+        R.string.privacy_policy_screen_section_1_title,
+        R.string.privacy_policy_screen_section_1_description
     ),
     PrivacySection(
         "02",
-        "Call Analysis",
-        "What call signals the app checks and how detection works."
+        R.string.privacy_policy_screen_section_2_title,
+        R.string.privacy_policy_screen_section_2_description
     ),
     PrivacySection(
         "03",
-        "Data Storage",
-        "What is stored, where it is kept, and for how long."
+        R.string.privacy_policy_screen_section_3_title,
+        R.string.privacy_policy_screen_section_3_description
     ),
     PrivacySection(
         "04",
-        "Data Sharing",
-        "Whether any information is shared with outside services, and why."
+        R.string.privacy_policy_screen_section_4_title,
+        R.string.privacy_policy_screen_section_4_description
     ),
     PrivacySection(
         "05",
-        "Your Choices",
-        "Review permissions and privacy controls on your device."
+        R.string.privacy_policy_screen_section_5_title,
+        R.string.privacy_policy_screen_section_5_description
     )
 )
 
@@ -79,9 +84,7 @@ fun PrivacyPolicyScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(
-                    androidx.compose.foundation.rememberScrollState()
-                )
+                .verticalScroll(rememberScrollState())
                 .padding(
                     horizontal = 20.dp,
                     vertical = 28.dp
@@ -98,7 +101,9 @@ fun PrivacyPolicyScreen(
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                        contentDescription = "Back",
+                        contentDescription = stringResource(
+                            R.string.privacy_policy_screen_back
+                        ),
                         tint = PrivacyWhite,
                         modifier = Modifier.size(24.dp)
                     )
@@ -108,14 +113,18 @@ fun PrivacyPolicyScreen(
 
                 Column {
                     Text(
-                        text = "Privacy Policy",
+                        text = stringResource(
+                            R.string.privacy_policy_screen_title
+                        ),
                         color = PrivacyWhite,
                         fontSize = 23.sp,
                         fontWeight = FontWeight.Bold
                     )
 
                     Text(
-                        text = "How we handle your information",
+                        text = stringResource(
+                            R.string.privacy_policy_screen_subtitle
+                        ),
                         color = PrivacyMuted,
                         fontSize = 13.sp
                     )
@@ -152,7 +161,9 @@ fun PrivacyPolicyScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "Your privacy matters",
+                                text = stringResource(
+                                    R.string.privacy_policy_screen_intro_title
+                                ),
                                 color = PrivacyWhite,
                                 fontSize = 20.sp,
                                 fontWeight = FontWeight.Bold,
@@ -170,7 +181,9 @@ fun PrivacyPolicyScreen(
                             ) {
                                 Icon(
                                     imageVector = Icons.Outlined.Security,
-                                    contentDescription = "Privacy shield",
+                                    contentDescription = stringResource(
+                                        R.string.privacy_policy_screen_shield_description
+                                    ),
                                     tint = PrivacyTurquoise,
                                     modifier = Modifier.size(24.dp)
                                 )
@@ -180,7 +193,9 @@ fun PrivacyPolicyScreen(
                         Spacer(modifier = Modifier.height(8.dp))
 
                         Text(
-                            text = "Learn how Vishing Shield handles information while helping protect you from suspicious calls.",
+                            text = stringResource(
+                                R.string.privacy_policy_screen_intro_description
+                            ),
                             color = PrivacyMuted,
                             fontSize = 14.sp,
                             lineHeight = 20.sp
@@ -189,7 +204,9 @@ fun PrivacyPolicyScreen(
                         Spacer(modifier = Modifier.height(10.dp))
 
                         Text(
-                            text = "Last updated: December 1, 2026",
+                            text = stringResource(
+                                R.string.privacy_policy_screen_last_updated
+                            ),
                             color = PrivacyMuted,
                             fontSize = 13.sp
                         )
@@ -257,7 +274,9 @@ fun PrivacyPolicyScreen(
                 Spacer(modifier = Modifier.width(9.dp))
 
                 Text(
-                    text = "Contact support about privacy",
+                    text = stringResource(
+                        R.string.privacy_policy_screen_contact_support
+                    ),
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -276,14 +295,14 @@ fun PrivacyPolicyScreen(
             containerColor = PrivacyCard,
             title = {
                 Text(
-                    text = section.title,
+                    text = stringResource(section.titleRes),
                     color = PrivacyWhite,
                     fontWeight = FontWeight.Bold
                 )
             },
             text = {
                 Text(
-                    text = section.description,
+                    text = stringResource(section.descriptionRes),
                     color = PrivacyMuted,
                     fontSize = 14.sp
                 )
@@ -295,7 +314,9 @@ fun PrivacyPolicyScreen(
                     }
                 ) {
                     Text(
-                        text = "Close",
+                        text = stringResource(
+                            R.string.privacy_policy_screen_close
+                        ),
                         color = PrivacyTurquoise
                     )
                 }
@@ -344,7 +365,7 @@ private fun PrivacySectionRow(
             modifier = Modifier.weight(1f)
         ) {
             Text(
-                text = section.title,
+                text = stringResource(section.titleRes),
                 color = PrivacyWhite,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Bold
@@ -353,7 +374,7 @@ private fun PrivacySectionRow(
             Spacer(modifier = Modifier.height(4.dp))
 
             Text(
-                text = section.description,
+                text = stringResource(section.descriptionRes),
                 color = PrivacyMuted,
                 fontSize = 13.sp,
                 lineHeight = 18.sp
@@ -364,7 +385,9 @@ private fun PrivacySectionRow(
 
         Icon(
             imageVector = Icons.AutoMirrored.Outlined.ArrowForwardIos,
-            contentDescription = "Open section",
+            contentDescription = stringResource(
+                R.string.privacy_policy_screen_open_section
+            ),
             tint = PrivacyMuted,
             modifier = Modifier.size(16.dp)
         )

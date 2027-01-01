@@ -5,10 +5,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import com.vishingshield.ai.R
 
 data class ForgetPasswordUiState(
     val email: String = "",
-    val emailError: String? = null
+    val emailError: Int? = null
 )
 
 class ForgetPasswordViewModel : ViewModel() {
@@ -27,12 +28,12 @@ class ForgetPasswordViewModel : ViewModel() {
 
         val emailError = when {
             uiState.email.isBlank() ->
-                "Email is required"
+                R.string.account_email_required
 
             !android.util.Patterns.EMAIL_ADDRESS
                 .matcher(uiState.email.trim())
                 .matches() ->
-                "Enter a valid email address"
+                R.string.account_email_invalid
 
             else -> null
         }

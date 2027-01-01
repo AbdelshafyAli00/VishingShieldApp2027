@@ -43,6 +43,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -53,9 +54,9 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.createBitmap
 import com.vishingshield.ai.R
+import com.vishingshield.ai.ui.theme.LightColors
 import com.vishingshield.ai.ui.theme.LocalAppColors
 import com.vishingshield.ai.ui.theme.VishingShieldTheme
-import com.vishingshield.ai.ui.theme.LightColors
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -156,7 +157,7 @@ fun Onboarding2Screen(
                 ) {
                     // Heading
                     Text(
-                        text = "AI-Powered\nVoice Analysis",
+                        text = stringResource(R.string.onboarding2_title),
                         style = MaterialTheme.typography.headlineMedium,
                         lineHeight = 23.sp,
                         color = colors.textPrimary,
@@ -167,7 +168,7 @@ fun Onboarding2Screen(
 
                     // Description
                     Text(
-                        text = "Analyze selected recordings\nto detect suspicious language\nand potential vishing attempts.",
+                        text = stringResource(R.string.onboarding2_description),
                         style = MaterialTheme.typography.bodyMedium.copy(
                             fontSize = 14.sp,
                             lineHeight = 21.sp,
@@ -222,7 +223,8 @@ private fun Onboarding2HeroIllustration(
                 imageBounds.visibleHeightFraction
 
     val effectiveVisibleWidth =
-        if (maxIllustrationWidthExceedsHeight(
+        if (
+            maxIllustrationWidthExceedsHeight(
                 maxVisibleWidth,
                 visibleAspectRatio,
                 maxVisibleHeight
@@ -245,7 +247,9 @@ private fun Onboarding2HeroIllustration(
     ) {
         Image(
             painter = painterResource(id = imageRes),
-            contentDescription = "Smart Detection AI Shield Illustration",
+            contentDescription = stringResource(
+                R.string.onboarding2_illustration_content_description
+            ),
             contentScale = ContentScale.Fit,
             modifier = Modifier
                 .requiredSize(width = canvasWidth, height = canvasHeight)
@@ -285,7 +289,7 @@ private fun Onboarding2NextButton(
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
             Text(
-                text = "Next",
+                text = stringResource(R.string.onboarding2_next),
                 style = MaterialTheme.typography.labelLarge,
                 color = colors.background,
                 onTextLayout = { nextTextWidthPx = it.size.width },

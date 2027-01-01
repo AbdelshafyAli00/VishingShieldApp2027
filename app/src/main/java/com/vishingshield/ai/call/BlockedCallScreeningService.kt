@@ -1,3 +1,4 @@
+
 package com.vishingshield.ai.call
 
 import android.app.NotificationChannel
@@ -18,44 +19,100 @@ import com.vishingshield.ai.model.isBlockedNumber
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
 /*
- أندرويد بينادي الخدمة دي مع كل مكالمة جاية (بعد ما المستخدم يختار التطبيق لفحص المكالمات).
- لو الرقم في قائمة الحظر بنرفض المكالمة. لازم نرد بسرعة، ولو القراءة اتأخرت المكالمة بتعدّي.
+ * Android calls this service for incoming calls after the user
+ * selects the app as the call screening application.
+ *
+ * If the number is blocked, the call is rejected.
+ * The service must respond quickly, so if checking takes too long,
+ * the call is allowed.
  */
+
 class BlockedCallScreeningService : CallScreeningService() {
+
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     override fun onScreenCall(callDetails: Call.Details) {
-        val outgoing = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
-                callDetails.callDirection != Call.Details.DIRECTION_INCOMING
+
+        val outgoing =
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
+                    callDetails.callDirection != Call.Details.DIRECTION_INCOMING
+
         val number = callDetails.handle?.schemeSpecificPart
-        if (outgoing || number == null) {
-            respondToCall(callDetails, CallResponse.Builder().build())
+
+        // Ignore outgoing calls and calls without a valid number.
+        if (outgoing || number.isNullOrBlank()) {
+            respondToCall(
+                callDetails,
+                CallResponse.Builder().build()
+            )
             return
         }
+
         scope.launch {
-            val blocked = withTimeoutOrNull(3_000) {
-                isBlockedNumber(number, DataStoreCallsRepository(applicationContext).blockedNumbers.first())
+
+            // Check whether the number is blocked.
+            // If checking fails or takes too long, allow the call.
+            val blocked = withTimeoutOrNull(3_000L) {
+                runCatching {
+                    val blockedNumbers =
+                        DataStoreCallsRepository(applicationContext)
+                            .blockedNumbers
+                            .first()
+
+                    isBlockedNumber(number, blockedNumbers)
+                }.getOrDefault(false)
             } ?: false
+
+            // Always respond to the call after the check.
             val response = CallResponse.Builder()
-            if (blocked) response.setDisallowCall(true).setRejectCall(true)
+
+            if (blocked) {
+                response
+                    .setDisallowCall(true)
+                    .setRejectCall(true)
+            }
+
             respondToCall(callDetails, response.build())
-            if (!blocked) alertIfRisky(number)
+
+            // Check suspicious reputation only after allowing the call.
+            if (!blocked) {
+                alertIfRisky(number)
+            }
         }
     }
 
-    // بعد ما المكالمة تعدّي: نبحث عن الرقم ولو خطر نعرض تنبيه
+    // Check the number reputation after allowing the call.
     private suspend fun alertIfRisky(number: String) {
-        if (!DataStoreProtectionRepository(applicationContext).isProtected.first()) return
-        val settings = DataStoreDetectionRepository(applicationContext).detection.first()
-        if (!settings.checksNumbers || !settings.suspiciousAlerts) return
 
-        val info = withTimeoutOrNull(4_000) {
-            runCatching { NumberLookupProvider.instance.lookup(number) }.getOrNull()
+        val isProtected = runCatching {
+            DataStoreProtectionRepository(applicationContext)
+                .isProtected
+                .first()
+        }.getOrDefault(false)
+
+        if (!isProtected) return
+
+        val settings = runCatching {
+            DataStoreDetectionRepository(applicationContext)
+                .detection
+                .first()
+        }.getOrNull() ?: return
+
+        if (!settings.checksNumbers || !settings.suspiciousAlerts) {
+            return
+        }
+
+        // Avoid waiting too long for the number lookup.
+        val info = withTimeoutOrNull(4_000L) {
+            runCatching {
+                NumberLookupProvider.instance.lookup(number)
+            }.getOrNull()
         } ?: return
 
         if (info.reputation == Reputation.Suspicious) {
@@ -63,17 +120,40 @@ class BlockedCallScreeningService : CallScreeningService() {
         }
     }
 
+    // Display a notification for suspicious numbers.
     private fun showAlert(number: String, info: NumberInfo) {
+
         val manager = NotificationManagerCompat.from(this)
-        if (!manager.areNotificationsEnabled()) return
 
-        getSystemService(NotificationManager::class.java).createNotificationChannel(
-            NotificationChannel("call_alerts", getString(R.string.alert_channel), NotificationManager.IMPORTANCE_HIGH)
-        )
+        if (!manager.areNotificationsEnabled()) {
+            return
+        }
+
+        // Create notification channel.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+
+            val channel = NotificationChannel(
+                "call_alerts",
+                getString(R.string.alert_channel),
+                NotificationManager.IMPORTANCE_HIGH
+            )
+
+            getSystemService(NotificationManager::class.java)
+                .createNotificationChannel(channel)
+        }
+
         val title = getString(R.string.alert_suspicious)
-        val text = getString(R.string.alert_text, info.name ?: number, info.reportCount)
 
-        val notification = NotificationCompat.Builder(this, "call_alerts")
+        val text = getString(
+            R.string.alert_text,
+            info.name ?: number,
+            info.reportCount
+        )
+
+        val notification = NotificationCompat.Builder(
+            this,
+            "call_alerts"
+        )
             .setSmallIcon(android.R.drawable.stat_sys_warning)
             .setContentTitle(title)
             .setContentText(text)
@@ -81,11 +161,16 @@ class BlockedCallScreeningService : CallScreeningService() {
             .setCategory(NotificationCompat.CATEGORY_CALL)
             .setAutoCancel(true)
             .build()
+
         try {
             manager.notify(number.hashCode(), notification)
         } catch (e: SecurityException) {
-            // صلاحية الإشعارات اتسحبت
+            // Notification permission may have been revoked.
         }
     }
 
+    override fun onDestroy() {
+        scope.cancel()
+        super.onDestroy()
+    }
 }

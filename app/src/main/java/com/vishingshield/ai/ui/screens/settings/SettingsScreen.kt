@@ -28,6 +28,10 @@ import androidx.compose.material.icons.outlined.Security
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -40,37 +44,27 @@ import androidx.compose.ui.unit.sp
 import com.vishingshield.ai.R
 import com.vishingshield.ai.model.UserProfile
 import com.vishingshield.ai.model.sampleProfile
+import com.vishingshield.ai.ui.components.LogOutButton
+import com.vishingshield.ai.ui.components.LogOutDialog
 import com.vishingshield.ai.ui.components.ProfileAvatar
 import com.vishingshield.ai.ui.components.ScreenContainer
 import com.vishingshield.ai.ui.components.SettingsGroup
 import com.vishingshield.ai.ui.components.SettingsItem
-import com.vishingshield.ai.ui.theme.LocalAppColors
 import com.vishingshield.ai.ui.theme.Dimens
+import com.vishingshield.ai.ui.theme.LocalAppColors
 import com.vishingshield.ai.ui.theme.TextSizes
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import com.vishingshield.ai.ui.components.LogOutButton
-import com.vishingshield.ai.ui.components.LogOutDialog
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 
-/*
- ============================================================
- صفحة Settings. بتتبني من المكونات المشتركة (ScreenContainer + SettingsGroup)،
- فالمسافات والهيدر زي باقي الصفحات بالظبط.
- الصفحة stateless: بتاخد الحالة من بره (MainActivity / ViewModel) وتبعت الأحداث لبره.
- ============================================================
- */
 @Composable
 fun SettingsScreen(
-    isCallProtectionOn: Boolean = true,        // نفس حالة كارت Protected في Home
-    profile: UserProfile = sampleProfile,      // بيانات الكارت اللي فوق
-    onOpenPage: (SettingsPage) -> Unit = {},   // الصفوف اللي ليها صفحة بتفتحها من هنا
-    onProfileClick: () -> Unit = {},           // الكارت اللي فوق بيفتح صفحة البروفايل
+    isCallProtectionOn: Boolean = true,
+    profile: UserProfile = sampleProfile,
+    onOpenPage: (SettingsPage) -> Unit = {},
+    onProfileClick: () -> Unit = {},
     onLogOut: () -> Unit = {}
 ) {
-    // النافذة بتفضل مفتوحة حتى لو الشاشة اتلفت
-    var showLogOutDialog by rememberSaveable { mutableStateOf(false) }
+    var showLogOutDialog by rememberSaveable {
+        mutableStateOf(false)
+    }
 
     ScreenContainer(title = stringResource(R.string.nav_settings)) {
         Column(
@@ -81,7 +75,10 @@ fun SettingsScreen(
                 .padding(bottom = Dimens.SectionGap),
             verticalArrangement = Arrangement.spacedBy(Dimens.CardInnerGap)
         ) {
-            ProfileCard(profile = profile, onClick = onProfileClick)
+            ProfileCard(
+                profile = profile,
+                onClick = onProfileClick
+            )
 
             SettingsGroup(
                 title = stringResource(R.string.settings_group_protection),
@@ -90,24 +87,36 @@ fun SettingsScreen(
                         icon = Icons.Outlined.GppGood,
                         title = stringResource(R.string.settings_call_protection),
                         value = stringResource(
-                            if (isCallProtectionOn) R.string.settings_value_on else R.string.settings_value_off
+                            if (isCallProtectionOn) {
+                                R.string.settings_value_on
+                            } else {
+                                R.string.settings_value_off
+                            }
                         ),
-                        onClick = { onOpenPage(SettingsPage.CallProtection) }
+                        onClick = {
+                            onOpenPage(SettingsPage.CallProtection)
+                        }
                     ),
                     SettingsItem.Link(
                         icon = Icons.Outlined.Block,
                         title = stringResource(R.string.blocked_title),
-                        onClick = { onOpenPage(SettingsPage.BlockedNumbers) }
+                        onClick = {
+                            onOpenPage(SettingsPage.BlockedNumbers)
+                        }
                     ),
                     SettingsItem.Link(
                         icon = Icons.Outlined.AdminPanelSettings,
                         title = stringResource(R.string.settings_permissions),
-                        onClick = { onOpenPage(SettingsPage.Permissions) }
+                        onClick = {
+                            onOpenPage(SettingsPage.Permissions)
+                        }
                     ),
                     SettingsItem.Link(
                         icon = Icons.Outlined.Security,
                         title = stringResource(R.string.settings_privacy_security),
-                        onClick = { onOpenPage(SettingsPage.Privacy) }
+                        onClick = {
+                            onOpenPage(SettingsPage.Privacy)
+                        }
                     )
                 )
             )
@@ -118,24 +127,32 @@ fun SettingsScreen(
                     SettingsItem.Link(
                         icon = Icons.Outlined.ContactPhone,
                         title = stringResource(R.string.settings_my_numbers),
-                        onClick = { onOpenPage(SettingsPage.MyNumbers) }
+                        onClick = {
+                            onOpenPage(SettingsPage.MyNumbers)
+                        }
                     ),
                     SettingsItem.Link(
                         icon = Icons.Outlined.Notifications,
                         title = stringResource(R.string.settings_notifications),
-                        onClick = { onOpenPage(SettingsPage.Notifications) }
+                        onClick = {
+                            onOpenPage(SettingsPage.Notifications)
+                        }
                     ),
                     SettingsItem.Link(
                         icon = Icons.Outlined.Language,
                         title = stringResource(R.string.settings_language),
                         value = stringResource(R.string.settings_value_english),
-                        onClick = { onOpenPage(SettingsPage.Language) }
+                        onClick = {
+                            onOpenPage(SettingsPage.Language)
+                        }
                     ),
                     SettingsItem.Link(
                         icon = Icons.Outlined.Palette,
                         title = stringResource(R.string.settings_theme),
                         value = stringResource(R.string.settings_value_dark),
-                        onClick = { onOpenPage(SettingsPage.Theme) }
+                        onClick = {
+                            onOpenPage(SettingsPage.Theme)
+                        }
                     )
                 )
             )
@@ -146,17 +163,25 @@ fun SettingsScreen(
                     SettingsItem.Link(
                         icon = Icons.Outlined.Info,
                         title = stringResource(R.string.settings_about),
-                        onClick = { onOpenPage(SettingsPage.About) }
+                        onClick = {
+                            onOpenPage(SettingsPage.About)
+                        }
                     ),
                     SettingsItem.Link(
                         icon = Icons.AutoMirrored.Outlined.HelpOutline,
                         title = stringResource(R.string.settings_help_support),
-                        onClick = { onOpenPage(SettingsPage.Help) }
+                        onClick = {
+                            onOpenPage(SettingsPage.Help)
+                        }
                     )
                 )
             )
 
-            LogOutButton(onClick = { showLogOutDialog = true })
+            LogOutButton(
+                onClick = {
+                    showLogOutDialog = true
+                }
+            )
         }
     }
 
@@ -166,14 +191,18 @@ fun SettingsScreen(
                 showLogOutDialog = false
                 onLogOut()
             },
-            onDismiss = { showLogOutDialog = false }
+            onDismiss = {
+                showLogOutDialog = false
+            }
         )
     }
 }
 
-// كارت المستخدم اللي فوق: الصورة والاسم والرقم من البروفايل، وبيفتح صفحة البروفايل
 @Composable
-private fun ProfileCard(profile: UserProfile, onClick: () -> Unit) {
+private fun ProfileCard(
+    profile: UserProfile,
+    onClick: () -> Unit
+) {
     val appColors = LocalAppColors.current
 
     Row(
@@ -181,7 +210,10 @@ private fun ProfileCard(profile: UserProfile, onClick: () -> Unit) {
             .fillMaxWidth()
             .clip(RoundedCornerShape(Dimens.CardRadius))
             .background(appColors.surface)
-            .clickable(role = Role.Button, onClick = onClick)
+            .clickable(
+                role = Role.Button,
+                onClick = onClick
+            )
             .padding(Dimens.CardPaddingHorizontal),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -192,17 +224,21 @@ private fun ProfileCard(profile: UserProfile, onClick: () -> Unit) {
             accent = appColors.primary
         )
 
-        Spacer(Modifier.width(Dimens.CardInnerGap))
+        Spacer(
+            modifier = Modifier.width(Dimens.CardInnerGap)
+        )
 
-        Column(modifier = Modifier.weight(1f)) {
+        Column(
+            modifier = Modifier.weight(1f)
+        ) {
             if (profile.fullName.isBlank()) {
-                // لسه مفيش بيانات: دعوة لإكمال البروفايل
                 Text(
                     text = stringResource(R.string.profile_add_name),
                     color = appColors.primary,
                     fontSize = TextSizes.Title,
                     fontWeight = FontWeight.SemiBold
                 )
+
                 Text(
                     text = stringResource(R.string.profile_setup),
                     color = appColors.textSecondary,
@@ -215,9 +251,16 @@ private fun ProfileCard(profile: UserProfile, onClick: () -> Unit) {
                     fontSize = TextSizes.Title,
                     fontWeight = FontWeight.SemiBold
                 )
+
                 Text(
-                    text = profile.phone.ifBlank { stringResource(R.string.profile_add_phone) },
-                    color = if (profile.phone.isBlank()) appColors.primary else appColors.textSecondary,
+                    text = profile.phone.ifBlank {
+                        stringResource(R.string.profile_add_phone)
+                    },
+                    color = if (profile.phone.isBlank()) {
+                        appColors.primary
+                    } else {
+                        appColors.textSecondary
+                    },
                     fontSize = TextSizes.Body
                 )
             }
@@ -232,7 +275,11 @@ private fun ProfileCard(profile: UserProfile, onClick: () -> Unit) {
     }
 }
 
-@Preview(showBackground = true, widthDp = 412, heightDp = 917)
+@Preview(
+    showBackground = true,
+    widthDp = 412,
+    heightDp = 917
+)
 @Composable
 private fun SettingsScreenPreview() {
     SettingsScreen()

@@ -5,13 +5,14 @@ import androidx.lifecycle.ViewModel
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.vishingshield.ai.R
 import com.vishingshield.ai.utils.EgyptianPhoneValidator
 
 data class PhoneSetup2UiState(
     val phoneNumber: String = "",
     val selectedType: String = "",
-    val phoneNumberError: String? = null,
-    val selectedTypeError: String? = null
+    val phoneNumberError: Int? = null,
+    val selectedTypeError: Int? = null
 )
 
 class PhoneSetup2ViewModel : ViewModel() {
@@ -42,13 +43,13 @@ class PhoneSetup2ViewModel : ViewModel() {
 
         val phoneError = when {
             phone.isBlank() ->
-                "Phone number is required"
+                R.string.phone_setup_phone_required
 
             phone.length != 10 ->
-                "Phone number must contain 10 digits"
+                R.string.phone_setup_phone_length
 
-            !EgyptianPhoneValidator.isValid(phone) ->
-                "Enter a valid Egyptian mobile number"
+            !EgyptianPhoneValidator.isValid("+20$phone") ->
+                R.string.phone_setup_phone_invalid
 
             else -> null
         }
@@ -56,7 +57,7 @@ class PhoneSetup2ViewModel : ViewModel() {
         val typeError = if (
             phone.isNotBlank() && uiState.selectedType.isBlank()
         ) {
-            "Please select SIM type"
+            R.string.phone_setup_sim_required
         } else {
             null
         }

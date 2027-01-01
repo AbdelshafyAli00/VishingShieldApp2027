@@ -1,3 +1,4 @@
+
 package com.vishingshield.ai.ui.screens.permissions
 
 import android.Manifest
@@ -64,36 +65,60 @@ import com.vishingshield.ai.ui.components.PermissionStatus
 import com.vishingshield.ai.ui.components.SettingsGroup
 import com.vishingshield.ai.ui.components.SettingsItem
 import com.vishingshield.ai.ui.components.SummaryCard
-import com.vishingshield.ai.ui.theme.LocalAppColors
 import com.vishingshield.ai.ui.theme.Dimens
+import com.vishingshield.ai.ui.theme.LocalAppColors
 import com.vishingshield.ai.ui.theme.TextSizes
 
 // ============================================================
-// صفحة Permissions
+// Permissions
 // ============================================================
 
-// الصلاحيات الحقيقية اللي ورا كل صف
+// Actual system permissions associated with each permission row.
 private val PhonePermissions = listOf(
     Manifest.permission.READ_CALL_LOG
 )
 
-private enum class PermissionKind { Phone, Notifications }
+private enum class PermissionKind {
+    Phone,
+    Notifications
+}
+
+// ============================================================
+// Permissions screen
+// ============================================================
 
 @Composable
-fun PermissionsScreen(onBack: () -> Unit = {}) {
+fun PermissionsScreen(
+    onBack: () -> Unit = {}
+) {
     val context = LocalContext.current
 
-    var refresh by remember { mutableIntStateOf(0) }
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { refresh++ }
+    var refresh by remember {
+        mutableIntStateOf(0)
+    }
 
-    val phoneAllowed = remember(refresh) { context.allGranted(PhonePermissions) }
+    // Refresh permission states whenever the user returns to the app.
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        refresh++
+    }
+
+    val phoneAllowed = remember(refresh) {
+        context.allGranted(PhonePermissions)
+    }
+
     val notificationsAllowed = remember(refresh) {
-        NotificationManagerCompat.from(context).areNotificationsEnabled()
+        NotificationManagerCompat
+            .from(context)
+            .areNotificationsEnabled()
     }
 
     val phoneBlocked = remember(refresh) {
-        context.isBlocked(PermissionKind.Phone, PhonePermissions)
+        context.isBlocked(
+            PermissionKind.Phone,
+            PhonePermissions
+        )
     }
+
     val notificationsBlocked = remember(refresh) {
         context.isBlocked(
             PermissionKind.Notifications,
@@ -101,61 +126,100 @@ fun PermissionsScreen(onBack: () -> Unit = {}) {
         )
     }
 
-    var pending by remember { mutableStateOf<PermissionKind?>(null) }
+    var pending by remember {
+        mutableStateOf<PermissionKind?>(null)
+    }
 
     val launcher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { _ ->
         val kind = pending
         pending = null
-        if (kind != null) context.markRequested(kind)
+
+        if (kind != null) {
+            context.markRequested(kind)
+        }
+
         refresh++
     }
 
-    fun request(kind: PermissionKind, permissions: List<String>) {
-        val missing = permissions.filter { !context.isGranted(it) }
+    fun request(
+        kind: PermissionKind,
+        permissions: List<String>
+    ) {
+        val missing = permissions.filter {
+            !context.isGranted(it)
+        }
+
         if (missing.isEmpty()) return
+
         pending = kind
         launcher.launch(missing.toTypedArray())
     }
 
-    fun statusOf(allowed: Boolean, blocked: Boolean) = when {
+    fun statusOf(
+        allowed: Boolean,
+        blocked: Boolean
+    ) = when {
         allowed -> PermissionStatus.Allowed
         blocked -> PermissionStatus.Blocked
         else -> PermissionStatus.NotAllowed
     }
 
-    val phoneStatus = statusOf(phoneAllowed, phoneBlocked)
-    val notificationsStatus = statusOf(notificationsAllowed, notificationsBlocked)
+    val phoneStatus = statusOf(
+        phoneAllowed,
+        phoneBlocked
+    )
+
+    val notificationsStatus = statusOf(
+        notificationsAllowed,
+        notificationsBlocked
+    )
 
     PermissionsContent(
         phone = phoneStatus,
         notifications = notificationsStatus,
         onBack = onBack,
+
         onPhoneClick = {
             if (phoneStatus == PermissionStatus.NotAllowed) {
-                request(PermissionKind.Phone, PhonePermissions)
+                request(
+                    PermissionKind.Phone,
+                    PhonePermissions
+                )
             } else {
                 context.openAppSettings()
             }
         },
+
         onNotificationsClick = {
             when {
-                notificationsStatus != PermissionStatus.NotAllowed ->
+                notificationsStatus != PermissionStatus.NotAllowed -> {
                     context.openNotificationSettings()
+                }
 
-                Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU ->
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> {
                     request(
                         PermissionKind.Notifications,
                         listOf(Manifest.permission.POST_NOTIFICATIONS)
                     )
+                }
 
-                else -> context.openNotificationSettings()
+                else -> {
+                    context.openNotificationSettings()
+                }
             }
         },
-        onOpenSettings = { context.openAppSettings() }
+
+        onOpenSettings = {
+            context.openAppSettings()
+        }
     )
 }
+
+// ============================================================
+// Permissions content
+// ============================================================
 
 @Composable
 fun PermissionsContent(
@@ -189,26 +253,34 @@ fun PermissionsContent(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = Dimens.ScreenHorizontal)
                 .padding(bottom = Dimens.SectionGap),
-            verticalArrangement = Arrangement.spacedBy(Dimens.CardInnerGap)
+            verticalArrangement = Arrangement.spacedBy(
+                Dimens.CardInnerGap
+            )
         ) {
             when (phone) {
-                PermissionStatus.Allowed -> PermissionsSummary(
-                    isOk = true,
-                    title = stringResource(R.string.perm_hero_ok),
-                    subtitle = stringResource(R.string.perm_hero_ok_sub)
-                )
+                PermissionStatus.Allowed -> {
+                    PermissionsSummary(
+                        isOk = true,
+                        title = stringResource(R.string.perm_hero_ok),
+                        subtitle = stringResource(R.string.perm_hero_ok_sub)
+                    )
+                }
 
-                PermissionStatus.Blocked -> PermissionsSummary(
-                    isOk = false,
-                    title = stringResource(R.string.perm_hero_blocked),
-                    subtitle = stringResource(R.string.perm_hero_blocked_sub)
-                )
+                PermissionStatus.Blocked -> {
+                    PermissionsSummary(
+                        isOk = false,
+                        title = stringResource(R.string.perm_hero_blocked),
+                        subtitle = stringResource(R.string.perm_hero_blocked_sub)
+                    )
+                }
 
-                PermissionStatus.NotAllowed -> PermissionsSummary(
-                    isOk = false,
-                    title = stringResource(R.string.perm_hero_need),
-                    subtitle = stringResource(R.string.perm_hero_need_sub)
-                )
+                PermissionStatus.NotAllowed -> {
+                    PermissionsSummary(
+                        isOk = false,
+                        title = stringResource(R.string.perm_hero_need),
+                        subtitle = stringResource(R.string.perm_hero_need_sub)
+                    )
+                }
             }
 
             SettingsGroup(
@@ -221,11 +293,18 @@ fun PermissionsContent(
                         tag = stringResource(R.string.perm_tag_required),
                         tagColor = appColors.warning,
                         status = phone,
-                        statusText = if (phone == PermissionStatus.Blocked) blockedText else allowedText,
+                        statusText = if (
+                            phone == PermissionStatus.Blocked
+                        ) {
+                            blockedText
+                        } else {
+                            allowedText
+                        },
                         actionText = allowText,
                         emphasized = true,
                         onClick = onPhoneClick
                     ),
+
                     SettingsItem.Permission(
                         icon = Icons.Outlined.Notifications,
                         title = stringResource(R.string.perm_notifications),
@@ -233,48 +312,91 @@ fun PermissionsContent(
                         tag = stringResource(R.string.perm_tag_recommended),
                         tagColor = appColors.primary,
                         status = notifications,
-                        statusText = if (notifications == PermissionStatus.Blocked) blockedText else allowedText,
+                        statusText = if (
+                            notifications == PermissionStatus.Blocked
+                        ) {
+                            blockedText
+                        } else {
+                            allowedText
+                        },
                         actionText = allowText,
                         onClick = onNotificationsClick
                     )
                 )
             )
 
-            if (listOf(phone, notifications).any { it == PermissionStatus.Blocked }) {
-                BlockedCard(onOpenSettings = onOpenSettings)
+            if (
+                listOf(phone, notifications).any {
+                    it == PermissionStatus.Blocked
+                }
+            ) {
+                BlockedCard(
+                    onOpenSettings = onOpenSettings
+                )
             } else {
-                ManageLink(onClick = onOpenSettings)
+                ManageLink(
+                    onClick = onOpenSettings
+                )
             }
 
-            InfoNote(text = stringResource(R.string.perm_local_note))
+            InfoNote(
+                text = stringResource(R.string.perm_local_note)
+            )
         }
     }
 }
 
-// الكارت اللي فوق
+// ============================================================
+// Permissions summary card
+// ============================================================
+
 @Composable
-private fun PermissionsSummary(isOk: Boolean, title: String, subtitle: String) {
+private fun PermissionsSummary(
+    isOk: Boolean,
+    title: String,
+    subtitle: String
+) {
     val appColors = LocalAppColors.current
 
     SummaryCard(
-        icon = if (isOk) Icons.Outlined.GppGood else Icons.Outlined.GppBad,
-        accent = if (isOk) appColors.primary else appColors.dangerText,
-        background = if (isOk) appColors.protectedCard else appColors.dangerCard,
+        icon = if (isOk) {
+            Icons.Outlined.GppGood
+        } else {
+            Icons.Outlined.GppBad
+        },
+        accent = if (isOk) {
+            appColors.primary
+        } else {
+            appColors.dangerText
+        },
+        background = if (isOk) {
+            appColors.protectedCard
+        } else {
+            appColors.dangerCard
+        },
         title = title,
         subtitle = subtitle
     )
 }
 
-// رابط إعدادات النظام
+// ============================================================
+// Manage settings link
+// ============================================================
+
 @Composable
-private fun ManageLink(onClick: () -> Unit) {
+private fun ManageLink(
+    onClick: () -> Unit
+) {
     val appColors = LocalAppColors.current
 
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(Dimens.CardRadius))
-            .clickable(role = Role.Button, onClick = onClick)
+            .clickable(
+                role = Role.Button,
+                onClick = onClick
+            )
             .padding(vertical = 10.dp),
         contentAlignment = Alignment.Center
     ) {
@@ -287,9 +409,14 @@ private fun ManageLink(onClick: () -> Unit) {
     }
 }
 
-// تنبيه برتقالي + زرار بيفتح إعدادات التطبيق
+// ============================================================
+// Blocked permission card
+// ============================================================
+
 @Composable
-private fun BlockedCard(onOpenSettings: () -> Unit) {
+private fun BlockedCard(
+    onOpenSettings: () -> Unit
+) {
     val appColors = LocalAppColors.current
     val buttonShape = RoundedCornerShape(Dimens.CardRadius)
 
@@ -300,14 +427,20 @@ private fun BlockedCard(onOpenSettings: () -> Unit) {
             .background(appColors.warning.copy(alpha = 0.12f))
             .padding(Dimens.CardPaddingHorizontal)
     ) {
-        Row(verticalAlignment = Alignment.Top) {
+        Row(
+            verticalAlignment = Alignment.Top
+        ) {
             Icon(
                 imageVector = Icons.Outlined.Info,
                 contentDescription = null,
                 tint = appColors.warning,
                 modifier = Modifier.size(22.dp)
             )
-            Spacer(Modifier.width(12.dp))
+
+            Spacer(
+                modifier = Modifier.width(12.dp)
+            )
+
             Text(
                 text = stringResource(R.string.perm_blocked_note),
                 color = appColors.textSecondary,
@@ -315,7 +448,9 @@ private fun BlockedCard(onOpenSettings: () -> Unit) {
             )
         }
 
-        Spacer(Modifier.height(12.dp))
+        Spacer(
+            modifier = Modifier.height(12.dp)
+        )
 
         Box(
             modifier = Modifier
@@ -323,7 +458,10 @@ private fun BlockedCard(onOpenSettings: () -> Unit) {
                 .height(44.dp)
                 .clip(buttonShape)
                 .background(appColors.primary)
-                .clickable(role = Role.Button, onClick = onOpenSettings),
+                .clickable(
+                    role = Role.Button,
+                    onClick = onOpenSettings
+                ),
             contentAlignment = Alignment.Center
         ) {
             Text(
@@ -336,57 +474,115 @@ private fun BlockedCard(onOpenSettings: () -> Unit) {
     }
 }
 
-// ------------------------------------------------------------
-// أدوات صغيرة للتعامل مع النظام
-// ------------------------------------------------------------
-private fun Context.isGranted(permission: String): Boolean =
-    ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED
+// ============================================================
+// System permission helpers
+// ============================================================
 
-private fun Context.allGranted(permissions: List<String>): Boolean =
-    permissions.all { isGranted(it) }
+private fun Context.isGranted(
+    permission: String
+): Boolean {
+    return ContextCompat.checkSelfPermission(
+        this,
+        permission
+    ) == PackageManager.PERMISSION_GRANTED
+}
+
+private fun Context.allGranted(
+    permissions: List<String>
+): Boolean {
+    return permissions.all {
+        isGranted(it)
+    }
+}
 
 private const val RequestsPrefs = "permission_requests"
 
-private fun Context.markRequested(kind: PermissionKind) {
-    getSharedPreferences(RequestsPrefs, Context.MODE_PRIVATE)
+private fun Context.markRequested(
+    kind: PermissionKind
+) {
+    getSharedPreferences(
+        RequestsPrefs,
+        Context.MODE_PRIVATE
+    )
         .edit()
         .putBoolean(kind.name, true)
         .apply()
 }
 
-private fun Context.wasRequested(kind: PermissionKind): Boolean =
-    getSharedPreferences(RequestsPrefs, Context.MODE_PRIVATE)
-        .getBoolean(kind.name, false)
+private fun Context.wasRequested(
+    kind: PermissionKind
+): Boolean {
+    return getSharedPreferences(
+        RequestsPrefs,
+        Context.MODE_PRIVATE
+    ).getBoolean(kind.name, false)
+}
 
-private fun Context.isBlocked(kind: PermissionKind, permissions: List<String>): Boolean {
+private fun Context.isBlocked(
+    kind: PermissionKind,
+    permissions: List<String>
+): Boolean {
     if (!wasRequested(kind)) return false
+
     val activity = findActivity() ?: return false
-    val missing = permissions.filter { !isGranted(it) }
+
+    val missing = permissions.filter {
+        !isGranted(it)
+    }
+
     return missing.isNotEmpty() &&
-            missing.none { ActivityCompat.shouldShowRequestPermissionRationale(activity, it) }
+            missing.none {
+                ActivityCompat.shouldShowRequestPermissionRationale(
+                    activity,
+                    it
+                )
+            }
 }
 
-private tailrec fun Context.findActivity(): Activity? = when (this) {
-    is Activity -> this
-    is ContextWrapper -> baseContext.findActivity()
-    else -> null
+private tailrec fun Context.findActivity(): Activity? {
+    return when (this) {
+        is Activity -> this
+        is ContextWrapper -> baseContext.findActivity()
+        else -> null
+    }
 }
+
+// ============================================================
+// Open app settings
+// ============================================================
 
 private fun Context.openAppSettings() {
-    val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-        data = Uri.fromParts("package", packageName, null)
+    val intent = Intent(
+        Settings.ACTION_APPLICATION_DETAILS_SETTINGS
+    ).apply {
+        data = Uri.fromParts(
+            "package",
+            packageName,
+            null
+        )
     }
+
     try {
         startActivity(intent)
     } catch (_: ActivityNotFoundException) {
-        // مفيش شاشة إعدادات تفتح (نادر جداً): مفيش حاجة نعملها
+        // No settings screen available.
     }
 }
 
+// ============================================================
+// Open notification settings
+// ============================================================
+
 private fun Context.openNotificationSettings() {
-    val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
-        putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+    val intent = Intent(
+        Settings.ACTION_APP_NOTIFICATION_SETTINGS
+    ).apply {
+        putExtra(
+            Settings.EXTRA_APP_PACKAGE,
+            packageName
+        )
     }
+
     try {
         startActivity(intent)
     } catch (_: ActivityNotFoundException) {
@@ -394,32 +590,45 @@ private fun Context.openNotificationSettings() {
     }
 }
 
-// ------------------------------------------------------------
-// المعاينة
-// ------------------------------------------------------------
-@Preview(showBackground = true, widthDp = 412, heightDp = 917)
+// ============================================================
+// Previews
+// ============================================================
+
+@Preview(
+    showBackground = true,
+    widthDp = 412,
+    heightDp = 917
+)
 @Composable
 private fun PermissionsAllowedPreview() {
     PermissionsContent(
         phone = PermissionStatus.Allowed,
-        notifications = PermissionStatus.Allowed,
+        notifications = PermissionStatus.Allowed
     )
 }
 
-@Preview(showBackground = true, widthDp = 412, heightDp = 917)
+@Preview(
+    showBackground = true,
+    widthDp = 412,
+    heightDp = 917
+)
 @Composable
 private fun PermissionsNeededPreview() {
     PermissionsContent(
         phone = PermissionStatus.NotAllowed,
-        notifications = PermissionStatus.NotAllowed,
+        notifications = PermissionStatus.NotAllowed
     )
 }
 
-@Preview(showBackground = true, widthDp = 412, heightDp = 917)
+@Preview(
+    showBackground = true,
+    widthDp = 412,
+    heightDp = 917
+)
 @Composable
 private fun PermissionsBlockedPreview() {
     PermissionsContent(
         phone = PermissionStatus.Blocked,
-        notifications = PermissionStatus.NotAllowed,
+        notifications = PermissionStatus.NotAllowed
     )
 }

@@ -1,5 +1,5 @@
+
 package com.vishingshield.ai.data
-import com.vishingshield.ai.ui.theme.AppColors
 
 import com.vishingshield.ai.model.CallRecord
 import com.vishingshield.ai.model.MessageRecord
@@ -12,20 +12,28 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 
 /*
- مصدر الداتا للتطبيق. الشاشات والـ ViewModel بيتعاملوا مع الـ interfaces دي بس،
- فلما نربط الموديل أو الـ Server نكتب implementation جديد من غير ما نلمس أي شاشة.
- الـ Fake* هي النسخ التجريبية (بتجيب الـ sample data).
+ * Data source for the application.
+ * Screens and ViewModels interact only with these interfaces.
+ * When connecting the model or server, a new implementation
+ * can be added without modifying any screen.
+ *
+ * Fake implementations use sample data for testing.
  */
 
 interface CallsRepository {
+
     val calls: Flow<List<CallRecord>>
-    // كل الأرقام المحظورة، ومنها اللي المستخدم ضافها بإيده (مش موجودة في المكالمات)
+
+    // All blocked numbers, including numbers manually added by the user.
     val blockedNumbers: Flow<Set<String>>
-    // بتحظر الرقم أو تفك الحظر عنه (زرار Block Number في صفحة تفاصيل المكالمة)
+
+    // Block or unblock a number.
     suspend fun setBlocked(number: String, blocked: Boolean)
-    // "This is not a scam": المكالمة بتتعامل كآمنة، والتحليل الأصلي بيفضل محفوظ
+
+    // Mark a call as safe while preserving its original analysis.
     suspend fun markSafe(number: String)
-    // Undo "not a scam": بيرجّع التصنيف الأصلي وحالة الحظر اللي كانت قبلها
+
+    // Undo "not a scam" and restore the original classification.
     suspend fun undoMarkSafe(number: String)
 }
 
@@ -35,38 +43,66 @@ interface MessagesRepository {
 
 interface ProtectionRepository {
     val isProtected: Flow<Boolean>
+
     suspend fun setProtected(value: Boolean)
 }
 
-// النسخة التجريبية: بتحفظ قرارات المستخدم في الذاكرة بس، وبنفس منطق نسخة الموبايل (UserChoices)
-class FakeCallsRepository(private val base: List<CallRecord> = sampleCalls) : CallsRepository {
+// Fake implementation: stores user choices in memory.
+class FakeCallsRepository(
+    private val base: List<CallRecord> = sampleCalls
+) : CallsRepository {
+
     private val choices = MutableStateFlow(UserChoices())
 
-    override val calls: Flow<List<CallRecord>> = choices.map { c -> base.map(c::applyTo) }
-    override val blockedNumbers: Flow<Set<String>> = choices.map { it.blockedNumbers(base) }
+    override val calls: Flow<List<CallRecord>> =
+        choices.map { currentChoices ->
+            base.map(currentChoices::applyTo)
+        }
 
-    override suspend fun setBlocked(number: String, blocked: Boolean) {
-        choices.update { it.withBlocked(number, blocked) }
+    override val blockedNumbers: Flow<Set<String>> =
+        choices.map { currentChoices ->
+            currentChoices.blockedNumbers(base)
+        }
+
+    override suspend fun setBlocked(
+        number: String,
+        blocked: Boolean
+    ) {
+        choices.update { currentChoices ->
+            currentChoices.withBlocked(number, blocked)
+        }
     }
 
     override suspend fun markSafe(number: String) {
-        choices.update { it.withMarkedSafe(number) }
+        choices.update { currentChoices ->
+            currentChoices.withMarkedSafe(number)
+        }
     }
 
     override suspend fun undoMarkSafe(number: String) {
-        choices.update { it.withUnmarkedSafe(number) }
+        choices.update { currentChoices ->
+            currentChoices.withUnmarkedSafe(number)
+        }
     }
 }
 
-class FakeMessagesRepository(private val data: List<MessageRecord> = sampleMessages) : MessagesRepository {
-    override val messages: Flow<List<MessageRecord>> = flowOf(data)
+class FakeMessagesRepository(
+    private val data: List<MessageRecord> = sampleMessages
+) : MessagesRepository {
+
+    override val messages: Flow<List<MessageRecord>> =
+        flowOf(data)
 }
 
-class FakeProtectionRepository(initial: Boolean = true) : ProtectionRepository {
+class FakeProtectionRepository(
+    initial: Boolean = true
+) : ProtectionRepository {
+
     private val state = MutableStateFlow(initial)
+
     override val isProtected: Flow<Boolean> = state
+
     override suspend fun setProtected(value: Boolean) {
         state.value = value
     }
-
 }

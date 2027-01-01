@@ -1,3 +1,4 @@
+
 package com.vishingshield.ai.ui.screens.calls
 
 import androidx.annotation.StringRes
@@ -48,51 +49,55 @@ import com.vishingshield.ai.ui.theme.LocalAppColors
 import kotlinx.coroutines.delay
 import java.io.IOException
 
-// ============================================================
-// 1) الفلاتر اللي فوق (All, Safe, Suspicious, Unknown)
-// status = null معناها "الكل". الباقي بيطابق حالة المكالمة من الموديل.
-// ============================================================
-private enum class CallFilter(@StringRes val labelRes: Int, val matches: (CallRecord) -> Boolean) {
+// Filters displayed above the call list.
+private enum class CallFilter(
+    @StringRes val labelRes: Int,
+    val matches: (CallRecord) -> Boolean
+) {
     All(R.string.filter_all, { true }),
     Safe(R.string.status_safe, { it.reputation == Reputation.Safe }),
-    Suspicious(R.string.status_suspicious, { it.reputation == Reputation.Suspicious }),
-    Unknown(R.string.status_unknown, { it.reputation == Reputation.Unknown })
+    Suspicious(
+        R.string.status_suspicious,
+        { it.reputation == Reputation.Suspicious }
+    ),
+    Unknown(
+        R.string.status_unknown,
+        { it.reputation == Reputation.Unknown }
+    )
 }
 
-// ============================================================
-// 2) دوال مساعدة صغيرة
-// ============================================================
-
-// بتسيب الأرقام بس (بتشيل المسافات و + و -)، عشان البحث يشتغل
-// حتى لو كتبتي الرقم بمسافات مختلفة عن اللي متخزن.
+// Keep only digits to support searching with different phone number formats.
 private fun String.digitsOnly(): String = filter { it.isDigit() }
 
-// ============================================================
-// 3) الشاشة الرئيسية
-// الهيدر والفلاتر والقائمة والرسالة الفاضية كلها من الـ components المشتركة
-// (نفس اللي بتستخدمه صفحة Messages)، فهنا بس اللي يخص المكالمات.
-// ============================================================
 @Composable
 fun CallsScreen(
-    calls: List<CallRecord> = sampleCalls,   // زي Home: سهل نبدّلها بداتا حقيقية بعدين
-    onCallClick: (CallRecord) -> Unit = {},   // بتتنادى لما تدوسي على مكالمة (بتفتح التفاصيل)
-    onProfileClick: () -> Unit = {}           // أيقونة البروفايل فوق
+    calls: List<CallRecord> = sampleCalls,
+    onCallClick: (CallRecord) -> Unit = {},
+    onProfileClick: () -> Unit = {}
 ) {
     val appColors = LocalAppColors.current
 
-    // rememberSaveable: الفلتر والبحث ما يضيعوش لو الشاشة اتلفت
-    var selectedFilter by rememberSaveable { mutableStateOf(CallFilter.All) }
-    var isSearching by rememberSaveable { mutableStateOf(false) }
-    var searchQuery by rememberSaveable { mutableStateOf("") }
+    var selectedFilter by rememberSaveable {
+        mutableStateOf(CallFilter.All)
+    }
 
-    // القائمة بعد تطبيق الفلتر + البحث مع بعض
+    var isSearching by rememberSaveable {
+        mutableStateOf(false)
+    }
+
+    var searchQuery by rememberSaveable {
+        mutableStateOf("")
+    }
+
     val queryDigits = searchQuery.digitsOnly()
-    // sortedByDescending: الأحدث الأول، فالمجموعات (Today ثم Yesterday...) تترتب صح حتى لو الداتا جت مش مرتبة
+
     val filteredCalls = calls
         .sortedByDescending { it.timestamp }
         .filter { call ->
             val matchesFilter = selectedFilter.matches(call)
-            val matchesSearch = queryDigits.isEmpty() || call.number.digitsOnly().contains(queryDigits)
+            val matchesSearch = queryDigits.isEmpty() ||
+                    call.number.digitsOnly().contains(queryDigits)
+
             matchesFilter && matchesSearch
         }
 
@@ -100,17 +105,35 @@ fun CallsScreen(
         title = stringResource(R.string.title_call_history),
         actions = {
             HeaderIconButton(
-                icon = if (isSearching) Icons.Filled.Close else Icons.Filled.Search,
+                icon = if (isSearching) {
+                    Icons.Filled.Close
+                } else {
+                    Icons.Filled.Search
+                },
                 contentDescription = stringResource(
-                    if (isSearching) R.string.cd_close_search else R.string.cd_search
+                    if (isSearching) {
+                        R.string.cd_close_search
+                    } else {
+                        R.string.cd_search
+                    }
                 ),
-                tint = if (isSearching) appColors.primary else appColors.textPrimary,
+                tint = if (isSearching) {
+                    appColors.primary
+                } else {
+                    appColors.textPrimary
+                },
                 onClick = {
                     isSearching = !isSearching
-                    if (!isSearching) searchQuery = ""   // نمسح الكلام لما نقفل البحث
+
+                    if (!isSearching) {
+                        searchQuery = ""
+                    }
                 }
             )
-            ProfileButton(onClick = onProfileClick)
+
+            ProfileButton(
+                onClick = onProfileClick
+            )
         }
     ) {
         if (isSearching) {
@@ -127,15 +150,19 @@ fun CallsScreen(
             onSelect = { selectedFilter = it }
         )
 
-        // weight(1f) = خد كل المساحة الفاضية
-        Box(modifier = Modifier.weight(1f)) {
+        Box(
+            modifier = Modifier.weight(1f)
+        ) {
             if (filteredCalls.isEmpty() && queryDigits.length >= 10) {
                 NumberSearchResult(searchQuery)
             } else if (filteredCalls.isEmpty()) {
                 EmptyState(
                     text = stringResource(
-                        if (searchQuery.isNotEmpty()) R.string.empty_calls_search
-                        else R.string.empty_calls_category
+                        if (searchQuery.isNotEmpty()) {
+                            R.string.empty_calls_search
+                        } else {
+                            R.string.empty_calls_category
+                        }
                     )
                 )
             } else {
@@ -143,16 +170,16 @@ fun CallsScreen(
                     entries = filteredCalls,
                     groupOf = { it.group() }
                 ) { call ->
-                    CallListItem(call = call, onClick = { onCallClick(call) })
+                    CallListItem(
+                        call = call,
+                        onClick = { onCallClick(call) }
+                    )
                 }
             }
         }
     }
 }
 
-// ============================================================
-// 4) خانة البحث (بتفتح الكيبورد لوحدها، وكيبورد أرقام)
-// ============================================================
 @Composable
 private fun SearchField(
     query: String,
@@ -160,18 +187,24 @@ private fun SearchField(
 ) {
     val appColors = LocalAppColors.current
     val focusRequester = remember { FocusRequester() }
-    LaunchedEffect(Unit) { focusRequester.requestFocus() }
+
+    LaunchedEffect(Unit) {
+        focusRequester.requestFocus()
+    }
 
     TextField(
         value = query,
         onValueChange = onQueryChange,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = Dimens.ScreenHorizontal, vertical = 4.dp)
+            .padding(
+                horizontal = Dimens.ScreenHorizontal,
+                vertical = 4.dp
+            )
             .focusRequester(focusRequester),
         placeholder = {
             Text(
-                stringResource(R.string.search_hint),
+                text = stringResource(R.string.search_hint),
                 color = appColors.textSecondary
             )
         },
@@ -188,13 +221,19 @@ private fun SearchField(
                     imageVector = Icons.Filled.Close,
                     contentDescription = stringResource(R.string.cd_clear),
                     tint = appColors.textSecondary,
-                    modifier = Modifier.clickable { onQueryChange("") }
+                    modifier = Modifier.clickable {
+                        onQueryChange("")
+                    }
                 )
             }
-        } else null,
+        } else {
+            null
+        },
         singleLine = true,
         shape = RoundedCornerShape(Dimens.CardRadius),
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+        keyboardOptions = KeyboardOptions(
+            keyboardType = KeyboardType.Phone
+        ),
         colors = TextFieldDefaults.colors(
             focusedContainerColor = appColors.inputBackground,
             unfocusedContainerColor = appColors.inputBackground,
@@ -207,30 +246,30 @@ private fun SearchField(
     )
 }
 
-// ============================================================
-// 5) المعاينة (Preview)
-// ============================================================
-@Preview(showBackground = true, widthDp = 412, heightDp = 917)
-@Composable
-private fun CallsScreenPreview() {
-    CallsScreen()
-}
-
 @Composable
 private fun NumberSearchResult(number: String) {
-    var message by remember(number) { mutableStateOf<String?>(null) }
+    var message by remember(number) {
+        mutableStateOf<String?>(null)
+    }
+
     val searching = stringResource(R.string.lookup_searching)
     val notFound = stringResource(R.string.lookup_not_found)
     val failed = stringResource(R.string.lookup_failed)
+
     val context = LocalContext.current
 
     LaunchedEffect(number) {
-        delay(500)   // نستنى المستخدم يخلص كتابة
+        delay(500)
+
         message = try {
-            NumberLookupProvider.instance.lookup(number)?.let {
-                context.getString(R.string.alert_text, it.name ?: number, it.reportCount) + " · " +
+            NumberLookupProvider.instance.lookup(number)?.let { result ->
+                context.getString(
+                    R.string.alert_text,
+                    result.name ?: number,
+                    result.reportCount
+                ) + " · " +
                         context.getString(
-                            when (it.reputation) {
+                            when (result.reputation) {
                                 Reputation.Safe -> R.string.status_safe
                                 Reputation.Suspicious -> R.string.status_suspicious
                                 Reputation.Unknown -> R.string.status_unknown
@@ -242,5 +281,13 @@ private fun NumberSearchResult(number: String) {
         }
     }
 
-    EmptyState(text = message ?: searching)
+    EmptyState(
+        text = message ?: searching
+    )
+}
+
+@Preview(showBackground = true, widthDp = 412, heightDp = 917)
+@Composable
+private fun CallsScreenPreview() {
+    CallsScreen()
 }

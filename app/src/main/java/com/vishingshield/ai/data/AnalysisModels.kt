@@ -1,55 +1,130 @@
+
 package com.vishingshield.ai.data
-import com.vishingshield.ai.ui.theme.AppColors
 
 import org.json.JSONArray
 import org.json.JSONObject
 
-// نماذج مقترحة، تتظبط على الـ API الفعلي. at = مكان الجملة في التسجيل (من 0 لـ 1)
-data class AnalysisRequest(val uri: String)
+// Request sent to the analysis API.
+data class AnalysisRequest(
+    val uri: String
+)
 
-enum class FindingType { Impersonation, Pressure, CodeRequest, Other }
+// Types of suspicious findings.
+enum class FindingType {
+    Impersonation,
+    Pressure,
+    CodeRequest,
+    Other
+}
 
-data class TranscriptSegment(val at: Float, val text: String, val type: FindingType? = null)
+// One transcript segment.
+// at represents the sentence position in the recording (0.0 to 1.0).
+data class TranscriptSegment(
+    val at: Float,
+    val text: String,
+    val type: FindingType? = null
+)
 
-data class Finding(val type: FindingType, val quote: String, val reason: String, val at: Float)
+// One suspicious finding detected during analysis.
+data class Finding(
+    val type: FindingType,
+    val quote: String,
+    val reason: String,
+    val at: Float
+)
 
+// Complete analysis response.
 data class AnalysisResponse(
     val score: Int,
     val transcript: List<TranscriptSegment> = emptyList(),
     val findings: List<Finding> = emptyList(),
     val isDemo: Boolean = false
 ) {
-    // للحفظ في السجل
+
+    // Convert the response into JSON for local history storage.
     fun toJson(): JSONObject = JSONObject()
         .put("score", score)
         .put("isDemo", isDemo)
-        .put("transcript", JSONArray(transcript.map {
-            JSONObject().put("at", it.at.toDouble()).put("text", it.text).put("type", it.type?.name)
-        }))
-        .put("findings", JSONArray(findings.map {
-            JSONObject().put("type", it.type.name).put("quote", it.quote)
-                .put("reason", it.reason).put("at", it.at.toDouble())
-        }))
+        .put(
+            "transcript",
+            JSONArray(
+                transcript.map { segment ->
+                    JSONObject()
+                        .put("at", segment.at.toDouble())
+                        .put("text", segment.text)
+                        .put("type", segment.type?.name)
+                }
+            )
+        )
+        .put(
+            "findings",
+            JSONArray(
+                findings.map { finding ->
+                    JSONObject()
+                        .put("type", finding.type.name)
+                        .put("quote", finding.quote)
+                        .put("reason", finding.reason)
+                        .put("at", finding.at.toDouble())
+                }
+            )
+        )
 
     companion object {
+
+        // Restore the response from JSON.
         fun fromJson(o: JSONObject): AnalysisResponse {
-            fun <T> list(key: String, map: (JSONObject) -> T): List<T> {
-                val array = o.getJSONArray(key)
-                return List(array.length()) { map(array.getJSONObject(it)) }
+
+            fun <T> readList(
+                key: String,
+                map: (JSONObject) -> T
+            ): List<T> {
+
+                val array = o.optJSONArray(key) ?: return emptyList()
+
+                return buildList {
+                    for (index in 0 until array.length()) {
+                        val item = array.optJSONObject(index) ?: continue
+
+                        runCatching {
+                            add(map(item))
+                        }
+                    }
+                }
             }
+
             return AnalysisResponse(
-                score = o.getInt("score"),
-                isDemo = o.getBoolean("isDemo"),
-                transcript = list("transcript") {
+                score = o.optInt("score", 0),
+
+                isDemo = o.optBoolean("isDemo", false),
+
+                transcript = readList("transcript") { item ->
+
+                    val type = item.optString("type")
+                        .takeIf { it.isNotBlank() && it != "null" }
+                        ?.let { value ->
+                            runCatching {
+                                FindingType.valueOf(value)
+                            }.getOrNull()
+                        }
+
                     TranscriptSegment(
-                        it.getDouble("at").toFloat(), it.getString("text"),
-                        if (it.has("type")) FindingType.valueOf(it.getString("type")) else null
+                        at = item.optDouble("at", 0.0).toFloat(),
+                        text = item.optString("text", ""),
+                        type = type
                     )
                 },
-                findings = list("findings") {
+
+                findings = readList("findings") { item ->
+
+                    val type = FindingType.valueOf(
+                        item.getString("type")
+                    )
+
                     Finding(
-                        FindingType.valueOf(it.getString("type")), it.getString("quote"),
-                        it.getString("reason"), it.getDouble("at").toFloat()
+                        type = type,
+                        quote = item.optString("quote", ""),
+                        reason = item.optString("reason", ""),
+                        at = item.optDouble("at", 0.0).toFloat()
                     )
                 }
             )

@@ -1,3 +1,4 @@
+
 package com.vishingshield.ai.ui.components
 
 import androidx.compose.foundation.background
@@ -14,7 +15,6 @@ import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -23,10 +23,6 @@ import com.vishingshield.ai.ui.theme.Dimens
 import com.vishingshield.ai.ui.theme.LocalAppColors
 import com.vishingshield.ai.ui.theme.TextSizes
 
-/*
- كارت ملاحظة صغير (أيقونة معلومات + جملة شرح). بنستخدمه في الصفحات اللي محتاجة تشرح حاجة
- بكلام بسيط (Call protection / Permissions / Privacy ...) عشان كلها تطلع بنفس الشكل.
-*/
 @Composable
 fun InfoNote(
     text: String,
@@ -56,7 +52,11 @@ fun InfoNote(
                 Icons.Outlined.Info
             },
             contentDescription = null,
-            tint = if (isWarning) appColors.warning else appColors.primary,
+            tint = if (isWarning) {
+                appColors.warning
+            } else {
+                appColors.primary
+            },
             modifier = Modifier.size(22.dp)
         )
 

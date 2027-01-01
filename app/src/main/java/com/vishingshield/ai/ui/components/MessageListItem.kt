@@ -1,6 +1,6 @@
+
 package com.vishingshield.ai.ui.components
 
-import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -25,6 +25,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
@@ -38,14 +39,6 @@ import com.vishingshield.ai.model.timeLabel
 import com.vishingshield.ai.ui.theme.Dimens
 import com.vishingshield.ai.ui.theme.LocalAppColors
 import com.vishingshield.ai.ui.theme.TextSizes
-
-/*
- ============================================================
- كارت الرسالة المشترك (صفحة Messages، وممكن أي صفحة تانية تحتاجه).
- شكل كل نوع رسالة متعرّف هنا مرة واحدة: لون النقطة، والمربع الملون اللي على اليمين، والأيقونة.
- الرسالة المقروءة بتبان أهدى شوية (النص أخف) عن الجديدة.
- ============================================================
-*/
 
 private data class MessageStyle(
     val icon: ImageVector,
@@ -105,7 +98,6 @@ fun MessageListItem(
     val appColors = LocalAppColors.current
     val style = message.type.style()
 
-    // المقروءة: العنوان أخف شوية عشان الجديدة تلفت النظر أكتر
     val titleColor = if (message.isRead) {
         appColors.textPrimary.copy(alpha = 0.75f)
     } else {
@@ -124,8 +116,9 @@ fun MessageListItem(
             ),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // weight(1f) عشان النص الطويل ما يزقش المربع الملون
-        Column(modifier = Modifier.weight(1f)) {
+        Column(
+            modifier = Modifier.weight(1f)
+        ) {
             Text(
                 text = message.title,
                 color = titleColor,
@@ -135,7 +128,6 @@ fun MessageListItem(
                 overflow = TextOverflow.Ellipsis
             )
 
-            // النقطة + نص الرسالة
             Row(
                 modifier = Modifier.padding(top = 4.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -158,18 +150,19 @@ fun MessageListItem(
                 )
             }
 
-            // الوقت: بيبدأ من نفس مكان نص الرسالة (بعد النقطة)
             Text(
                 text = message.timeLabel(),
                 color = appColors.textSecondary,
                 fontSize = TextSizes.Caption,
-                modifier = Modifier.padding(start = 14.dp, top = 4.dp)
+                modifier = Modifier.padding(
+                    start = 14.dp,
+                    top = 4.dp
+                )
             )
         }
 
         Spacer(Modifier.width(12.dp))
 
-        // المربع الملون اللي فيه أيقونة النوع (حجم ثابت)
         Box(
             modifier = Modifier
                 .size(Dimens.LeadingIconSize)
@@ -187,7 +180,11 @@ fun MessageListItem(
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFF18253F, widthDp = 412)
+@Preview(
+    showBackground = true,
+    backgroundColor = 0xFF18253F,
+    widthDp = 412
+)
 @Composable
 private fun MessageListItemPreview() {
     Column(

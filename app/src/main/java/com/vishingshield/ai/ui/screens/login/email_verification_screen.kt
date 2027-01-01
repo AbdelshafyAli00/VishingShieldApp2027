@@ -49,6 +49,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -72,16 +73,23 @@ fun VerifyCodeScreen(
     onVerifyClick: (code: String) -> Unit = {},
     onResendCodeClick: () -> Unit = {}
 ) {
-    // Store 6 fixed slots as a String (' ' represents an empty slot) for safe rememberSaveable persistence.
-    var otpSlots by rememberSaveable { mutableStateOf(" ".repeat(OTP_LENGTH)) }
+    // Store six fixed slots as a String for rememberSaveable persistence.
+    // A space represents an empty slot.
+    var otpSlots by rememberSaveable {
+        mutableStateOf(" ".repeat(OTP_LENGTH))
+    }
 
     val colors = LocalAppColors.current
-
     val focusManager = LocalFocusManager.current
     val density = LocalDensity.current
 
-    val maskedEmail = remember(email) { maskEmailAddress(email) }
-    val otpCode = remember(otpSlots) { otpSlots.filter { it.isDigit() } }
+    val maskedEmail = remember(email) {
+        maskEmailAddress(email)
+    }
+
+    val otpCode = remember(otpSlots) {
+        otpSlots.filter { it.isDigit() }
+    }
 
     BoxWithConstraints(
         modifier = modifier
@@ -91,7 +99,7 @@ fun VerifyCodeScreen(
         val screenWidth = maxWidth
         val screenHeight = maxHeight
 
-        // Exact same button vertical position calculation as LoginScreen / PhoneSetup1Screen
+        // Keep the same button positioning calculation used by the login screens.
         val illustrationHeight =
             (screenHeight * 0.34f).coerceIn(220.dp, 290.dp)
 
@@ -127,7 +135,7 @@ fun VerifyCodeScreen(
         val buttonTop =
             screenHeight - bottomSpacerHeight - 48.dp
 
-        // Reference top-edge calculation from LoginScreen / PhoneSetup1Screen so the logo starts at the exact same Y
+        // Keep the logo alignment consistent with LoginScreen.
         val referenceLogoSize =
             (screenHeight * 0.115f).coerceIn(72.dp, 108.dp)
 
@@ -158,14 +166,18 @@ fun VerifyCodeScreen(
         val loginWeightedSpace =
             (buttonTop - loginColumnFixedHeight).coerceAtLeast(0.dp)
 
-        val topSpacerHeight = loginWeightedSpace * (1.25f / 3.20f)
+        val topSpacerHeight =
+            loginWeightedSpace * (1.25f / 3.20f)
 
         val logoSize =
             (screenHeight * 0.12f).coerceIn(76.dp, 112.dp)
 
-        val otpBoxSpacing = if (screenWidth < 360.dp) 6.dp else 10.dp
+        val otpBoxSpacing =
+            if (screenWidth < 360.dp) 6.dp else 10.dp
 
-        Box(modifier = Modifier.fillMaxSize()) {
+        Box(
+            modifier = Modifier.fillMaxSize()
+        ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -173,19 +185,29 @@ fun VerifyCodeScreen(
                     .padding(horizontal = 24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Spacer(modifier = Modifier.height(topSpacerHeight))
+                Spacer(
+                    modifier = Modifier.height(topSpacerHeight)
+                )
 
                 Image(
-                    painter = painterResource(id = R.drawable.verification_logo),
-                    contentDescription = "Email Verification Logo",
+                    painter = painterResource(
+                        id = R.drawable.verification_logo
+                    ),
+                    contentDescription = stringResource(
+                        R.string.login_verify_email_logo_cd
+                    ),
                     contentScale = ContentScale.Fit,
                     modifier = Modifier.size(logoSize)
                 )
 
-                Spacer(modifier = Modifier.height(14.dp))
+                Spacer(
+                    modifier = Modifier.height(14.dp)
+                )
 
                 Text(
-                    text = "Verify Your Email",
+                    text = stringResource(
+                        R.string.login_verify_email_title
+                    ),
                     style = MaterialTheme.typography.headlineMedium.copy(
                         fontSize = 24.sp,
                         lineHeight = 26.sp,
@@ -195,10 +217,14 @@ fun VerifyCodeScreen(
                     textAlign = TextAlign.Center
                 )
 
-                Spacer(modifier = Modifier.height(10.dp))
+                Spacer(
+                    modifier = Modifier.height(10.dp)
+                )
 
                 Text(
-                    text = "We've sent a verification code to your Email",
+                    text = stringResource(
+                        R.string.login_verify_email_description
+                    ),
                     style = MaterialTheme.typography.bodyMedium.copy(
                         fontSize = 16.sp,
                         lineHeight = 19.sp,
@@ -209,7 +235,9 @@ fun VerifyCodeScreen(
                 )
 
                 if (maskedEmail.isNotEmpty()) {
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(
+                        modifier = Modifier.height(8.dp)
+                    )
 
                     Text(
                         text = maskedEmail,
@@ -223,7 +251,9 @@ fun VerifyCodeScreen(
                     )
                 }
 
-                Spacer(modifier = Modifier.weight(0.45f))
+                Spacer(
+                    modifier = Modifier.weight(0.45f)
+                )
 
                 VerifyOtpRow(
                     otpSlots = otpSlots,
@@ -231,6 +261,7 @@ fun VerifyCodeScreen(
                     boxSpacing = otpBoxSpacing,
                     onDone = {
                         focusManager.clearFocus()
+
                         if (otpCode.length == OTP_LENGTH) {
                             onVerifyClick(otpCode)
                         }
@@ -238,17 +269,23 @@ fun VerifyCodeScreen(
                     modifier = Modifier.fillMaxWidth()
                 )
 
-                Spacer(modifier = Modifier.height(20.dp))
+                Spacer(
+                    modifier = Modifier.height(20.dp)
+                )
 
-                VerifyResendFooter(onResendCodeClick = onResendCodeClick)
+                VerifyResendFooter(
+                    onResendCodeClick = onResendCodeClick
+                )
 
-                Spacer(modifier = Modifier.weight(1.35f))
+                Spacer(
+                    modifier = Modifier.weight(1.35f)
+                )
             }
 
-            // Verify Code button positioned at the exact same vertical offset as Log in login_screen.kt
             VerifyCodePrimaryButton(
                 onClick = {
                     focusManager.clearFocus()
+
                     if (otpCode.length == OTP_LENGTH) {
                         onVerifyClick(otpCode)
                     }
@@ -272,7 +309,9 @@ private fun VerifyOtpRow(
     onDone: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val focusRequesters = remember { List(OTP_LENGTH) { FocusRequester() } }
+    val focusRequesters = remember {
+        List(OTP_LENGTH) { FocusRequester() }
+    }
 
     Row(
         modifier = modifier,
@@ -291,7 +330,9 @@ private fun VerifyOtpRow(
                 focusRequester = focusRequesters[index],
                 onDigitEntered = { input ->
                     val digitsOnly = input.filter { it.isDigit() }
-                    val chars = otpSlots.padEnd(OTP_LENGTH, ' ').toCharArray()
+                    val chars = otpSlots
+                        .padEnd(OTP_LENGTH, ' ')
+                        .toCharArray()
 
                     when {
                         digitsOnly.isEmpty() -> {
@@ -302,43 +343,57 @@ private fun VerifyOtpRow(
                         digitsOnly.length == 1 -> {
                             chars[index] = digitsOnly[0]
                             onOtpSlotsChange(String(chars))
+
                             if (index < OTP_LENGTH - 1) {
                                 focusRequesters[index + 1].requestFocus()
                             }
                         }
 
                         digitsOnly.length == 2 && currentDigit.isNotEmpty() -> {
-                            val newDigit = if (digitsOnly[0].toString() == currentDigit) {
-                                digitsOnly[1]
-                            } else {
-                                digitsOnly[0]
-                            }
+                            val newDigit =
+                                if (digitsOnly[0].toString() == currentDigit) {
+                                    digitsOnly[1]
+                                } else {
+                                    digitsOnly[0]
+                                }
+
                             chars[index] = newDigit
                             onOtpSlotsChange(String(chars))
+
                             if (index < OTP_LENGTH - 1) {
                                 focusRequesters[index + 1].requestFocus()
                             }
                         }
 
                         else -> {
-                            // Support pasting up to 6 digits while capping at OTP_LENGTH
+                            // Support pasting up to six digits.
                             var writeIndex = index
+
                             for (ch in digitsOnly) {
                                 if (writeIndex >= OTP_LENGTH) break
+
                                 chars[writeIndex] = ch
                                 writeIndex++
                             }
+
                             onOtpSlotsChange(String(chars))
-                            val nextFocus = writeIndex.coerceAtMost(OTP_LENGTH - 1)
+
+                            val nextFocus =
+                                writeIndex.coerceAtMost(OTP_LENGTH - 1)
+
                             focusRequesters[nextFocus].requestFocus()
                         }
                     }
                 },
                 onBackspaceOnEmpty = {
                     if (index > 0) {
-                        val chars = otpSlots.padEnd(OTP_LENGTH, ' ').toCharArray()
+                        val chars = otpSlots
+                            .padEnd(OTP_LENGTH, ' ')
+                            .toCharArray()
+
                         chars[index - 1] = ' '
                         onOtpSlotsChange(String(chars))
+
                         focusRequesters[index - 1].requestFocus()
                     }
                 },
@@ -363,9 +418,13 @@ private fun OtpDigitBox(
 ) {
     val colors = LocalAppColors.current
 
-    var isFocused by remember { mutableStateOf(false) }
+    var isFocused by remember {
+        mutableStateOf(false)
+    }
+
     val shape = RoundedCornerShape(12.dp)
     val borderWidth = if (isFocused) 1.8.dp else 1.2.dp
+
     val fieldValue = TextFieldValue(
         text = digit,
         selection = TextRange(digit.length)
@@ -386,7 +445,11 @@ private fun OtpDigitBox(
         cursorBrush = SolidColor(colors.primary),
         keyboardOptions = KeyboardOptions(
             keyboardType = KeyboardType.Number,
-            imeAction = if (isLastBox) ImeAction.Done else ImeAction.Next
+            imeAction = if (isLastBox) {
+                ImeAction.Done
+            } else {
+                ImeAction.Next
+            }
         ),
         keyboardActions = KeyboardActions(
             onDone = { onDone() }
@@ -400,7 +463,9 @@ private fun OtpDigitBox(
                 shape = shape
             )
             .focusRequester(focusRequester)
-            .onFocusChanged { isFocused = it.isFocused }
+            .onFocusChanged {
+                isFocused = it.isFocused
+            }
             .onPreviewKeyEvent { keyEvent ->
                 if (
                     keyEvent.type == KeyEventType.KeyDown &&
@@ -437,7 +502,9 @@ private fun VerifyResendFooter(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            text = "Didn't receive the code? ",
+            text = stringResource(
+                R.string.login_verify_resend_prompt
+            ),
             style = MaterialTheme.typography.bodyMedium.copy(
                 fontSize = 16.sp,
                 lineHeight = 18.sp,
@@ -447,7 +514,9 @@ private fun VerifyResendFooter(
         )
 
         Text(
-            text = "Resend Code",
+            text = stringResource(
+                R.string.login_verify_resend
+            ),
             style = MaterialTheme.typography.bodyMedium.copy(
                 fontSize = 16.sp,
                 lineHeight = 18.sp,
@@ -457,7 +526,10 @@ private fun VerifyResendFooter(
             modifier = Modifier
                 .clip(RoundedCornerShape(4.dp))
                 .clickable(onClick = onResendCodeClick)
-                .padding(horizontal = 2.dp, vertical = 2.dp)
+                .padding(
+                    horizontal = 2.dp,
+                    vertical = 2.dp
+                )
         )
     }
 }
@@ -480,7 +552,9 @@ private fun VerifyCodePrimaryButton(
         contentPadding = PaddingValues(0.dp)
     ) {
         Text(
-            text = "Verify Code",
+            text = stringResource(
+                R.string.login_verify_button
+            ),
             style = MaterialTheme.typography.labelLarge,
             color = colors.background,
             textAlign = TextAlign.Center
@@ -490,12 +564,16 @@ private fun VerifyCodePrimaryButton(
 
 private fun maskEmailAddress(email: String): String {
     val trimmed = email.trim()
+
     if (trimmed.isEmpty()) return ""
+
     val atIndex = trimmed.indexOf('@')
+
     if (atIndex <= 0) return trimmed
 
     val localPart = trimmed.substring(0, atIndex)
     val domainPart = trimmed.substring(atIndex)
+
     if (localPart.contains('*')) return trimmed
 
     return "${localPart.first()}${"*".repeat(8)}$domainPart"
@@ -515,4 +593,3 @@ private fun VerifyCodeScreenPreview() {
         )
     }
 }
-

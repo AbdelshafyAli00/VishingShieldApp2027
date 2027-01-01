@@ -48,6 +48,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -102,7 +103,7 @@ fun PhoneVerificationScreen(
         val screenWidth = maxWidth
         val screenHeight = maxHeight
 
-        // Exact same button vertical position calculation as LoginScreen / PhoneSetup1Screen
+        // Keep the original button vertical-position calculation.
         val illustrationHeight =
             (screenHeight * 0.34f).coerceIn(220.dp, 290.dp)
 
@@ -138,7 +139,6 @@ fun PhoneVerificationScreen(
         val buttonTop =
             screenHeight - bottomSpacerHeight - 48.dp
 
-        // Reference top-edge calculation from LoginScreen / PhoneSetup1Screen
         val referenceLogoSize =
             (screenHeight * 0.115f).coerceIn(72.dp, 108.dp)
 
@@ -169,12 +169,14 @@ fun PhoneVerificationScreen(
         val loginWeightedSpace =
             (buttonTop - loginColumnFixedHeight).coerceAtLeast(0.dp)
 
-        val topSpacerHeight = loginWeightedSpace * (1.25f / 3.20f)
+        val topSpacerHeight =
+            loginWeightedSpace * (1.25f / 3.20f)
 
         val logoSize =
             (screenHeight * 0.12f).coerceIn(76.dp, 112.dp)
 
-        val otpBoxSpacing = if (screenWidth < 360.dp) 6.dp else 10.dp
+        val otpBoxSpacing =
+            if (screenWidth < 360.dp) 6.dp else 10.dp
 
         Box(modifier = Modifier.fillMaxSize()) {
             Column(
@@ -187,8 +189,12 @@ fun PhoneVerificationScreen(
                 Spacer(modifier = Modifier.height(topSpacerHeight))
 
                 Image(
-                    painter = painterResource(id = R.drawable.verification_logo),
-                    contentDescription = "Phone Verification Logo",
+                    painter = painterResource(
+                        id = R.drawable.verification_logo
+                    ),
+                    contentDescription = stringResource(
+                        R.string.phone_verification_logo_content_description
+                    ),
                     contentScale = ContentScale.Fit,
                     modifier = Modifier.size(logoSize)
                 )
@@ -196,7 +202,9 @@ fun PhoneVerificationScreen(
                 Spacer(modifier = Modifier.height(14.dp))
 
                 Text(
-                    text = "Verify Your Phone",
+                    text = stringResource(
+                        R.string.phone_verification_title
+                    ),
                     style = MaterialTheme.typography.headlineMedium.copy(
                         fontSize = 24.sp,
                         lineHeight = 26.sp,
@@ -209,7 +217,9 @@ fun PhoneVerificationScreen(
                 Spacer(modifier = Modifier.height(10.dp))
 
                 Text(
-                    text = "We've sent a verification code to your phone number",
+                    text = stringResource(
+                        R.string.phone_verification_description
+                    ),
                     style = MaterialTheme.typography.bodyMedium.copy(
                         fontSize = 16.sp,
                         lineHeight = 19.sp,
@@ -255,7 +265,6 @@ fun PhoneVerificationScreen(
                 Spacer(modifier = Modifier.weight(1.35f))
             }
 
-            // Verify Code button - same original position and design
             VerifyCodePrimaryButton(
                 onClick = verifyAndSubmit,
                 modifier = Modifier
@@ -298,7 +307,9 @@ private fun VerifyOtpRow(
                 focusRequester = focusRequesters[index],
                 onDigitEntered = { input ->
                     val digitsOnly = input.filter { it.isDigit() }
-                    val chars = otpSlots.padEnd(OTP_LENGTH, ' ').toCharArray()
+                    val chars = otpSlots
+                        .padEnd(OTP_LENGTH, ' ')
+                        .toCharArray()
 
                     when {
                         digitsOnly.isEmpty() -> {
@@ -315,7 +326,8 @@ private fun VerifyOtpRow(
                             }
                         }
 
-                        digitsOnly.length == 2 && currentDigit.isNotEmpty() -> {
+                        digitsOnly.length == 2 &&
+                                currentDigit.isNotEmpty() -> {
                             val newDigit =
                                 if (digitsOnly[0].toString() == currentDigit) {
                                     digitsOnly[1]
@@ -332,7 +344,7 @@ private fun VerifyOtpRow(
                         }
 
                         else -> {
-                            // Support pasting up to 6 digits
+                            // Support pasting up to 6 digits.
                             var writeIndex = index
 
                             for (ch in digitsOnly) {
@@ -461,7 +473,9 @@ private fun VerifyResendFooter(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            text = "Didn't receive the code? ",
+            text = stringResource(
+                R.string.phone_verification_resend_prompt
+            ),
             style = MaterialTheme.typography.bodyMedium.copy(
                 fontSize = 16.sp,
                 lineHeight = 18.sp,
@@ -471,7 +485,9 @@ private fun VerifyResendFooter(
         )
 
         Text(
-            text = "Resend Code",
+            text = stringResource(
+                R.string.phone_verification_resend_action
+            ),
             style = MaterialTheme.typography.bodyMedium.copy(
                 fontSize = 16.sp,
                 lineHeight = 18.sp,
@@ -504,7 +520,9 @@ private fun VerifyCodePrimaryButton(
         contentPadding = PaddingValues(0.dp)
     ) {
         Text(
-            text = "Verify Code",
+            text = stringResource(
+                R.string.phone_verification_button
+            ),
             style = MaterialTheme.typography.labelLarge,
             color = colors.background,
             textAlign = TextAlign.Center

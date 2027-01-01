@@ -1,3 +1,4 @@
+
 package com.vishingshield.ai.ui.components
 
 import androidx.compose.foundation.border
@@ -24,19 +25,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.vishingshield.ai.R
-import com.vishingshield.ai.ui.theme.LocalAppColors
 import com.vishingshield.ai.ui.theme.Dimens
+import com.vishingshield.ai.ui.theme.LocalAppColors
 import com.vishingshield.ai.ui.theme.TextSizes
 
-/*
- ============================================================
- زرار ونافذة تأكيد للإجراءات الخطيرة (تسجيل الخروج / مسح البيانات).
- مكتوبين مرة واحدة هنا عشان أي إجراء خطير في التطبيق يطلع بنفس الشكل:
- زرار بحدود حمرا من غير تعبئة، ونافذة بعنوان وجملة وزرار تأكيد أحمر وزرار Cancel تيل.
- ============================================================
- */
-
-// حدود حمرا من غير تعبئة: واضح من غير ما يشد العين أول ما تفتحي الصفحة
 @Composable
 fun DangerOutlinedButton(
     text: String,
@@ -48,13 +40,21 @@ fun DangerOutlinedButton(
     val dangerColor = appColors.dangerText
 
     val shape = RoundedCornerShape(Dimens.CardRadius)
+
     Row(
         modifier = modifier
             .fillMaxWidth()
             .height(48.dp)
             .clip(shape)
-            .border(1.dp, dangerColor.copy(alpha = 0.5f), shape)
-            .clickable(role = Role.Button, onClick = onClick),
+            .border(
+                1.dp,
+                dangerColor.copy(alpha = 0.5f),
+                shape
+            )
+            .clickable(
+                role = Role.Button,
+                onClick = onClick
+            ),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -64,7 +64,9 @@ fun DangerOutlinedButton(
             tint = dangerColor,
             modifier = Modifier.size(20.dp)
         )
+
         Spacer(Modifier.width(8.dp))
+
         Text(
             text = text,
             color = dangerColor,
@@ -74,7 +76,6 @@ fun DangerOutlinedButton(
     }
 }
 
-// نافذة تأكيد: زرار التأكيد أحمر (confirmText)، وزرار Cancel تيل
 @Composable
 fun DangerConfirmDialog(
     title: String,
@@ -89,6 +90,7 @@ fun DangerConfirmDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = appColors.surface,
+
         title = {
             Text(
                 text = title,
@@ -96,22 +98,29 @@ fun DangerConfirmDialog(
                 fontWeight = FontWeight.SemiBold
             )
         },
+
         text = {
             Text(
                 text = message,
                 color = appColors.textSecondary
             )
         },
+
         confirmButton = {
-            TextButton(onClick = onConfirm) {
+            TextButton(
+                onClick = onConfirm
+            ) {
                 Text(
                     text = confirmText,
                     color = dangerColor
                 )
             }
         },
+
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(
+                onClick = onDismiss
+            ) {
                 Text(
                     text = stringResource(R.string.action_cancel),
                     color = appColors.primary
